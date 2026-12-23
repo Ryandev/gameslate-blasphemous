@@ -18,10 +18,7 @@ type ItemName = World['itemName'];
 /* bones for the Ossuary: many, and each worth only its place there */
 const isBone = (kind: ItemKind): boolean => kind === 'CollectibleItem';
 
-/**
- * The flag that will say a thing was found. No state carries one yet, so no pin ticks itself; naming
- * it makes the pin a thing to find, which "Only what I've found" hides until it's marked done.
- */
+/** The flag that says a thing was found, by its pin's id; the running game sets it (source.ts). */
 export const foundFlag = (id: string): string => `found_${id}`;
 
 function itemContext({ item, inChest }: Extract<RoomThing, { kind: 'item' }>): string {

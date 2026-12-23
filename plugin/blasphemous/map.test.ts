@@ -69,6 +69,24 @@ describe('the maps', () => {
     });
 });
 
+it('each path is in the cell it is held back with (BLAS-12)', () => {
+    let paths = 0;
+    for (const { id, drawing } of built.drawings)
+        for (const layer of drawing.layers) {
+            expect(layer.cells).toHaveLength(layer.paths.length);
+            layer.paths.forEach((path, i) => {
+                const [column = NaN, row = NaN] = (layer.cells?.[i] ?? '').slice(1).split('_').map(Number);
+                /* a cell is 20 by 11, and drawn a little over its edge */
+                const off = cornersOf(id, path).map(([x = NaN, y = NaN]) =>
+                    Math.max(column * 20 - x, x - column * 20 - 20, row * 11 - y, y - row * 11 - 11),
+                );
+                expect(Math.max(...off), `${id} ${layer.fill} ${i}`).toBeLessThanOrEqual(1);
+                paths++;
+            });
+        }
+    expect(paths).toBeGreaterThan(2 * CELLS.length);
+});
+
 describe('a room', () => {
     it('is drawn from its colliders, cut to its screen (BLAS-02)', () => {
         const [floor = ''] = pathsOf('d31z01', REGION_COLOURS.solid);

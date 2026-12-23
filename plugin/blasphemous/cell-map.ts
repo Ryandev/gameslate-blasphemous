@@ -10,7 +10,9 @@ import { readOdin } from '../unity/odin.js';
  */
 
 export const DATA_FILE = 'data.unity3d';
-const CELL_MAP = 'new maps/cvstodiadlc3';
+/** The game's name for it, in lower case. */
+export const DATA_MAP_NAME = 'cvstodiadlc3';
+const CELL_MAP = `new maps/${DATA_MAP_NAME}`;
 
 /** A cell's size in the game's world, and so its size on the map: one screen. */
 export const CELL_WIDTH = 20;

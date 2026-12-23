@@ -1,7 +1,7 @@
 import {
     append,
     extent,
-    type FloorplanDrawing,
+    type FloorplanDrawingOutput,
     type LocationMeta,
     type MapLandmark,
     type MapLayer,
@@ -10,10 +10,11 @@ import {
 import { need } from '../unity/need.js';
 import type { Point } from '../unity/scene.js';
 import { CELL_HEIGHT, CELL_WIDTH, type Rect } from './cell-map.js';
+import { cellId, isExplored } from './explored.js';
 import { regionPins, toWorld } from './pins.js';
 import type { ShapeKind } from './rooms.js';
 import { corners, cutTo, facing, grown, widened } from './shapes.js';
-import { onMap } from './slots.js';
+import { onMap, type Slot } from './slots.js';
 import type { Region, Room, World } from './world.js';
 
 /*
@@ -81,32 +82,45 @@ const pathOf = (fit: Fit, points: readonly Point[]): string =>
         .map(([x, y]) => `${rounded(x * fit.scale + fit.dx)} ${rounded(fit.dy - y * fit.scale)}`)
         .join('L')}Z`;
 
-/** A room's shapes of one kind, cut to its cells and moved to their places on the map. */
-export function roomPath(room: Room, kind: ShapeKind, fit: Fit): string {
+/** A room's shapes of one kind in one of its cells, moved to the cell's place on the map. */
+export function cellPath(room: Room, slot: Slot, { kind, fit }: { kind: ShapeKind; fit: Fit }): string {
     const parts: string[] = [];
     for (const shape of room.shapes) {
         if (shape.kind !== kind) continue;
-        for (const slot of room.slots) {
-            const points = kind === 'ladder' ? widened(shape.points, LADDER_WIDTH) : shape.points;
-            const cut = facing(cutTo(points, grown(slot.from, SEAM)));
-            if (cut) parts.push(pathOf(fit, cut.map(p => onMap(slot, p))));
-        }
+        const points = kind === 'ladder' ? widened(shape.points, LADDER_WIDTH) : shape.points;
+        const cut = facing(cutTo(points, grown(slot.from, SEAM)));
+        if (cut) parts.push(pathOf(fit, cut.map(p => onMap(slot, p))));
     }
     return parts.join('');
 }
 
-function drawingOf(rooms: readonly Room[], fit: Fit, isWhole: boolean): FloorplanDrawing {
+/* a layer with a path for each cell that has one, so the map can hold back what isn't explored */
+function cellLayer(
+    rooms: readonly Room[],
+    fill: string,
+    pathIn: (room: Room, slot: Slot) => string,
+): FloorplanDrawingOutput['layers'][number] {
+    const drawn = rooms
+        .flatMap(room => room.slots.map(slot => ({ slot, path: pathIn(room, slot) })))
+        .filter(({ path }) => path !== '');
+    return {
+        fill,
+        paths: drawn.map(({ path }) => path),
+        cells: drawn.map(({ slot }) => cellId(slot.cell)),
+    };
+}
+
+function drawingOf(rooms: readonly Room[], fit: Fit, isWhole: boolean): FloorplanDrawingOutput {
     const colours = isWhole ? WHOLE_MAP_COLOURS : REGION_COLOURS;
     const kinds = isWhole ? WHOLE_MAP_SHAPES : SHAPE_ORDER;
-    const floors = rooms.map(r => r.slots.map(s => pathOf(fit, corners(grown(s.to, SEAM)))).join(''));
-    const shapes = kinds.map(kind => ({
-        fill: colours[kind],
-        paths: rooms.map(r => roomPath(r, kind, fit)).filter(p => p !== ''),
-    }));
+    const floors = cellLayer(rooms, colours.room, (_, s) => pathOf(fit, corners(grown(s.to, SEAM))));
+    const shapes = kinds.map(kind =>
+        cellLayer(rooms, colours[kind], (room, slot) => cellPath(room, slot, { kind, fit })),
+    );
     return {
         width: VIEW,
         height: VIEW,
-        layers: [{ fill: colours.room, paths: floors }, ...shapes],
+        layers: [floors, ...shapes],
     };
 }
 
@@ -151,7 +165,7 @@ function placeName({ name, rooms }: Region): PlaceName {
 
 interface MapPart {
     readonly id: string;
-    readonly drawing: FloorplanDrawing;
+    readonly drawing: FloorplanDrawingOutput;
     readonly layer: MapLayer;
 }
 
@@ -181,13 +195,16 @@ function mapPart({ id, name, rooms, zones, pins, placeNames }: PartSpec): MapPar
             headingOffsetDeg: 0,
             headingSign: 1,
             landmarks: withCorners(pins, fit, id),
+            exploredWhen: Object.fromEntries(
+                rooms.flatMap(r => r.slots.map(s => [cellId(s.cell), isExplored(s.cell)])),
+            ),
             ...(placeNames ? { placeNames } : {}),
         },
     };
 }
 
 export interface WorldMap {
-    readonly drawings: ReadonlyArray<{ readonly id: string; readonly drawing: FloorplanDrawing }>;
+    readonly drawings: ReadonlyArray<{ readonly id: string; readonly drawing: FloorplanDrawingOutput }>;
     readonly location: LocationMeta;
 }
 
