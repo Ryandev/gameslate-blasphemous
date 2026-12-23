@@ -22,7 +22,7 @@
     "probe:compare": "esbuild tools/probe/compare-main.ts --bundle --platform=node --format=esm --outfile=dist/probe/compare.mjs --log-level=warning && node dist/probe/compare.mjs"
   },
   "dependencies": {
-    "@gameslate/sdk": "^0.26.0"
+    "@gameslate/sdk": "^0.29.0"
   },
   "devDependencies": {
     "@eslint/js": "^9",

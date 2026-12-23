@@ -1,7 +1,7 @@
 import {
     append,
     extent,
-    type FloorplanDrawing,
+    type FloorplanDrawingOutput,
     type LocationMeta,
     type MapLandmark,
     type MapLayer,
@@ -99,7 +99,7 @@ function cellLayer(
     rooms: readonly Room[],
     fill: string,
     pathIn: (room: Room, slot: Slot) => string,
-): FloorplanDrawing['layers'][number] {
+): FloorplanDrawingOutput['layers'][number] {
     const drawn = rooms
         .flatMap(room => room.slots.map(slot => ({ slot, path: pathIn(room, slot) })))
         .filter(({ path }) => path !== '');
@@ -110,7 +110,7 @@ function cellLayer(
     };
 }
 
-function drawingOf(rooms: readonly Room[], fit: Fit, isWhole: boolean): FloorplanDrawing {
+function drawingOf(rooms: readonly Room[], fit: Fit, isWhole: boolean): FloorplanDrawingOutput {
     const colours = isWhole ? WHOLE_MAP_COLOURS : REGION_COLOURS;
     const kinds = isWhole ? WHOLE_MAP_SHAPES : SHAPE_ORDER;
     const floors = cellLayer(rooms, colours.room, (_, s) => pathOf(fit, corners(grown(s.to, SEAM))));
@@ -165,7 +165,7 @@ function placeName({ name, rooms }: Region): PlaceName {
 
 interface MapPart {
     readonly id: string;
-    readonly drawing: FloorplanDrawing;
+    readonly drawing: FloorplanDrawingOutput;
     readonly layer: MapLayer;
 }
 
@@ -204,7 +204,7 @@ function mapPart({ id, name, rooms, zones, pins, placeNames }: PartSpec): MapPar
 }
 
 export interface WorldMap {
-    readonly drawings: ReadonlyArray<{ readonly id: string; readonly drawing: FloorplanDrawing }>;
+    readonly drawings: ReadonlyArray<{ readonly id: string; readonly drawing: FloorplanDrawingOutput }>;
     readonly location: LocationMeta;
 }
 
