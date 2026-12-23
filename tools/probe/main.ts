@@ -157,11 +157,12 @@ if (command === undefined) {
     console.error('usage: blasphemous-probe.mjs <the game’s command>');
     process.exitCode = GAME_FAILED_TO_START;
 } else {
-    const game = spawn(command, args, { stdio: 'inherit' });
-    /* Steam's Stop reaches this program: the game is told, and this ends when it does. Before
-     * anything else: a Stop with no one listening would end this program and not the game */
+    /* Steam's Stop reaches this program: the game is told, and this ends when it does. Listened
+     * for before the game starts: a Stop with no one listening ends this program and not the game.
+     * One that comes meanwhile waits for this code to end, so there is a game by then. */
     for (const signal of ['SIGTERM', 'SIGINT', 'SIGHUP'] as const)
         process.on(signal, () => game.kill(signal));
+    const game = spawn(command, args, { stdio: 'inherit' });
     const stop = startWatching();
     game.on('error', e => {
         console.error('blasphemous-probe: the game did not start:', whyOf(e));
