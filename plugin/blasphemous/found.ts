@@ -1,6 +1,7 @@
 import { getMonoStatic, type MonoFound, type MonoQuery } from '@gameslate/sdk';
 import type { GameMemory } from '@gameslate/sdk/plugin';
 import { InSteps, pieces } from '../unity/in-steps.js';
+import { finished, unfinished, type Look } from '../unity/steady.js';
 import {
     isSame,
     LIST,
@@ -87,7 +88,7 @@ export class Finds {
     }
 
     /** The pin ids of what was found (pins.ts); null until it is read, for each save anew. */
-    read(): readonly string[] | null {
+    read(): Look<readonly string[]> {
         const [inventory, events] = this.objects.at(this.statics, 8).map(b => b.readBigUInt64LE());
         const save =
             inventory && events
@@ -102,9 +103,11 @@ export class Finds {
             this.look.restart();
         }
         this.save = save;
-        if (!save || save.flags === NO_OBJECT) return null;
-        this.found = this.look.step()?.value ?? this.found;
-        return this.found;
+        if (!save || save.flags === NO_OBJECT) return finished<readonly string[]>(null);
+        const whole = this.look.step();
+        if (!whole) return unfinished(this.found);
+        this.found = whole.value;
+        return finished(this.found);
     }
 
     /* The game sets a flag when an item is first picked up, and keeps it when the item is given

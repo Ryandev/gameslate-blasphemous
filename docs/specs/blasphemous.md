@@ -45,6 +45,6 @@ made-up game and a run on the game's own Mono; **unproved in play** until the pr
   stays ticked when the item is given away; a quest item's only while it is held, since the game
   keeps no mark of it.
 - **BLAS-14** When a part of the game (the player's place, the map, what was found) can't be read,
-  the app keeps what it last showed of it for two seconds, then shows nothing of it and the
+  the app keeps what it last showed of it for five seconds, then shows nothing of it and the
   plugin's log says why; the other parts go on. Each look
   is short however much the game holds, so the sandbox never switches the plugin off for it.

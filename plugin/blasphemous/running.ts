@@ -1,6 +1,7 @@
 import { append, getMonoStatic, type MonoFound, type MonoQuery } from '@gameslate/sdk';
 import type { GameMemory } from '@gameslate/sdk/plugin';
 import { InSteps, pieces } from '../unity/in-steps.js';
+import { finished, unfinished, type Look } from '../unity/steady.js';
 import { isSame, LIST, LIST_CLASS, NO_OBJECT, Objects, Unread, type Held } from '../unity/objects.js';
 import type { Point } from '../unity/scene.js';
 import { DATA_MAP_NAME, isMapRoom, type MapCell } from './cell-map.js';
@@ -178,15 +179,15 @@ export class RunningGame {
         });
     }
 
-    /** Null with no map loaded, and until all of its cells are read. */
-    map(): LiveMap | null {
+    /** Nothing with no map loaded, and until all of its cells are read. */
+    map(): Look<LiveMap> {
         const managersNow = this.managers();
         const data = managersNow
             ? this.objects.followOne(managersNow.maps, 'maps', 'CurrentMap')
             : NO_OBJECT;
-        if (data === NO_OBJECT) return null;
+        if (data === NO_OBJECT) return finished<LiveMap>(null);
         const now = this.objects.held(this.objects.followOne(data, 'map', 'Cells'), MOST_CELLS);
-        if (now.count === 0) return null;
+        if (now.count === 0) return finished<LiveMap>(null);
         if (data !== this.data) {
             this.look.restart();
             this.cells = null;
@@ -195,7 +196,8 @@ export class RunningGame {
         const isKept = this.cells !== null && isSame(this.cells.from, now);
         if (!isKept) this.cells = null;
         const cells = this.cells ?? this.look.step()?.value;
-        if (!cells) return null;
+        /* one of a list the map has since let go is read again */
+        if (!cells || !isSame(cells.from, now)) return unfinished<LiveMap>(null);
         if (!isKept || this.polls % POLLS_AN_EXPLORED === 0) {
             const shown = this.objects.each(cells.objects, 'cell', 'Revealed', 1);
             this.explored = cells.cells.filter((_, i) => shown[i]?.readUInt8() === 1);
@@ -203,7 +205,9 @@ export class RunningGame {
         this.polls++;
         /* kept only once its explored cells were read too */
         this.cells = cells;
-        return cells.isDrawn ? { slots: cells.slots, explored: this.explored } : null;
+        return finished(
+            cells.isDrawn ? { slots: cells.slots, explored: this.explored } : null,
+        );
     }
 
     /* the cells' places and rooms, which stay as they are for as long as the map is loaded */

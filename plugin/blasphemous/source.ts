@@ -1,6 +1,6 @@
 import type { GameState, Position3D } from '@gameslate/sdk';
 import type { GameMemory, GamePlugin } from '@gameslate/sdk/plugin';
-import { Steady } from '../unity/steady.js';
+import { finished, Steady } from '../unity/steady.js';
 import { CELL_HEIGHT, zoneOf } from './cell-map.js';
 import { EXPLORED_SET, exploredSet } from './explored.js';
 import { Finds, FOUND_QUERY } from './found.js';
@@ -57,7 +57,7 @@ function reader(memory: GameMemory): () => Omit<GameState, 'provenance'> {
             const classes = memory.mono?.find(PLACE_QUERY);
             if (classes?.kind !== 'found') return NOTHING_READ;
             const game = new RunningGame(memory, classes);
-            place = new Steady("the player's place", memory, () => game.place());
+            place = new Steady("the player's place", memory, () => finished(game.place()));
             map = new Steady('the map', memory, () => game.map());
             /* the lookup was this poll's work */
             return NOTHING_READ;

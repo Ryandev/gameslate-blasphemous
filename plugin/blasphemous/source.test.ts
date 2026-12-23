@@ -7,6 +7,7 @@ import {
     type MonoAnswer,
 } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
+import { need } from '../unity/need.js';
 import { UnityGame } from '../unity/game-files.js';
 import { cellId, isExplored } from './explored.js';
 import { buildWorldMap } from './map.js';
@@ -14,7 +15,7 @@ import { readCellMap } from './cell-map.js';
 import { FakeGame, type FakeState } from './running.fixtures.js';
 import { FOUND_QUERY, pinOfFlag } from './found.js';
 import { PLACE_QUERY } from './running.js';
-import { MOST_FAILURES } from '../unity/steady.js';
+import { MOST_UNFINISHED } from '../unity/steady.js';
 import { source } from './source.js';
 import { readWorld } from './world.js';
 import { fakeWorld, MILL_EAST, MILL_WEST } from './world.fixtures.js';
@@ -46,8 +47,10 @@ function start(over?: Partial<FakeState>) {
 const MANY_GAMES_MS = 60_000;
 /* more polls than the map and the flags are read over */
 const POLLS = 12;
-const settle = (poll: () => GameState | null): GameState | null => {
-    for (let n = 1; n < POLLS; n++) poll();
+/* and more than one that fails is waited for, whichever of its polls fails first */
+const GIVEN_UP = MOST_UNFINISHED + POLLS;
+const settle = (poll: () => GameState | null, polls = POLLS): GameState | null => {
+    for (let n = 1; n < polls; n++) poll();
     return poll();
 };
 const polled = (over?: Partial<FakeState>): GameState => {
@@ -227,7 +230,7 @@ describe('a part of the game that can’t be read (BLAS-14)', () => {
         const { game, poll, player } = start(over);
         const right = settle(poll);
         game.unreadable = game.fieldAt(player, 'player', 'Status');
-        for (let n = 1; n < MOST_FAILURES; n++) expect(poll()?.position).toEqual(right?.position);
+        for (let n = 1; n < MOST_UNFINISHED; n++) expect(poll()?.position).toEqual(right?.position);
         const after = settle(poll);
         expect(after).toMatchObject({ position: null, flags: right?.flags });
         expect(after?.flagSets).toEqual(right?.flagSets);
@@ -237,10 +240,48 @@ describe('a part of the game that can’t be read (BLAS-14)', () => {
     it('leaves the arrow when it is the flags', () => {
         const { game, poll } = start(over);
         game.set(game.dictionary, 'dictionary', 'touchedSlots', -1);
-        const now = settle(poll);
+        const now = settle(poll, GIVEN_UP);
         expect(now?.position).not.toBeNull();
         expect(now?.flags).toEqual({});
         expect(game.said).toEqual([expect.stringContaining('what was found')]);
+    });
+
+    it('gives up on finds whose flags fail part of the way through, and says why', () => {
+        const { game, poll } = start(over);
+        const right = settle(poll);
+        /* a flag is no longer there, though the list is */
+        game.unreadable = game.fieldAt(need(game.flags[0], 'no flag'), 'flag', 'value');
+        const now = settle(poll, GIVEN_UP);
+        expect(now?.position).toEqual(right?.position);
+        expect(now?.flags).toEqual({});
+        expect(game.said).toEqual([expect.stringContaining('what was found')]);
+        game.unreadable = null;
+        expect(settle(poll)?.flags).toEqual(right?.flags);
+    });
+
+    it.each([50, 150])('says why when cell %i of the map is no cell', bad => {
+        const [first] = CELLS;
+        const cells = Array.from({ length: 250 }, (_, i) => ({
+            ...need(first, 'no cells'),
+            column: i === bad ? -5 : i % 100,
+            row: Math.floor(i / 100),
+            revealed: true,
+        }));
+        const { game, poll } = start({ cells });
+        const now = settle(poll, GIVEN_UP);
+        expect(now).toMatchObject({ position: null });
+        expect(now?.flagSets).toBeUndefined();
+        expect(game.said).toEqual([expect.stringContaining('a map cell at -5')]);
+    });
+
+    it('shows the arrow while the finds’ classes are still to be loaded', () => {
+        const { game, poll } = start(over);
+        game.answers.set(FOUND_QUERY, { kind: 'waiting', for: ['x'] });
+        const before = settle(poll);
+        expect(before?.position).not.toBeNull();
+        expect(before?.flags).toEqual({});
+        game.answers.clear();
+        expect(Object.keys(settle(poll)?.flags ?? {})).toHaveLength(2);
     });
 
     it('reads the map past a place its list leaves empty', () => {
@@ -293,6 +334,24 @@ describe('a part of the game that can’t be read (BLAS-14)', () => {
         const after = settle(poll)?.flagSets?.explored;
         expect(after).toEqual(polled({ cells: all }).flagSets?.explored);
         expect(after).not.toEqual(before);
+    });
+
+    it('never shows a list of cells the map let go of while it was read', () => {
+        const [first] = CELLS;
+        const cells = (revealed: boolean) =>
+            Array.from({ length: 250 }, (_, i) => ({
+                ...need(first, 'no cells'),
+                column: i % 100,
+                row: Math.floor(i / 100),
+                revealed,
+            }));
+        const right = polled({ cells: cells(true) }).flagSets;
+        const { game, poll } = start({ cells: cells(false) });
+        for (let n = 0; n < 3; n++) expect(poll()?.flagSets).toBeUndefined();
+        game.refill(cells(true));
+        const seen = Array.from({ length: POLLS }, () => poll()?.flagSets);
+        expect(seen.at(-1)).toEqual(right);
+        for (const shown of seen) expect([undefined, right]).toContainEqual(shown);
     });
 
     it('starts again when a flag is added part of the way through', () => {

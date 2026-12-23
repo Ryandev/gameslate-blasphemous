@@ -1,4 +1,4 @@
-import { Bytes, type MonoAnswer, type MonoFound } from '@gameslate/sdk';
+import { Bytes, type MonoAnswer, type MonoFound, type MonoQuery } from '@gameslate/sdk';
 import type { GameMemory } from '@gameslate/sdk/plugin';
 import { need } from '../unity/need.js';
 import type { MapCell } from './cell-map.js';
@@ -68,11 +68,15 @@ export class FakeGame {
     private readonly there = new Uint8Array(MEMORY_BYTES);
     private next = HEAP;
     answer: MonoAnswer = this.found;
+    /** another answer to one of the lookups */
+    readonly answers = new Map<MonoQuery, MonoAnswer>();
     refreshes = 0;
     /** an address that can't be read now */
     unreadable: bigint | null = null;
     /** the flags' dictionary, once there is a game */
     dictionary = 0n;
+    /** the flag objects in it */
+    flags: readonly bigint[] = [];
     private map = 0n;
     /** what the plugin's log says */
     readonly said: string[] = [];
@@ -92,7 +96,7 @@ export class FakeGame {
             return new Bytes(this.bytes.slice(from, from + length));
         },
         readMany: (addresses, length) => addresses.map(at => this.memory.read(at, length)),
-        mono: { find: () => this.answer },
+        mono: { find: query => this.answers.get(query) ?? this.answer },
         log: line => this.said.push(line),
         isValidRange: () => true,
         resolveSymbol: () => null,
@@ -181,6 +185,7 @@ export class FakeGame {
         const all = Object.entries(flags).map(([id, value]) =>
             this.object('flag', { id: this.text(id), value }),
         );
+        this.flags = all;
         /* a place emptied again, as a dictionary leaves one */
         return { valueSlots: this.array([0n, ...all]), touchedSlots: all.length + 1 };
     }
