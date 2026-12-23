@@ -2,20 +2,35 @@ import { Bytes, type MonoAnswer, type MonoFound } from '@gameslate/sdk';
 import type { GameMemory } from '@gameslate/sdk/plugin';
 import { need } from '../unity/need.js';
 import type { MapCell } from './cell-map.js';
-import { QUERY } from './running.js';
+import { FOUND_QUERY, OWNED } from './found.js';
+import { PLACE_QUERY } from './running.js';
 
 /*
  * A made-up running game: objects of the classes the plugin asks for, with their fields at places
  * picked here (none the game's, so nothing passes by knowing them). No place or name is the game's.
  */
 
+/* both lookups' classes in one answer: `core` with the statics of each */
+const QUERY = {
+    ...PLACE_QUERY,
+    ...FOUND_QUERY,
+    core: {
+        statics: [PLACE_QUERY, FOUND_QUERY].flatMap(q => q.core?.statics ?? []),
+        fields: [],
+    },
+};
+
 const POINTER = 8;
 /* apart enough for a rectangle, and off a pointer's own size so a mix-up shows */
 const FIELD_SPACE = 24;
 const FIRST_FIELD = 40;
 const OBJECTS = { stringLength: 12, stringChars: 18, arrayLength: 20, arrayItems: 36 };
+/* 'Z's: a text read too long shows */
+const AFTER_TEXT = new Uint8Array(128).fill(0x5a);
 const STATICS = 0x5000n;
-const HEAP = 0x10_0000n;
+const HEAP = 0x1_0000n;
+/* room for a thousand of everything */
+const MEMORY_BYTES = 4 * 1024 * 1024;
 
 const layout = (): MonoFound => ({
     kind: 'found',
@@ -39,7 +54,8 @@ export interface FakeState {
     facesLeft?: boolean;
     /** false: the player's object is destroyed; null: there is none */
     alive?: boolean | null;
-    cells: ReadonlyArray<MapCell & { revealed: boolean }>;
+    /** null for a place the game's list leaves empty */
+    cells: ReadonlyArray<(MapCell & { revealed: boolean }) | null>;
     mapName?: string;
     held?: readonly string[];
     flags?: Readonly<Record<string, boolean>>;
@@ -47,12 +63,19 @@ export interface FakeState {
 
 export class FakeGame {
     readonly found = layout();
-    private readonly bytes = new Map<bigint, number>();
+    private readonly bytes = new Uint8Array(MEMORY_BYTES);
+    /* 1 where something is: a read of anywhere else fails */
+    private readonly there = new Uint8Array(MEMORY_BYTES);
     private next = HEAP;
     answer: MonoAnswer = this.found;
     refreshes = 0;
     /** an address that can't be read now */
     unreadable: bigint | null = null;
+    /** the flags' dictionary, once there is a game */
+    dictionary = 0n;
+    private map = 0n;
+    /** what the plugin's log says */
+    readonly said: string[] = [];
     /** the addresses read */
     readonly reads: bigint[] = [];
 
@@ -63,22 +86,25 @@ export class FakeGame {
         read: (at, length) => {
             this.reads.push(at);
             if (at === this.unreadable) return null;
-            const out = new Uint8Array(length);
-            for (let i = 0; i < length; i++) {
-                const byte = this.bytes.get(at + BigInt(i));
-                if (byte === undefined) return null;
-                out[i] = byte;
-            }
-            return new Bytes(out);
+            const from = Number(at);
+            if (from + length > MEMORY_BYTES || this.there.subarray(from, from + length).includes(0))
+                return null;
+            return new Bytes(this.bytes.slice(from, from + length));
         },
         readMany: (addresses, length) => addresses.map(at => this.memory.read(at, length)),
         mono: { find: () => this.answer },
+        log: line => this.said.push(line),
         isValidRange: () => true,
         resolveSymbol: () => null,
         refreshMappings: () => {
             this.refreshes++;
         },
     };
+
+    private put(at: bigint, bytes: Uint8Array): void {
+        this.bytes.set(bytes, Number(at));
+        this.there.fill(1, Number(at), Number(at) + bytes.length);
+    }
 
     private write(at: bigint, value: Value): void {
         const view = new DataView(new ArrayBuffer(16));
@@ -90,12 +116,12 @@ export class FakeGame {
             length = value.f32.length * 4;
             value.f32.forEach((v, i) => view.setFloat32(i * 4, v, true));
         }
-        for (let i = 0; i < length; i++) this.bytes.set(at + BigInt(i), view.getUint8(i));
+        this.put(at, new Uint8Array(view.buffer, 0, length));
     }
 
     private alloc(length: number): bigint {
         const at = this.next;
-        for (let i = 0; i < length; i++) this.bytes.set(at + BigInt(i), 0);
+        this.put(at, new Uint8Array(length));
         /* a gap no object fills: reading past one is seen */
         this.next += BigInt(length + 16);
         return at;
@@ -113,17 +139,23 @@ export class FakeGame {
         return at;
     }
 
-    /* no longer than it is, so a read of a fixed length runs past its end */
-    text(value: string): bigint {
-        const at = this.alloc(OBJECTS.stringChars + value.length * 2);
+    /* With other things after it, as in a real heap; or the last thing in one, where a read of a
+     * fixed length runs past the end. */
+    text(value: string, isLast = false): bigint {
+        const length = OBJECTS.stringChars + value.length * 2;
+        const at = this.alloc(isLast ? length : length + AFTER_TEXT.length);
+        if (!isLast) this.put(at + BigInt(length), AFTER_TEXT);
         this.write(at + BigInt(OBJECTS.stringLength), value.length);
         [...value].forEach((c, i) => {
             const code = c.charCodeAt(0);
             const place = at + BigInt(OBJECTS.stringChars + i * 2);
-            this.bytes.set(place, code & 0xff);
-            this.bytes.set(place + 1n, code >> 8);
+            this.put(place, Uint8Array.of(code & 0xff, code >> 8));
         });
         return at;
+    }
+
+    setLength(text: bigint, length: number): void {
+        this.write(text + BigInt(OBJECTS.stringLength), length);
     }
 
     private array(objects: readonly bigint[]): bigint {
@@ -145,20 +177,46 @@ export class FakeGame {
         });
     }
 
-    /** The objects of a game in this state, and its statics pointing at them. */
-    play(state: FakeState): { player: bigint; controller: bigint; cells: readonly bigint[] } {
-        const cells = state.cells.map(c =>
-            this.object('cell', {
-                CellKey: this.object('key', {
-                    '<X>k__BackingField': c.column,
-                    '<Y>k__BackingField': c.row,
-                }),
-                ZoneId: this.zone(c.room),
-                Type: c.hasPrieDieu ? 1 : 0,
-                Bounding: { f32: [c.world.x, c.world.y, c.world.w, c.world.h] },
-                Revealed: c.revealed,
-            }),
+    private slots(flags: Readonly<Record<string, boolean>>): { valueSlots: bigint; touchedSlots: number } {
+        const all = Object.entries(flags).map(([id, value]) =>
+            this.object('flag', { id: this.text(id), value }),
         );
+        /* a place emptied again, as a dictionary leaves one */
+        return { valueSlots: this.array([0n, ...all]), touchedSlots: all.length + 1 };
+    }
+
+    /** The same dictionary with these flags, in new places, as one that grew. */
+    regrow(flags: Readonly<Record<string, boolean>>): void {
+        for (const [field, value] of Object.entries(this.slots(flags)))
+            this.set(this.dictionary, 'dictionary', field, value);
+    }
+
+    private cell(c: FakeState['cells'][number]): bigint {
+        if (c === null) return 0n;
+        return this.object('cell', {
+            CellKey: this.object('key', {
+                '<X>k__BackingField': c.column,
+                '<Y>k__BackingField': c.row,
+            }),
+            ZoneId: this.zone(c.room),
+            Type: c.hasPrieDieu ? 1 : 0,
+            Bounding: { f32: [c.world.x, c.world.y, c.world.w, c.world.h] },
+            Revealed: c.revealed,
+        });
+    }
+
+    /** The same map with these cells, in a new list. */
+    refill(cells: FakeState['cells']): void {
+        this.set(this.map, 'map', 'Cells', this.list(cells.map(c => this.cell(c))));
+    }
+
+    /** The objects of a game in this state, and its statics pointing at them. */
+    play(state: FakeState): { player: bigint; controller: bigint; cells: readonly bigint[]; items: readonly bigint[] } {
+        const cells = state.cells.map(c => this.cell(c));
+        this.map = this.object('map', {
+            Name: this.text(state.mapName ?? 'CvstodiaDLC3'),
+            Cells: this.list(cells),
+        });
         const controller = this.object('controller', { m_prevPos: { f32: state.at } });
         const player =
             state.alive === null
@@ -171,39 +229,30 @@ export class FakeGame {
                       m_CachedPtr: state.alive === false ? 0n : 0x77n,
                   });
         const items = (state.held ?? []).map(id => this.object('item', { id: this.text(id) }));
-        const flags = Object.entries(state.flags ?? {}).map(([id, value]) =>
-            this.object('flag', { id: this.text(id), value }),
-        );
+        this.dictionary = this.object('dictionary', this.slots(state.flags ?? {}));
         const managers: Record<string, bigint> = {
             '<NewMapManager>k__BackingField': this.object('maps', {
-                CurrentMap: this.object('map', {
-                    Name: this.text(state.mapName ?? 'CvstodiaDLC3'),
-                    Cells: this.list(cells),
-                }),
+                CurrentMap: this.map,
                 '<CurrentScene>k__BackingField': this.zone(state.room),
             }),
             '<Logic>k__BackingField': this.object('logic', {
                 '<Penitent>k__BackingField': player,
             }),
             '<InventoryManager>k__BackingField': this.object('inventory', {
-                ownRellics: this.list(items.slice(0, 1)),
-                ownBeads: this.list([]),
-                ownQuestItems: this.list(items.slice(1)),
-                ownPrayers: this.list([]),
-                ownCollectibleItems: this.list([]),
-                ownSwords: this.list([]),
+                ...Object.fromEntries(
+                    OWNED.map((kind, i) => [
+                        kind,
+                        this.list(items.filter((_, n) => n % OWNED.length === i)),
+                    ]),
+                ),
             }),
             '<Events>k__BackingField': this.object('events', {
-                flags: this.object('dictionary', {
-                    /* a place emptied again, as a dictionary leaves one */
-                    valueSlots: this.array([0n, ...flags]),
-                    touchedSlots: flags.length + 1,
-                }),
+                flags: this.dictionary,
             }),
         };
         for (const [name, at] of Object.entries(this.found.classes.core?.statics ?? {}))
             this.write(at, need(managers[name], `no ${name}`));
-        return { player, controller, cells };
+        return { player, controller, cells, items };
     }
 
     /** The statics of a game that has started nothing yet. */

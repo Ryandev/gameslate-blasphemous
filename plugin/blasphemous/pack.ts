@@ -8,7 +8,7 @@ export const GAME_ID = 'blasphemous';
 const pinCategories: PinCategory[] = [
     { id: PIN_CATEGORIES.prieDieus, label: 'Prie Dieus', shownByDefault: true, icon: 'start' },
     { id: PIN_CATEGORIES.items, label: 'Items', shownByDefault: true, icon: 'item', doneWord: 'Collected' },
-    { id: PIN_CATEGORIES.cherubs, label: 'Children of Moonlight', shownByDefault: true, icon: 'npc' },
+    { id: PIN_CATEGORIES.cherubs, label: 'Children of Moonlight', shownByDefault: true, icon: 'npc', doneWord: 'Found' },
     { id: PIN_CATEGORIES.collectibles, label: 'Bones', shownByDefault: true, icon: 'powerup', doneWord: 'Collected' },
     { id: PIN_CATEGORIES.exits, label: 'Ways out', shownByDefault: true, icon: 'exit' },
 ];

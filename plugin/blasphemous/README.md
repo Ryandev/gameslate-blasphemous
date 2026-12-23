@@ -99,6 +99,8 @@ None yet.
 
 - **Not tracked:** where you are in a room the game's own map leaves out. The arrow goes until you
   are back on the map.
+- **Not tracked:** where you are, and what you've explored, when the game runs the map of an older set
+  of chapters: this map is of the last one. The plugin's log says so.
 - **Not shown:** things no place could be proved for: the bone "Jaw of Ashgan, the Inquisitor", and
   some Children of Moonlight. Their rooms are off the game's map, with no certain door to them. Nor are the
   Prie Dieus in rooms the game's map leaves out.
@@ -116,7 +118,8 @@ None yet.
 - **Can be wrong:** the app takes the game as being played from its title screen on: the map shows
   there too, and starting the game counts as playing it.
 - **Not supported:** another version of the game than the one listed: GameSlate reads only the game
-  code this was checked on, and says so.
+  code this was checked on. When GameSlate can't read the running game's Mono, the map still opens
+  with no arrow, and only the plugin's log says why.
 - **Not supported:** the Windows version (also through Proton) and Blasphemous 2. Names are in
   English only.
 

@@ -1,16 +1,17 @@
 import type { GameState, Position3D } from '@gameslate/sdk';
 import type { GameMemory, GamePlugin } from '@gameslate/sdk/plugin';
-import { Unread } from '../unity/objects.js';
+import { Steady } from '../unity/steady.js';
 import { CELL_HEIGHT, zoneOf } from './cell-map.js';
 import { EXPLORED_SET, exploredSet } from './explored.js';
+import { Finds, FOUND_QUERY } from './found.js';
 import { LOCATION_ID, zoneNumber } from './map.js';
 import { GAME_ID } from './pack.js';
 import { foundFlag, toWorld } from './pins.js';
-import { QUERY, RunningGame, type Sample } from './running.js';
+import { PLACE_QUERY, RunningGame, type LiveMap, type Place } from './running.js';
 import { placeOnMap } from './slots.js';
 
 /*
- * Follows the running game (running.ts). While it can't be read, whether it is still starting or
+ * Follows the running game (running.ts, found.ts). While it can't be read, whether it is still starting or
  * its Mono is one GameSlate doesn't know, the map still opens and claims nothing.
  */
 
@@ -28,7 +29,8 @@ const NOTHING_READ = {
     flags: {},
 } as const;
 
-export function positionOf({ player, room, map }: Sample): Position3D | null {
+export function positionOf(place: Place | null, map: LiveMap | null): Position3D | null {
+    const { player, room } = place ?? { player: null, room: null };
     const slots = room === null ? undefined : map?.slots.get(room);
     if (!player || room === null || !slots) return null;
     const { at, off } = placeOnMap(slots, player.at);
@@ -43,35 +45,37 @@ export function positionOf({ player, room, map }: Sample): Position3D | null {
     };
 }
 
-const stateOf = (sample: Sample): Omit<GameState, 'provenance'> => ({
-    ...NOTHING_READ,
-    position: positionOf(sample),
-    flags: Object.fromEntries(sample.found.map(id => [foundFlag(id), true])),
-    ...(sample.map ? { flagSets: { [EXPLORED_SET]: exploredSet(sample.map.explored) } } : {}),
-});
-
-/* each poll's state; null when the game moved underneath, so the last one stands */
-function reader(memory: GameMemory): () => Omit<GameState, 'provenance'> | null {
-    let game: RunningGame | null = null;
+/* The place and the map, then the finds: a lookup a poll, each part's own, so that one that can't
+ * be read leaves the others. The core says in the plugin's log what a lookup waits for, or why it
+ * is refused. */
+function reader(memory: GameMemory): () => Omit<GameState, 'provenance'> {
+    let place: Steady<Place> | null = null;
+    let map: Steady<LiveMap> | null = null;
+    let finds: Steady<readonly string[]> | null = null;
     return () => {
-        if (!game) {
-            const found = memory.mono?.find(QUERY);
-            /* the core says in the plugin's log what is waited for, or why it is refused */
-            if (found?.kind !== 'found') return NOTHING_READ;
-            game = new RunningGame(memory, found);
+        if (!place || !map) {
+            const classes = memory.mono?.find(PLACE_QUERY);
+            if (classes?.kind !== 'found') return NOTHING_READ;
+            const game = new RunningGame(memory, classes);
+            place = new Steady("the player's place", memory, () => game.place());
+            map = new Steady('the map', memory, () => game.map());
             /* the lookup was this poll's work */
             return NOTHING_READ;
         }
-        try {
-            const sample = game.sample();
-            return sample ? stateOf(sample) : NOTHING_READ;
-        } catch (e) {
-            if (!(e instanceof Unread)) throw e;
-            /* Recovered: the game moved while it was read. The next poll looks again, in memory
-             * the game has taken since too. */
-            memory.refreshMappings();
-            return null;
+        if (!finds) {
+            const classes = memory.mono?.find(FOUND_QUERY);
+            if (classes?.kind === 'found') {
+                const found = new Finds(memory, classes);
+                finds = new Steady('what was found', memory, () => found.read());
+            }
         }
+        const live = map.read();
+        return {
+            ...NOTHING_READ,
+            position: positionOf(place.read(), live),
+            flags: Object.fromEntries((finds?.read() ?? []).map(id => [foundFlag(id), true])),
+            ...(live ? { flagSets: { [EXPLORED_SET]: exploredSet(live.explored) } } : {}),
+        };
     };
 }
 
@@ -86,10 +90,7 @@ export const source: GamePlugin = {
     createSession: memory => {
         const read = reader(memory);
         return {
-            poll: () => {
-                const state = read();
-                return state && { ...state, provenance: { source: 'ram', asOf: Date.now() } };
-            },
+            poll: () => ({ ...read(), provenance: { source: 'ram', asOf: Date.now() } }),
             close: () => {},
         };
     },

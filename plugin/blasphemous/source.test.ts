@@ -12,7 +12,9 @@ import { cellId, isExplored } from './explored.js';
 import { buildWorldMap } from './map.js';
 import { readCellMap } from './cell-map.js';
 import { FakeGame, type FakeState } from './running.fixtures.js';
-import { pinOfFlag, QUERY } from './running.js';
+import { FOUND_QUERY, pinOfFlag } from './found.js';
+import { PLACE_QUERY } from './running.js';
+import { MOST_FAILURES } from '../unity/steady.js';
 import { source } from './source.js';
 import { readWorld } from './world.js';
 import { fakeWorld, MILL_EAST, MILL_WEST } from './world.fixtures.js';
@@ -40,6 +42,8 @@ function start(over?: Partial<FakeState>) {
     };
     return { game, poll, ...objects };
 }
+/* room on a loaded machine for hundreds of made-up games, not a budget */
+const MANY_GAMES_MS = 60_000;
 /* more polls than the map and the flags are read over */
 const POLLS = 12;
 const settle = (poll: () => GameState | null): GameState | null => {
@@ -59,8 +63,8 @@ const NOTHING = {
     flags: {},
 };
 
-it('asks the core for what a query may hold', () => {
-    expect(MonoQuerySchema.safeParse(QUERY).success).toBe(true);
+it.each([PLACE_QUERY, FOUND_QUERY])('asks the core for what a query may hold', query => {
+    expect(MonoQuerySchema.safeParse(query).success).toBe(true);
 });
 
 describe('before the game can be read (BLAS-09)', () => {
@@ -112,6 +116,10 @@ describe('no place is claimed (BLAS-11)', () => {
         ['the room is off the map', { room: 'D31BZ01S01' }],
         ['the room is none of the map’s', { room: 'D99Z99S99' }],
         ['the player is far from the room the game names', { at: [500, 5] }],
+        /* on the way through a door, the room's name changes first: a screen away is too far */
+        ['the player is a screen outside the room', { at: [160, 5.5] }],
+        ['the player is nowhere a player can be', { at: [NaN, 5] }],
+        ['the player is past any world', { at: [1e9, 5] }],
         ['the map is of an older set of chapters', { mapName: 'CvstodiaDLC2' }],
     ])('when %s', (_, over) => {
         expect(polled(over).position).toBeNull();
@@ -143,7 +151,11 @@ describe('what the game’s map shows (BLAS-12)', () => {
     });
 
     it('is unknown, never "not explored", with no map to read', () => {
-        const now = polled({ mapName: 'CvstodiaDLC2' });
+        const { game, poll } = start({ mapName: 'CvstodiaDLC2' });
+        const now = settle(poll);
+        if (!now) throw new Error('nothing polled');
+        /* said once, and what was found is still known */
+        expect(game.said).toEqual([expect.stringContaining('older set of chapters')]);
         expect(CELLS.map(c => evaluate(isExplored(c), now))).toEqual(CELLS.map(() => 'unknown'));
     });
 });
@@ -161,12 +173,17 @@ describe('what was found (BLAS-13)', () => {
 
     it('ticks the pin of what was picked up, is held, or was freed, and no other', () => {
         const now = polled({
-            held: ['RE01', 'QI20'],
+            /* one of each kind of item, and a text that is no item's */
+            held: ['RE01', 'RB02', 'QI20', 'PR03', 'CO04', 'HE05', 'some-account-name'],
             flags: { RB101_OWNED: true, CO05_OWNED: false, RESCUED_CHERUB_07: true, OTHER: true },
         });
         expect(now.flags).toEqual({
             found_RE01: true,
+            found_RB02: true,
             found_QI20: true,
+            found_PR03: true,
+            found_CO04: true,
+            found_HE05: true,
             found_RB101: true,
             found_cherub_07: true,
         });
@@ -180,38 +197,117 @@ describe('what was found (BLAS-13)', () => {
     });
 });
 
-describe('a poll the game moves under (BLAS-14)', () => {
-    const settledReads = () => {
-        const { game, poll } = start({ flags: { RB101_OWNED: true } });
-        return { right: settle(poll), addresses: [...new Set(game.reads)] };
-    };
+describe('a part of the game that can’t be read (BLAS-14)', () => {
+    const over = { held: ['QI20'], flags: { RB101_OWNED: true } };
 
-    it('claims nothing wrong, whichever read fails, and is right again after', () => {
-        const { right, addresses } = settledReads();
+    it('is never claimed wrong, whichever read fails, and is right again after', () => {
+        const { game: good, poll: goodPoll } = start(over);
+        const right = settle(goodPoll);
+        const addresses = [...new Set(good.reads)];
         if (!right) throw new Error('nothing polled');
+        expect(right.position).not.toBeNull();
+        expect(Object.keys(right.flags)).toHaveLength(2);
         expect(addresses.length).toBeGreaterThan(30);
         for (const address of addresses) {
-            const { game, poll } = start({ flags: { RB101_OWNED: true } });
+            const { game, poll } = start(over);
             game.unreadable = address;
             for (let n = 0; n < POLLS; n++) {
                 const during = poll();
-                if (!during) continue;
                 /* each part of it is as it is, or not there */
-                expect([null, right.position]).toContainEqual(during.position);
-                expect([undefined, right.flagSets]).toContainEqual(during.flagSets);
-                expect([{}, right.flags]).toContainEqual(during.flags);
+                expect([null, right.position]).toContainEqual(during?.position);
+                expect([undefined, right.flagSets]).toContainEqual(during?.flagSets);
+                expect([{}, right.flags]).toContainEqual(during?.flags);
             }
             game.unreadable = null;
             expect(settle(poll)).toEqual({ ...right, provenance: expect.anything() });
         }
+    }, MANY_GAMES_MS);
+
+    it('keeps what was shown at first, then shows nothing and says why, and leaves the rest', () => {
+        const { game, poll, player } = start(over);
+        const right = settle(poll);
+        game.unreadable = game.fieldAt(player, 'player', 'Status');
+        for (let n = 1; n < MOST_FAILURES; n++) expect(poll()?.position).toEqual(right?.position);
+        const after = settle(poll);
+        expect(after).toMatchObject({ position: null, flags: right?.flags });
+        expect(after?.flagSets).toEqual(right?.flagSets);
+        expect(game.said).toEqual([expect.stringContaining("the player's place can't be read")]);
     });
 
-    it('that fails keeps what was shown, and looks at the memory the game has now', () => {
-        const { game, poll, player } = start();
-        settle(poll);
-        game.unreadable = game.fieldAt(player, 'player', 'Status');
-        expect(poll()).toBeNull();
-        expect(game.refreshes).toBe(1);
+    it('leaves the arrow when it is the flags', () => {
+        const { game, poll } = start(over);
+        game.set(game.dictionary, 'dictionary', 'touchedSlots', -1);
+        const now = settle(poll);
+        expect(now?.position).not.toBeNull();
+        expect(now?.flags).toEqual({});
+        expect(game.said).toEqual([expect.stringContaining('what was found')]);
+    });
+
+    it('reads the map past a place its list leaves empty', () => {
+        const cells = [null, ...state().cells, null];
+        expect(polled({ cells }).position?.x).toBe(125);
+    });
+
+    it('starts again when another save fills the very same objects', () => {
+        const flags = Object.fromEntries(
+            Array.from({ length: 250 }, (_, i) => [`FLAG_${i}`, true]),
+        );
+        const { game, poll, items } = start({ held: ['QI20'], flags });
+        for (let n = 0; n < 3; n++) poll();
+        game.set(items[0] ?? 0n, 'item', 'id', game.text('QI31'));
+        const seen = Array.from({ length: POLLS }, () => poll()?.flags ?? {});
+        expect(seen.at(-1)).toEqual({ found_QI31: true });
+        expect(seen.some(f => f.found_QI20)).toBe(false);
+    });
+
+    it('shows another map’s cells once the game has one, and never the two mixed', () => {
+        /* more than one poll's worth, so the change comes part of the way through too */
+        const cells = (isLeft: boolean) =>
+            Array.from({ length: 250 }, (_, i) => ({
+                column: i % 100,
+                row: Math.floor(i / 100),
+                room: MILL_EAST,
+                hasPrieDieu: false,
+                world: { x: 100, y: 0, w: 40, h: 11 },
+                revealed: i % 100 < 50 === isLeft,
+            }));
+        const shownOf = (now: GameState | null) => now?.flagSets?.explored;
+        const other = shownOf(polled({ cells: cells(false) }));
+        for (const before of [2, POLLS]) {
+            const { game, poll } = start({ cells: cells(true) });
+            let first: ReturnType<typeof shownOf>;
+            for (let n = 0; n < before; n++) first = shownOf(poll());
+            game.play(state({ cells: cells(false) }));
+            const seen = Array.from({ length: POLLS }, () => shownOf(poll()));
+            expect(seen.at(-1)).toEqual(other);
+            expect(first).not.toEqual(other);
+            for (const shown of seen) expect([undefined, other]).toContainEqual(shown);
+        }
+    });
+
+    it('reads the same map again once its list of cells is another', () => {
+        const { game, poll } = start();
+        const before = settle(poll)?.flagSets?.explored;
+        const all = state().cells.map(cell => cell && { ...cell, revealed: true });
+        game.refill(all);
+        const after = settle(poll)?.flagSets?.explored;
+        expect(after).toEqual(polled({ cells: all }).flagSets?.explored);
+        expect(after).not.toEqual(before);
+    });
+
+    it('starts again when a flag is added part of the way through', () => {
+        const flags = {
+            RB102_OWNED: true,
+            ...Object.fromEntries(Array.from({ length: 250 }, (_, i) => [`FLAG_${i}`, true])),
+        };
+        const { game, poll } = start({ flags });
+        for (let n = 0; n < 2; n++) expect(poll()?.flags).toEqual({});
+        game.regrow({ ...flags, RB101_OWNED: true });
+        const seen = Array.from({ length: POLLS }, () => poll()?.flags ?? {});
+        const both = { found_RB101: true, found_RB102: true };
+        expect(seen.at(-1)).toEqual(both);
+        /* the old places alone would be a list without the new one */
+        for (const shown of seen) expect([{}, both]).toContainEqual(shown);
     });
 
     it('starts again on another save’s flags, and never mixes the two', () => {
@@ -247,4 +343,4 @@ it('does a little a poll, however much the game holds: the sandbox stops a long 
     /* it did read them all */
     expect(reads.reduce((all, n) => all + n)).toBeGreaterThan(5000);
     expect(Math.max(...reads)).toBeLessThan(2000);
-});
+}, MANY_GAMES_MS);

@@ -1,5 +1,6 @@
 import { getMonoField, guardNotNull, type Bytes, type MonoFound } from '@gameslate/sdk';
 import type { GameMemory } from '@gameslate/sdk/plugin';
+import { need } from './need.js';
 
 /*
  * A running Unity game's objects, followed from one to the next through the core's `readMany`. The
@@ -7,6 +8,7 @@ import type { GameMemory } from '@gameslate/sdk/plugin';
  * `Unread`: the next poll looks again.
  */
 
+/** The message says what couldn't be read or believed: a plugin's log shows it. */
 export class Unread extends Error {}
 
 /** `System.Collections.Generic.List`1`, as a query names it: laid out alike for every list of objects. */
@@ -30,6 +32,13 @@ function textIn(bytes: Bytes, from: number, length: number): string {
     return text;
 }
 
+/** A list in the game, as it stood when it was read. */
+export interface Held {
+    readonly items: bigint;
+    readonly count: number;
+}
+export const isSame = (a: Held, b: Held): boolean => a.items === b.items && a.count === b.count;
+
 export class Objects {
     private readonly readMany: NonNullable<GameMemory['readMany']>;
 
@@ -52,28 +61,29 @@ export class Objects {
     }
 
     /** Several fields of each object, by their sizes, in one read of the piece that holds them
-     * all: `at` is where each starts in it. */
-    parts(
+     * all: `at` says where a field starts in it. */
+    parts<K extends string>(
         objects: readonly bigint[],
         cls: string,
-        fields: Readonly<Record<string, number>>,
-    ): { at: number[]; read: Bytes[] } {
+        fields: Readonly<Record<K, number>>,
+    ): { at: (field: K) => number; read: Bytes[] } {
         let [first, end] = [Infinity, 0];
-        const places = Object.entries(fields).map(([field, bytes]) => {
+        const places = new Map<string, number>();
+        for (const [field, bytes] of Object.entries<number>(fields)) {
             const place = getMonoField(this.classes, cls, field);
             [first, end] = [Math.min(first, place), Math.max(end, place + bytes)];
-            return place;
-        });
+            places.set(field, place);
+        }
         const read = this.at(
             objects.map(object => object + BigInt(first)),
             end - first,
         );
-        return { at: places.map(place => place - first), read };
+        return { at: field => need(places.get(field), `${field} wasn't read`) - first, read };
     }
 
     at(addresses: readonly bigint[], bytes: number): Bytes[] {
         return this.readMany(addresses, bytes).map(read => {
-            if (!read) throw new Unread();
+            if (!read) throw new Unread('memory that is no longer there');
             return read;
         });
     }
@@ -98,10 +108,10 @@ export class Objects {
     }
 
     /** A `List<T>`'s array and length; more than `most` is a misread, not a list. */
-    held(list: bigint, most: number): { items: bigint; count: number } {
+    held(list: bigint, most: number): Held {
         const [size] = this.each([list], LIST, '_size', 4);
         const count = size?.readInt32LE() ?? -1;
-        if (count < 0 || count > most) throw new Unread();
+        if (count < 0 || count > most) throw new Unread(`a list of ${count}`);
         return { items: this.followOne(list, LIST, '_items'), count };
     }
 
