@@ -1,0 +1,44 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+# read-only by default (security audit 2026-12-12, L8): nothing here writes to the repository
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # the job's token stays out of .git/config, where any install script could read it
+          persist-credentials: false
+          # the whole history: the token check reads every commit the push or pull request adds
+          fetch-depth: 0
+      # the pre-commit hook's token shapes over every tracked file and every line the pushed
+      # commits add: a commit made with --no-verify, or on a machine without the hook, can't keep
+      # a key in the tree, nor add one and take it out again in the same push
+      - name: No token-shaped text in the tree or the new commits
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          sh tools/secret-check.sh tree
+          # a pull request: what it adds over its base; a push: what it adds over the branch's last
+          # push; a new branch, or a last push no longer in the history (a force-push): all of it
+          if [ -n "$PR_BASE" ]; then range="$PR_BASE..HEAD"
+          elif git cat-file -e "$PUSH_BEFORE^{commit}" 2>/dev/null; then range="$PUSH_BEFORE..HEAD"
+          else range=HEAD; fi
+          sh tools/secret-check.sh range "$range"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: corepack enable
+      # the committed yarn.lock, as checked in: a dependency that moved fails here, not later
+      - run: yarn install --immutable
+      # known advisories and licences of every locked package, against audit-allowlist.json
+      # (the audit-deps skill): a production high or a development critical stops the run
+      - run: yarn audit:deps
+      # `yarn run`: under Yarn 1 (no packageManager pin) `yarn check` is a lockfile check that runs no tests
+      - run: yarn run check

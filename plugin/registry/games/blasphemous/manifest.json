@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "gameId": "blasphemous",
+  "requiresStateSchema": 2,
+  "title": "Blasphemous",
+  "capabilities": ["map_2d"],
+  "items": {},
+  "locations": {
+    "cvstodia": {
+      "name": "Cvstodia"
+    }
+  }
+}
