@@ -1,4 +1,5 @@
 import { themeFromSeeds, type GamePack, type PinCategory } from '@gameslate/sdk';
+import { EXPLORED_SET } from './explored.js';
 import { LOGO_ICON_ID } from './logo.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
 
@@ -24,10 +25,10 @@ export const pack: GamePack = {
         logo: LOGO_ICON_ID,
     },
     catalogue: {
-        /* only the map: nothing is read from the running game yet */
+        /* only the map, and what the running game says of it */
         items: [],
         counters: [],
-        flagSets: [],
+        flagSets: [EXPLORED_SET],
         inventoryLayouts: [],
         missions: [],
         collectibles: [],

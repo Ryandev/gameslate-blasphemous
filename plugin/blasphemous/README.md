@@ -15,9 +15,9 @@ map:
     rotate2d: true
     tilt3d: false
   player:
-    position: false
-    heading: false
-    roomOrFloor: false
+    position: true
+    heading: true
+    roomOrFloor: true
   actors:
     enemies: none
     npcs: none
@@ -27,9 +27,9 @@ map:
     collectiblesOrItems: true
     objectives: false
     pointsOfInterest: true
-    autoHideCollected: false
+    autoHideCollected: true
     customNotes: true
-    wayfinding: false
+    wayfinding: true
 panels:
   vitals: []
   inventory:
@@ -82,19 +82,23 @@ written for this plugin. Class and field names come from the game's own assembli
   Children of Moonlight, and the ways to other regions. A room the game's map leaves out has its
   things pinned at the door that leads to it.
 
-A pin can be marked done by hand. At the spoiler level "What's left, not what it is" items are
-named, as in every GameSlate game; "Only what I've found" hides them until they're marked done.
+- **You**: an arrow follows you, points the way you face and opens your region's map (**unproved in
+  play**, see Verification).
+- **What you haven't explored** is held back until the game's own map shows it, unless spoilers are
+  set to show everything (**unproved in play**).
+
+A pin ticks itself when you find the thing (**unproved in play**), or can be marked done by hand. At
+the spoiler level "What's left, not what it is" items are named, as in every GameSlate game; "Only
+what I've found" hides them until they're marked done.
 
 ## Vitals, Inventory, Missions & Reference
 
-None yet: they need the running game to be read (see Limitations).
+None yet.
 
 ## Limitations
 
-- **Not tracked:** where you are. The map doesn't follow you, and opens on the Whole map. The
-  game's state is reached through Mono, which waits for the core's reader (Ryandev/gameslate#297).
-- **Not tracked:** what you've found. No pin ticks itself, and the map can't hide what you haven't
-  explored yet.
+- **Not tracked:** where you are in a room the game's own map leaves out. The arrow goes until you
+  are back on the map.
 - **Not shown:** things no place could be proved for: the bone "Jaw of Ashgan, the Inquisitor", and
   some Children of Moonlight. Their rooms are off the game's map, with no certain door to them. Nor are the
   Prie Dieus in rooms the game's map leaves out.
@@ -103,12 +107,16 @@ None yet: they need the running game to be read (see Limitations).
 - **Not shown:** the inventory, prayers, health, quests and the AI's hints. Those tabs are empty.
 - **Not shown:** gates, lifts and the walls that cover hidden places; the hidden places themselves are
   drawn as open rooms.
+- **Can be wrong:** a quest item's pin unticks when you give the item away: the game keeps no mark of
+  having found it.
 - **Can be wrong:** a platform that moves, comes and goes, or needs a relic to stand on is drawn
   where it is when the room loads.
 - **Can be wrong:** a way that is closed until you open it is drawn as the room is before you have
   been there.
-- **Can be wrong:** the app takes the game as being played from its title screen on, since it reads
-  nothing from it: the map shows there too, and starting the game counts as playing it.
+- **Can be wrong:** the app takes the game as being played from its title screen on: the map shows
+  there too, and starting the game counts as playing it.
+- **Not supported:** another version of the game than the one listed: GameSlate reads only the game
+  code this was checked on, and says so.
 - **Not supported:** the Windows version (also through Proton) and Blasphemous 2. Names are in
   English only.
 
@@ -120,5 +128,7 @@ None yet: they need the running game to be read (see Limitations).
   with something solid in it, and every Prie Dieu the game's map marks stands inside the very cell it
   marks. Those come from two different parts of the file.
 - The built maps were looked at in the app's own rendering, at phone and tablet size (2026-12-23).
-- Not checked against the game on screen. Whether the player's position and the explored cells can be
-  read is what `docs/probe.md` is for.
+- **Unproved in play:** the arrow, the explored cells and the pins that tick themselves. They pass on
+  a made-up game (`source.test.ts`), and on a test program running the game's own Mono with objects
+  of known values (2026-12-23), but nobody has played with them. `docs/probe.md` is that check.
+  Until it passes, no version with them is released.

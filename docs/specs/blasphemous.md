@@ -26,5 +26,22 @@ first, built from the player's own files, before anything is read from the runni
 
 ## While the game runs
 
-- **BLAS-09** The game running through GameSlate opens its map, and the app claims nothing about
-  where the player is or what they have found.
+Read from the running game through the core's Mono reader (Ryandev/gameslate#297). Held by tests on a
+made-up game and a run on the game's own Mono; **unproved in play** until the probe's five minutes
+(`docs/probe.md`), and not released before.
+
+- **BLAS-09** The game running through GameSlate opens its map. While the game can't be read (it is
+  still starting, or its Mono is one GameSlate doesn't know) the app claims nothing about where the
+  player is or what they have found.
+- **BLAS-10** In play, an arrow on the map stands where the player stands, points the way they face,
+  and opens their region's map.
+- **BLAS-11** No place is shown when there is none to trust: nobody plays, the room isn't on the
+  game's map, or the player isn't in the room the game names.
+- **BLAS-12** At the spoiler levels that hold back, the map shows a cell once the game's own map
+  does. With that unread, it holds nothing back: so for the first two seconds or so, while the
+  game's thousand cells are read a piece at a time.
+- **BLAS-13** The pin of an item, a bone or a Child of Moonlight ticks itself once it is found, and
+  stays ticked when the item is given away; a quest item's only while it is held, since the game
+  keeps no mark of it.
+- **BLAS-14** When the game changes while it is read, the app keeps what it last showed. Each look
+  is short however much the game holds, so the sandbox never switches the plugin off for it.

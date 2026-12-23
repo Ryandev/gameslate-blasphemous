@@ -3,7 +3,7 @@
   "name": "Blasphemous",
   "version": "0.1.0",
   "sdkApi": 5,
-  "minSdk": "0.26.0",
+  "minSdk": "0.29.0",
   "credits": [],
   "games": [
     {
@@ -23,7 +23,8 @@
         {
           "id": "c25a070b81b5c2cfe297457cf768cd9f8ee1862e",
           "name": "Blasphemous.x86_64",
-          "kind": "program"
+          "kind": "program",
+          "gameCodeSha1": ["2c38b4d5dad48e3d0ff69502f8f76914508df017"]
         }
       ]
     }

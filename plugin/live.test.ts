@@ -22,7 +22,7 @@ const stillClock = (): number => 0;
 
 /* The plugin as the core runs it: built, checked and loaded in the core's own sandbox. */
 it(
-    'opens the map in the sandbox, and claims no place or finds (BLAS-09)',
+    'opens the map in the sandbox, and claims no place or finds while the game can’t be read (BLAS-09)',
     async () => {
         const out = fs.mkdtempSync(path.join(os.tmpdir(), 'blasphemous-'));
         await buildPlugin({
@@ -53,6 +53,7 @@ it(
                 return null;
             },
             refreshMappings: () => {},
+            mono: { find: () => ({ kind: 'waiting', for: ['the game to start'] }) },
         };
         const state = plugin.live.sources[0]?.createSession(memory)?.poll();
         /* the whole of it: a flag, an item or a place in here would be a claim nothing read */
@@ -64,7 +65,7 @@ it(
             objectives: {},
             flags: {},
         });
-        /* it says nothing of the game, so it has no business in its memory */
+        /* nothing is found yet, so there is nowhere it could look */
         expect(touched).toEqual([]);
         /* the pack contract: every condition, slot and counter names something the catalogue has */
         for (const pack of plugin.live.packs) expect(checkCatalogue(pack.catalogue)).toEqual([]);

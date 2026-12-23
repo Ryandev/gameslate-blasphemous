@@ -3,8 +3,8 @@
 [![CI](https://github.com/Ryandev/gameslate-blasphemous/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ryandev/gameslate-blasphemous/actions/workflows/ci.yml?query=branch%3Amain) [![Release](https://github.com/Ryandev/gameslate-blasphemous/actions/workflows/release.yml/badge.svg)](https://github.com/Ryandev/gameslate-blasphemous/actions/workflows/release.yml)
 
 A [GameSlate](https://www.npmjs.com/package/@gameslate/sdk) plugin for Blasphemous (Steam, native
-Linux): the whole map of Cvstodia, built on your PC from your own game files. It doesn't follow you
-yet: see the game's [README](plugin/blasphemous/README.md).
+Linux): the whole map of Cvstodia, built on your PC from your own game files. An arrow that follows
+you is built and unproved: see the game's [README](plugin/blasphemous/README.md).
 
 ```bash
 yarn install     # `init` made this a git repository with its files staged and the hook on;
@@ -31,7 +31,7 @@ date; `yarn gameslate-plugin support plugin --built dist/blasphemous --write` re
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Blasphemous](plugin/blasphemous/README.md) | `c25a070b…` (unit) | 2D surfaces · single | pan/zoom, 2D rotate | — | exits, items, POIs, notes | game icons; no missions | — |
+| [Blasphemous](plugin/blasphemous/README.md) | `c25a070b…` (unit) | 2D surfaces · single | pan/zoom, 2D rotate | player (heading+room) | exits, items, POIs, auto-hide, wayfind, notes | game icons; no missions | — |
 
 <!-- gameslate:support-table:end -->
 
