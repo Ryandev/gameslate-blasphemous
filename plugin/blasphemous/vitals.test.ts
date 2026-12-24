@@ -2,6 +2,7 @@ import {
     evaluate,
     GameStateSchema,
     MonoQuerySchema,
+    type MonoAnswer,
     readCounterView,
     type GameState,
 } from '@gameslate/sdk';
@@ -9,6 +10,7 @@ import { describe, expect, it } from 'vitest';
 import { MOST_UNFINISHED } from '../unity/steady.js';
 import { need } from '../unity/need.js';
 import { VITAL_COUNTERS } from './counters.js';
+import { FOUND_QUERY } from './found.js';
 import { pack } from './pack.js';
 import { FakeGame, MOST_DROPS, type FakeState } from './running.fixtures.js';
 import { source } from './source.js';
@@ -68,6 +70,25 @@ describe('the vitals (BLAS-15)', () => {
         });
     });
 
+    it('draw health and fervour as bars, out of their own most', () => {
+        const now = start().poll();
+        const bars = pack.catalogue.counters.filter(c => c.role !== undefined);
+        expect(bars.map(c => [c.id, c.role])).toEqual([
+            ['health', 'health'],
+            ['fervour', 'magic'],
+        ]);
+        const views = bars.map(c => readCounterView(c, now));
+        expect(views).toMatchObject([
+            { kind: 'shown', view: { value: 80.5, max: 120 } },
+            { kind: 'shown', view: { value: 30, max: 60 } },
+        ]);
+    });
+
+    it('cap only fervour, and count whole flasks', () => {
+        const now = vitalsOf({ life: [500, 500, 400], flask: [2.9, 5.5, 4] });
+        expect(now).toMatchObject({ healthMax: 500, flasks: 2, flasksMax: 5 });
+    });
+
     it('take fervour’s own most when it is under the cap', () => {
         expect(vitalsOf({ fervour: [30, 45, 60] })?.fervourMax).toBe(45);
     });
@@ -79,6 +100,16 @@ describe('the vitals (BLAS-15)', () => {
         [1, true, MOST_DROPS],
     ])('count guilt as the game weighs it: %i left, only one kept %s', (guilt, isSingle, shown) => {
         expect(vitalsOf({ guilt, isSingle })?.guilt).toBe(shown);
+    });
+
+    it('leave out the Tears the boss rush fills the purse with, and hides', () => {
+        const most = 3.4028234663852886e38;
+        const now = start({ mode: 3, vitals: { purge: [most, most, most] } }).poll();
+        expect(now.counters).not.toHaveProperty('tears');
+        expect(now.counters?.health).toBe(80.5);
+        /* and the cards beside them stay */
+        const [layout] = pack.catalogue.inventoryLayouts;
+        expect(evaluate(need(layout?.revealWhen, 'no reveal'), now)).toBe('met');
     });
 
     it('are followed from poll to poll', () => {
@@ -121,6 +152,41 @@ describe('vitals nothing can say (BLAS-16)', () => {
         ['with a stat that is no number', { vitals: { life: [NaN, 120, 400] } }],
     ])('are left out, never nought: %s', (_, over) => {
         expect(vitalsIn(start(over).poll())).toBeUndefined();
+    });
+
+    it.each([
+        ['the player’s object is destroyed', 'player', 'm_CachedPtr'],
+        ['the game has no player', 'logic', '<Penitent>k__BackingField'],
+    ] as const)('are gone the very next look once %s, which is no failure', (_, key, field) => {
+        const { game, poll, player } = start();
+        expect(vitalsIn(poll())).toBeDefined();
+        game.set(key === 'player' ? player : game.logic, key, field, 0n);
+        expect(vitalsIn(poll())).toBeUndefined();
+        expect(game.said).toEqual([]);
+    });
+
+    it('leave what is held to be read when they are refused', () => {
+        const game = new FakeGame();
+        game.answers.set(VITALS_QUERY, { kind: 'refused', reason: 'x' });
+        game.play(state({ held: ['RE01'] }));
+        const session = need(source.createSession(game.memory), 'no session');
+        for (let n = 0; n < 5; n++) session.poll();
+        const now = GameStateSchema.parse(session.poll());
+        expect(now.inventory).toEqual(['RE01']);
+        expect(vitalsIn(now)).toBeUndefined();
+    });
+
+    it.each<MonoAnswer>([
+        { kind: 'refused', reason: 'x' },
+        { kind: 'waiting', for: ['x'] },
+    ])('are read though the finds are $kind', answer => {
+        const game = new FakeGame();
+        game.answers.set(FOUND_QUERY, answer);
+        game.play(state());
+        const session = need(source.createSession(game.memory), 'no session');
+        for (let n = 0; n < 5; n++) session.poll();
+        expect(session.poll()?.counters?.health).toBe(80.5);
+        expect(session.poll()?.inventory).toBeUndefined();
     });
 
     it('are left out for good after a while unread, and the log says why; the arrow stays', () => {

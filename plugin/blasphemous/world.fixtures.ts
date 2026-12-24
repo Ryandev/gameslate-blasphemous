@@ -166,7 +166,7 @@ export const PICTURE = 2;
 /** The nth item's picture is all this byte. */
 export const shadeOf = (n: number): number => (n % 200) + 1;
 
-function addItems(game: FakeGame): void {
+function addItems(game: FakeGame, ownId: (id: string) => string): void {
     const all = CARRIED.flatMap(kind => itemIds(kind).map(id => ({ kind: kind.kind, id })));
     const width = all.length * PICTURE;
     const shades = Uint8Array.from({ length: width * PICTURE * 4 }, (_, i) =>
@@ -175,7 +175,7 @@ function addItems(game: FakeGame): void {
     const sheet = game.object(28, textureOf('sheet', width, PICTURE, shades));
     all.forEach(({ kind, id }, n) => {
         const picture = game.object(213, spriteOn(sheet, [n * PICTURE, 0, PICTURE, PICTURE]));
-        const fields = new ByteWriter().string(id).string('a').string('b').string('c');
+        const fields = new ByteWriter().string(ownId(id)).string('a').string('b').string('c');
         game.resource(`inventory/${kind.toLowerCase()}/${id.toLowerCase()}`, {
             components: [
                 script('Framework.Inventory.EquipableItemEffect'),
@@ -185,7 +185,12 @@ function addItems(game: FakeGame): void {
     });
 }
 
-export function fakeWorld(cells = CELLS, rooms: RoomScenes = ROOMS): FakeGame {
+/** `ownId`: what an item's prefab says its id is. */
+export function fakeWorld(
+    cells = CELLS,
+    rooms: RoomScenes = ROOMS,
+    ownId = (id: string) => id,
+): FakeGame {
     const map = cellMap(cells);
     const game = new FakeGame()
         .asset(
@@ -195,7 +200,7 @@ export function fakeWorld(cells = CELLS, rooms: RoomScenes = ROOMS): FakeGame {
         .resource('i2languages', languages({ 'Map/D31_Z01': 'Windmill', 'Map/D32_Z04': 'Abbey', ...BOSS_NAMES }))
         .resource('inventory/languages', languages({ ...ITEM_NAMES, ...CARRIED_NAMES }))
         .scene('Assets/#Design/Scenes/UI/Landing.unity');
-    addItems(game);
+    addItems(game, ownId);
     for (const [room, [layout, logic]] of Object.entries(rooms)) {
         game.scene(`Assets/x/${room}/${room}_LAYOUT.unity`, layout);
         game.scene(`Assets/x/${room}/${room}_LOGIC.unity`, logic);

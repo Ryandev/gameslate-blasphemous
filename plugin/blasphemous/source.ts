@@ -88,13 +88,17 @@ function reader(memory: GameMemory): () => Omit<GameState, 'provenance'> {
             /* the lookup was this poll's work */
             return NOTHING_READ;
         }
+        let isLookedUp = false;
         if (!finds) {
             const classes = memory.mono?.find(FOUND_QUERY);
             if (classes?.kind === 'found') {
+                isLookedUp = true;
                 const found = new Finds(memory, classes);
                 finds = new Steady('what was found', memory, () => found.read());
             }
-        } else if (!vitals) {
+        }
+        /* asked for too while the finds are waited for or refused */
+        if (!vitals && !isLookedUp) {
             const classes = memory.mono?.find(VITALS_QUERY);
             if (classes?.kind === 'found') {
                 const player = new Vitals(memory, classes);

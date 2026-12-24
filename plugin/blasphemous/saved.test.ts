@@ -67,6 +67,19 @@ describe('what the player carries (BLAS-17)', () => {
         ]);
     });
 
+    it('has a card for each kind, and a label with each item’s own number', () => {
+        const carried = catalogue.inventoryLayouts.find(l => l.id === 'carried');
+        expect(carried).toMatchObject({
+            counters: ['relics', 'beads', 'prayers', 'hearts', 'bones', 'questItems'],
+        });
+        const labelOf = (id: string) => catalogue.items.find(i => i.id === id)?.label;
+        expect(['RE07', 'RB301', 'QI20'].map(labelOf)).toEqual([
+            'Relic 7',
+            'Rosary Bead 301',
+            'Quest Item 20',
+        ]);
+    });
+
     it('leaves out an item the game doesn’t have', () => {
         const now = saved({ held: ['RE01', 'RE99'] });
         expect(now.inventory).toEqual(['RE01']);
@@ -90,11 +103,53 @@ describe('what the player carries (BLAS-17)', () => {
     });
 });
 
+/* Written out again, as the fights' own scenes say (files.test.ts, with the game's file): the table
+ * under test can't vouch for itself. */
+const FLAG_OF: Readonly<Record<string, string>> = {
+    boss_elderbrother: 'D17Z01_BOSSDEAD',
+    boss_piety: 'D01Z06S01_BOSSDEAD',
+    boss_burntface: 'D02Z05S01_BOSSDEAD',
+    boss_anguish: 'D03Z04S01_BOSSDEAD',
+    boss_esdras: 'D08Z01S01_BOSSDEAD',
+    boss_bejeweled: 'D04Z04S01_BOSSDEAD',
+    boss_blindbaby: 'D05Z01S13_BOSSDEAD',
+    boss_quirce: 'D09Z01S03_BOSSDEAD',
+    boss_crisanta: 'D06Z01S25_BOSSDEAD',
+    boss_isidora: 'D01BZ08S01_BOSSDEAD',
+    boss_sierpes: 'D20Z02S08_BOSSDEAD',
+    boss_amanecida1: 'SANTOS_AMANECIDA_AXE_DEFEATED',
+    boss_amanecida2: 'SANTOS_AMANECIDA_BOW_DEFEATED',
+    boss_amanecida3: 'SANTOS_AMANECIDA_FACCATA_DEFEATED',
+    boss_amanecida4: 'SANTOS_AMANECIDA_LANCE_DEFEATED',
+    boss_laudes: 'SANTOS_LAUDES_DEFEATED',
+};
+
 describe('what the save records as done (BLAS-19)', () => {
     const done = (now: GameState) =>
         catalogue.missions.filter(m => evaluate(m.done, now) === 'met').map(m => m.id);
 
-    it.each(BOSSES.map(b => [b.id, b.flag]))('says %s is beaten by its own flag', (id, flag) => {
+    it('has every boss under test', () => {
+        expect(BOSSES.map(b => b.id)).toEqual(Object.keys(FLAG_OF));
+    });
+
+    it('lists the bosses of the main way apart from the others', () => {
+        const sectionOf = (id: string) => {
+            const { group, section } = need(catalogue.missions.find(m => m.id === id), id);
+            return [group, section];
+        };
+        expect(sectionOf('boss_piety')).toEqual(['main', 'Bosses']);
+        expect(sectionOf('boss_isidora')).toEqual(['side', 'Other bosses']);
+    });
+
+    it('shows the Children of Moonlight as a mission from the first one freed', () => {
+        const mission = need(catalogue.missions.find(m => m.id === 'free_cherubs'), 'no mission');
+        const reveal = need(mission.revealWhen, 'no reveal');
+        expect(evaluate(reveal, saved({}))).not.toBe('met');
+        expect(evaluate(reveal, saved({ flags: { RESCUED_CHERUB_05: true } }))).toBe('met');
+        expect(mission.progress).toEqual({ counter: 'cherubs', target: 38 });
+    });
+
+    it.each(Object.entries(FLAG_OF))('says %s is beaten by its own flag', (id, flag) => {
         const now = saved({ flags: { [flag]: true } });
         expect(done(now)).toEqual([id]);
         const left = catalogue.missions.filter(m => evaluate(m.done, now) !== 'met');
@@ -126,7 +181,10 @@ describe('what the save records as done (BLAS-19)', () => {
 });
 
 describe('what the save can’t say (BLAS-20)', () => {
-    const isSilent = (now: GameState) => {
+    /* `flags`: what is known all the same, and nothing said to be missing */
+    const isSilent = (now: GameState, flags: GameState['flags'] = {}) => {
+        expect(now.flags).toEqual(flags);
+        expect(evaluate({ flag: 'found_cherub_02' }, now)).toBe('unknown');
         expect(now.inventory).toBeUndefined();
         for (const { id } of CARRIED) expect(cardOf(now, id)).toBe('unread');
         expect(cardOf(now, 'cherubs')).toBe('unread');
@@ -135,7 +193,7 @@ describe('what the save can’t say (BLAS-20)', () => {
 
     it('is not said to be missing in the main menu, whose lists are empty or the last game’s', () => {
         const now = saved({ mode: 0, held: ['RE01'], flags: { D17Z01_BOSSDEAD: true } });
-        isSilent(now);
+        isSilent(now, { found_RE01: true });
     });
 
     it('is said once a game is played, and not from what the menu held', () => {
@@ -150,10 +208,13 @@ describe('what the save can’t say (BLAS-20)', () => {
         expect(settle().inventory).toEqual([]);
     });
 
-    it('is left out while the game says it is in no mode it has', () => {
-        const now = saved({ mode: 7, held: ['RE01'] });
+    it.each([1, 2, 3, 4])('is said in each way to play: mode %i', mode => {
+        expect(saved({ mode, held: ['RE01'] }).inventory).toEqual(['RE01']);
+    });
+
+    it.each([-1, 5])('is left out while the game says it is in no mode it has: %i', mode => {
+        const now = saved({ mode, held: ['RE01'] });
         isSilent(now);
-        expect(now.flags).toEqual({});
         expect(now.position).not.toBeNull();
     });
 });

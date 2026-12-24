@@ -25,5 +25,6 @@ export const VITAL_LAYOUT: Catalogue['inventoryLayouts'][number] = {
     id: 'vitals',
     title: 'The Penitent One',
     counters: ['tears', 'flasks', 'guilt', CHERUB_COUNTER.id],
-    ...always('tears'),
+    /* the one of them that is there whenever any is */
+    ...always('flasks'),
 };

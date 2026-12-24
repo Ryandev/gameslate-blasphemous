@@ -56,15 +56,17 @@ live parts are, and as **unproved in play**.
 
 - **BLAS-15** Inventory opens with health and fervour as bars, against the most the game's own bars
   show, then Tears of Atonement, Bile Flasks (left, and of how many) and guilt, each as the game
-  itself counts it.
+  itself counts it. Tears are left out in the boss rush, where the game hides them.
 - **BLAS-16** With nobody to play, or when they can't be read, these are left out, never shown as
   nought; the map goes on.
 
 ## What the player has, and has done
 
 - **BLAS-17** Inventory shows each relic, rosary bead, prayer, Mea Culpa heart, bone and quest item
-  the player holds, and no other, counted by kind: out of all there are only where all can be held
-  at once. What isn't found yet is held back by the spoiler level; an item given away stays named.
+  the player holds, and no other, counted by kind. A kind's count is out of all there are only where all
+  can be held at once; its grid's heading counts every place in the grid. What isn't found yet is
+  held back by the spoiler level; an item given away stays named when the game marks it as found
+  (it marks no quest item, nor the few beads it doesn't count to its completion).
 - **BLAS-18** Items have the game's own pictures, and lists that name each and say which region it
   is in when the map pins it. Pictures and names are built from the player's own files; none is in
   this repo.

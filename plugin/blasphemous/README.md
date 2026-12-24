@@ -125,8 +125,11 @@ No Reference yet.
   from the plugin only, and the game's aren't in this repo.
 - **Not shown:** the last two bosses: the save has one flag between them.
 - **Not shown:** health as the row of drops one of the penitences makes of it; the bar is right.
-- **Can be wrong:** a quest item's pin unticks when you give the item away: the game keeps no mark of
-  having found it.
+- **Can be wrong:** a quest item given away counts as not found again (its pin, its picture and its
+  row): the game keeps no mark of having found it. So do the few beads the game leaves out of its
+  completion.
+- **Can be wrong:** the headings over the Rosary Beads and Quest Items grids count out of all there are,
+  though some are given up for others and all are never held at once.
 - **Can be wrong:** a platform that moves, comes and goes, or needs a relic to stand on is drawn
   where it is when the room loads.
 - **Can be wrong:** a way that is closed until you open it is drawn as the room is before you have

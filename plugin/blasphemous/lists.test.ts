@@ -11,6 +11,7 @@ import { readWorld } from './world.js';
 import { script } from '../unity/game.fixtures.js';
 import { ByteWriter } from '../unity/archive.fixtures.js';
 import {
+    CELLAR,
     CELLS,
     fakeWorld,
     MILL_EAST,
@@ -27,15 +28,22 @@ const cherub = script(
     'CherubCaptorPersistentObject',
     new ByteWriter().i32(0).string('RESCUED_CHERUB_07'),
 );
+const PLACES: Readonly<Record<string, readonly [number, number]>> = {
+    [WEIR]: [110, 5],
+    [MILL_EAST]: [125, 2],
+    [CELLAR]: [6, 0],
+};
 const add = (room: string, ...components: Array<ReturnType<typeof script>>) => {
     const [layout, logic] = need(ROOMS[room], room);
-    const at: readonly [number, number] = room === WEIR ? [110, 5] : [125, 2];
+    const at = need(PLACES[room], room);
     return [layout, [...logic, ...components.map(c => ({ at, components: [c] }))]] as const;
 };
 const rooms = {
     ...ROOMS,
     [MILL_EAST]: add(MILL_EAST, item(0, 'RE02'), cherub),
     [WEIR]: add(WEIR, item(0, 'RE01')),
+    /* on no map, so pinned at the mill's door to it */
+    [CELLAR]: add(CELLAR, item(3, 'QI44')),
 };
 const game = new UnityGame(
     fakeWorld(
@@ -87,12 +95,25 @@ describe('the lists built from the player’s files (BLAS-18)', () => {
         expect(third?.pinId).toBeUndefined();
     });
 
+    it('place an item behind a door where the map pins it', () => {
+        const row = listsOf().questItems?.find(e => e.id === 'QI44');
+        expect(row).toMatchObject({ locationName: 'Windmill', pinId: 'QI44' });
+    });
+
+    it('stop at an item whose own id is another’s', () => {
+        const wrong = fakeWorld(CELLS, ROOMS, id => (id === 'RE01' ? 'RE02' : id));
+        const other = new UnityGame(wrong.build());
+        expect(() => buildLists(other, readWorld(other))).toThrow('prefab for RE01 is "RE02"');
+    });
+
     it('list the Children of Moonlight by number, with their region', () => {
-        expect(listsOf().cherubs?.[0]).toMatchObject({
+        expect(listsOf().cherubs?.[0]).toEqual({
             id: 'cherub_07',
             name: 'Child of Moonlight 7',
             locationName: 'Windmill',
             pinId: 'cherub_07',
+            collectedBy: { flag: 'found_cherub_07' },
+            revealWhen: { flag: 'found_cherub_07' },
         });
     });
 

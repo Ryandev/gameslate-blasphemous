@@ -132,7 +132,7 @@ export const CARRIED_ITEMS: Catalogue['items'] = CARRIED.flatMap(kind =>
         label: `${kind.noun} ${kind.numbers[i] ?? ''}`,
         icon: itemIcon(id),
         category: kind.id,
-        /* one given away was seen */
+        /* one given away was seen, when the game marks it (found.ts) */
         revealWhen: { flag: foundFlag(id) },
     })),
 );

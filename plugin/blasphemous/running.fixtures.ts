@@ -106,6 +106,8 @@ export class FakeGame {
     /** the flag objects in it */
     flags: readonly bigint[] = [];
     private map = 0n;
+    /** what names the player */
+    logic = 0n;
     /** what says whether a game is played */
     modes = 0n;
     /** health, fervour, flasks and tears */
@@ -290,14 +292,13 @@ export class FakeGame {
                   });
         const items = (state.held ?? []).map(id => this.object('item', { id: this.text(id) }));
         this.dictionary = this.object('dictionary', this.slots(state.flags ?? {}));
+        this.logic = this.object('logic', { '<Penitent>k__BackingField': player });
         const managers: Record<string, bigint> = {
             '<NewMapManager>k__BackingField': this.object('maps', {
                 CurrentMap: this.map,
                 '<CurrentScene>k__BackingField': this.zone(state.room),
             }),
-            '<Logic>k__BackingField': this.object('logic', {
-                '<Penitent>k__BackingField': player,
-            }),
+            '<Logic>k__BackingField': this.logic,
             '<InventoryManager>k__BackingField': this.object('inventory', {
                 ...Object.fromEntries(
                     OWNED.map((kind, i) => [

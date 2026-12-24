@@ -47,6 +47,9 @@ export const VITALS_QUERY: MonoQuery = {
     [LIST]: LIST_CLASS,
 };
 
+/* The boss rush fills the purse with the biggest number there is, and hides its counter: past this,
+ * no player has earned them. */
+const MOST_TEARS = 1e9;
 /* well past the game's own seven, and far short of a misread number */
 const MOST_GUILT = 1000;
 
@@ -65,7 +68,8 @@ export interface VitalsNow {
     readonly fervourMax: number;
     readonly flasks: number;
     readonly flasksMax: number;
-    readonly tears: number;
+    /** left out where the game shows none */
+    readonly tears?: number;
     readonly guilt: number;
 }
 
@@ -99,7 +103,7 @@ export class Vitals {
             fervourMax: Math.min(Fervour.final, Fervour.max),
             flasks: Math.trunc(Flask.current),
             flasksMax: Math.trunc(Flask.final),
-            tears: Math.trunc(Purge.current),
+            ...(Purge.current < MOST_TEARS ? { tears: Math.trunc(Purge.current) } : {}),
             guilt: this.guilt(guilt),
         };
     }
