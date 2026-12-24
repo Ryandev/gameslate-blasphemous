@@ -9,9 +9,10 @@ import { GAME_ID } from './pack.js';
 import { foundFlag, toWorld } from './pins.js';
 import { PLACE_QUERY, RunningGame, type LiveMap, type Place } from './running.js';
 import { placeOnMap } from './slots.js';
+import { Vitals, VITALS_QUERY, type VitalsNow } from './vitals.js';
 
 /*
- * Follows the running game (running.ts, found.ts). While it can't be read, whether it is still starting or
+ * Follows the running game (running.ts, found.ts, vitals.ts). While it can't be read, whether it is still starting or
  * its Mono is one GameSlate doesn't know, the map still opens and claims nothing.
  */
 
@@ -45,13 +46,14 @@ export function positionOf(place: Place | null, map: LiveMap | null): Position3D
     };
 }
 
-/* The place and the map, then the finds: a lookup a poll, each part's own, so that one that can't
- * be read leaves the others. The core says in the plugin's log what a lookup waits for, or why it
- * is refused. */
+/* The place and the map, then the finds and the vitals: a lookup a poll, each part's own, so that one
+ * that can't be read leaves the others. The core says in the plugin's log what a lookup waits for,
+ * or why it is refused. */
 function reader(memory: GameMemory): () => Omit<GameState, 'provenance'> {
     let place: Steady<Place> | null = null;
     let map: Steady<LiveMap> | null = null;
     let finds: Steady<readonly string[]> | null = null;
+    let vitals: Steady<VitalsNow> | null = null;
     return () => {
         if (!place || !map) {
             const classes = memory.mono?.find(PLACE_QUERY);
@@ -68,13 +70,21 @@ function reader(memory: GameMemory): () => Omit<GameState, 'provenance'> {
                 const found = new Finds(memory, classes);
                 finds = new Steady('what was found', memory, () => found.read());
             }
+        } else if (!vitals) {
+            const classes = memory.mono?.find(VITALS_QUERY);
+            if (classes?.kind === 'found') {
+                const player = new Vitals(memory, classes);
+                vitals = new Steady("the player's vitals", memory, () => finished(player.read()));
+            }
         }
         const live = map.read();
+        const counters = vitals?.read();
         return {
             ...NOTHING_READ,
             position: positionOf(place.read(), live),
             flags: Object.fromEntries((finds?.read() ?? []).map(id => [foundFlag(id), true])),
             ...(live ? { flagSets: { [EXPLORED_SET]: exploredSet(live.explored) } } : {}),
+            ...(counters ? { counters: { ...counters } } : {}),
         };
     };
 }

@@ -48,3 +48,14 @@ made-up game and a run on the game's own Mono; **unproved in play** until the pr
   the app keeps what it last showed of it for five seconds, then shows nothing of it and the
   plugin's log says why; the other parts go on. Each look
   is short however much the game holds, so the sandbox never switches the plugin off for it.
+
+## How the player is doing
+
+Asked for by the maintainer (2026-12-23): what the player has and how they're doing. Read as the map's
+live parts are, and as **unproved in play**.
+
+- **BLAS-15** Inventory opens with health and fervour as bars, against the most the game's own bars
+  show, then Tears of Atonement, Bile Flasks (left, and of how many) and guilt, each as the game
+  itself counts it.
+- **BLAS-16** With nobody to play, or when they can't be read, these are left out, never shown as
+  nought; the map goes on.

@@ -31,11 +31,11 @@ map:
     customNotes: true
     wayfinding: true
 panels:
-  vitals: []
+  vitals: [health, fervour, flasks, tears, guilt]
   inventory:
     items: none
     equipment: false
-    counters: false
+    counters: true
     icons: rom
   missions:
     main: false
@@ -93,7 +93,10 @@ what I've found" hides them until they're marked done.
 
 ## Vitals, Inventory, Missions & Reference
 
-None yet.
+- **Health and fervour** are bars, against the most the game's own bars show. **Tears of Atonement**,
+  **Bile Flasks** (left, and of how many) and **guilt** are counted under them (**unproved in play**).
+
+No Missions or Reference yet.
 
 ## Limitations
 
@@ -106,7 +109,7 @@ None yet.
   Prie Dieus in rooms the game's map leaves out.
 - **Not shown:** items people give or sell you, or bosses leave; things that aren't there until
   something else happens in the game; breakable walls, levers, people and enemies.
-- **Not shown:** the inventory, prayers, health, quests and the AI's hints. Those tabs are empty.
+- **Not shown:** what the player carries, quests and the AI's hints.
 - **Not shown:** gates, lifts and the walls that cover hidden places; the hidden places themselves are
   drawn as open rooms.
 - **Can be wrong:** a quest item's pin unticks when you give the item away: the game keeps no mark of
@@ -131,7 +134,7 @@ None yet.
   with something solid in it, and every Prie Dieu the game's map marks stands inside the very cell it
   marks. Those come from two different parts of the file.
 - The built maps were looked at in the app's own rendering, at phone and tablet size (2026-12-23).
-- **Unproved in play:** the arrow, the explored cells and the pins that tick themselves. They pass on
+- **Unproved in play:** the arrow, the explored cells, the pins that tick themselves and the vitals. They pass on
   a made-up game (`source.test.ts`), and on a test program running the game's own Mono with objects
   of known values (2026-12-23), but nobody has played with them. `docs/probe.md` is that check.
   Until it passes, no version with them is released.

@@ -4,21 +4,23 @@ import { need } from '../unity/need.js';
 import type { MapCell } from './cell-map.js';
 import { FOUND_QUERY, OWNED } from './found.js';
 import { PLACE_QUERY } from './running.js';
+import { VITALS_QUERY } from './vitals.js';
 
 /*
  * A made-up running game: objects of the classes the plugin asks for, with their fields at places
  * picked here (none the game's, so nothing passes by knowing them). No place or name is the game's.
  */
 
-/* both lookups' classes in one answer: `core` with the statics of each */
-const QUERY = {
-    ...PLACE_QUERY,
-    ...FOUND_QUERY,
-    core: {
-        statics: [PLACE_QUERY, FOUND_QUERY].flatMap(q => q.core?.statics ?? []),
-        fields: [],
-    },
-};
+/* every lookup's classes in one answer, each with all that is asked of it */
+const QUERY = new Map<string, { fields: string[]; statics: string[] }>();
+for (const query of [PLACE_QUERY, FOUND_QUERY, VITALS_QUERY])
+    for (const [key, { fields = [], statics = [] }] of Object.entries(query)) {
+        const held = QUERY.get(key) ?? { fields: [], statics: [] };
+        QUERY.set(key, {
+            fields: [...new Set([...held.fields, ...fields])],
+            statics: [...new Set([...held.statics, ...statics])],
+        });
+    }
 
 const POINTER = 8;
 /* apart enough for a rectangle, and off a pointer's own size so a mix-up shows */
@@ -35,7 +37,7 @@ const MEMORY_BYTES = 4 * 1024 * 1024;
 const layout = (): MonoFound => ({
     kind: 'found',
     classes: Object.fromEntries(
-        Object.entries(QUERY).map(([key, { fields = [], statics = [] }]) => [
+        [...QUERY].map(([key, { fields, statics }]) => [
             key,
             {
                 fields: Object.fromEntries(fields.map((f, i) => [f, FIRST_FIELD + i * FIELD_SPACE])),
@@ -59,7 +61,31 @@ export interface FakeState {
     mapName?: string;
     held?: readonly string[];
     flags?: Readonly<Record<string, boolean>>;
+    vitals?: Partial<FakeVitals>;
 }
+
+/* one stat as the game holds it: what is left, its most, and the cap on that */
+type FakeStat = readonly [current: number, final: number, max: number];
+
+export interface FakeVitals {
+    life: FakeStat;
+    fervour: FakeStat;
+    flask: FakeStat;
+    purge: FakeStat;
+    /** how many fragments of guilt lie about */
+    guilt: number;
+    /** the penitence that leaves only one */
+    isSingle: boolean;
+}
+const VITALS: FakeVitals = {
+    life: [80.5, 120, 400],
+    fervour: [30, 90, 60],
+    flask: [1, 3, 9],
+    purge: [1234.9, 1e9, 1e9],
+    guilt: 2,
+    isSingle: false,
+};
+export const MOST_DROPS = 6;
 
 export class FakeGame {
     readonly found = layout();
@@ -78,6 +104,10 @@ export class FakeGame {
     /** the flag objects in it */
     flags: readonly bigint[] = [];
     private map = 0n;
+    /** health, fervour, flasks and tears */
+    readonly stats: bigint[] = [];
+    /** what the game does as soon as an address was read */
+    afterRead: (at: bigint) => void = () => {};
     /** what the plugin's log says */
     readonly said: string[] = [];
     /** the addresses read */
@@ -93,7 +123,9 @@ export class FakeGame {
             const from = Number(at);
             if (from + length > MEMORY_BYTES || this.there.subarray(from, from + length).includes(0))
                 return null;
-            return new Bytes(this.bytes.slice(from, from + length));
+            const read = new Bytes(this.bytes.slice(from, from + length));
+            this.afterRead(at);
+            return read;
         },
         readMany: (addresses, length) => addresses.map(at => this.memory.read(at, length)),
         mono: { find: query => this.answers.get(query) ?? this.answer },
@@ -222,6 +254,23 @@ export class FakeGame {
             Name: this.text(state.mapName ?? 'CvstodiaDLC3'),
             Cells: this.list(cells),
         });
+        const now = { ...VITALS, ...state.vitals };
+        const stat = ([current, final, max]: FakeStat) => {
+            const at = this.object('stat', {
+                _currentValue: { f32: [current] },
+                _finalValue: { f32: [final] },
+                _maxValue: { f32: [max] },
+            });
+            this.stats.push(at);
+            return at;
+        };
+        this.stats.length = 0;
+        const stats = this.object('stats', {
+            '<Life>k__BackingField': stat(now.life),
+            '<Fervour>k__BackingField': stat(now.fervour),
+            '<Flask>k__BackingField': stat(now.flask),
+            '<Purge>k__BackingField': stat(now.purge),
+        });
         const controller = this.object('controller', { m_prevPos: { f32: state.at } });
         const player =
             state.alive === null
@@ -231,6 +280,7 @@ export class FakeGame {
                       Status: this.object('status', {
                           '<Orientation>k__BackingField': state.facesLeft ? 1 : 0,
                       }),
+                      Stats: stats,
                       m_CachedPtr: state.alive === false ? 0n : 0x77n,
                   });
         const items = (state.held ?? []).map(id => this.object('item', { id: this.text(id) }));
@@ -250,6 +300,11 @@ export class FakeGame {
                         this.list(items.filter((_, n) => n % OWNED.length === i)),
                     ]),
                 ),
+            }),
+            '<GuiltManager>k__BackingField': this.object('guilt', {
+                guiltDrops: this.list(Array.from({ length: now.guilt }, () => 0x99n)),
+                DropSingleGuilt: now.isSingle,
+                guiltConfig: this.object('guiltConfig', { maxDeathsDrops: MOST_DROPS }),
             }),
             '<Events>k__BackingField': this.object('events', {
                 flags: this.dictionary,
