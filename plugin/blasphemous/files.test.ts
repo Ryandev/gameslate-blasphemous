@@ -5,6 +5,9 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { UnityGame } from '../unity/game-files.js';
 import { readCellMap, zoneOf } from './cell-map.js';
 import { blasphemousExtractor } from './extractor.js';
+import { BOSSES } from './bosses.js';
+import { CHERUBS } from './cherubs.js';
+import { CARRIED, itemIds } from './items.js';
 import { regionPins } from './pins.js';
 import { readContents, roomScenes } from './rooms.js';
 import { readWorld, type World } from './world.js';
@@ -104,4 +107,56 @@ describe.runIf(DATA)("the player's files", () => {
         expect(new Set(pins).size).toBe(pins.length);
         expect(pins.filter(id => world.unplaced.includes(id))).toEqual([]);
     });
+
+    it('hold just the items the catalogue has', () => {
+        for (const kind of CARRIED) {
+            const folder = `inventory/${kind.kind.toLowerCase()}/`;
+            const held = game.resourceNames(folder).map(n => n.slice(folder.length).toUpperCase());
+            expect(held.filter(n => n.startsWith(kind.prefix)).sort()).toEqual(
+                itemIds(kind).sort(),
+            );
+        }
+    });
+
+    it('free just the Children of Moonlight that are counted', () => {
+        const flags = [...roomScenes(game)]
+            .filter(([scene]) => scene.endsWith('_LOGIC'))
+            .flatMap(([scene, level]) => readContents(game, level, scene).things)
+            .filter(thing => thing.kind === 'cherub');
+        expect([...new Set(flags.map(c => c.id))].sort()).toEqual([...CHERUBS]);
+    }, FILES_TIMEOUT_MS);
+
+    it('set each boss’s flag where that boss is fought', () => {
+        /* the scripts of a scene that hold a text, as raw text: a fight's own logic is in
+         * PlayMaker's format, which nothing here reads */
+        const texts = (level: number) => {
+            const file = game.scene(level);
+            return [...file.idsOf(114)].map(id => Buffer.from(file.data(id)).toString('latin1'));
+        };
+        const scenes = [...roomScenes(game)].filter(([s]) => s.endsWith('_LOGIC'));
+        const flagsOf = new Map<string, Set<string>>();
+        let fights = '';
+        for (const [scene, level] of scenes) {
+            /* the boss rush has rooms of its own */
+            if (scene.startsWith('D22')) continue;
+            const all = texts(level);
+            const spawner = all.find(t => t.includes('Bosses/AMANECIDA1_NAME'));
+            if (spawner !== undefined) {
+                fights = spawner;
+                continue;
+            }
+            const term = /Bosses\/(\w+)_NAME/.exec(all.join('\n'))?.[1];
+            if (term === undefined) continue;
+            const ends = all.filter(t => t.includes('BossFightManager'));
+            for (const [flag] of ends.join('\n').matchAll(/D\w+_BOSSDEAD/g))
+                flagsOf.set(term, (flagsOf.get(term) ?? new Set()).add(flag));
+        }
+        for (const { term, flag } of BOSSES.filter(b => b.flag.endsWith('_BOSSDEAD')))
+            expect([term, ...(flagsOf.get(term) ?? [])]).toEqual([term, flag]);
+        /* the Amanecidas share a room: its list of fights is in the order of the game's
+         * AMANECIDAS_FIGHTS (LANCE, AXE, FALCATA, BOW, LAUDES) */
+        const order = [...fights.matchAll(/Bosses\/(\w+)_NAME/g)].map(([, term]) => term);
+        const flagNamed = (word: string) => BOSSES.find(b => b.flag.includes(`_${word}_`))?.term;
+        expect(order).toEqual(['LANCE', 'AXE', 'FACCATA', 'BOW', 'LAUDES'].map(flagNamed));
+    }, FILES_TIMEOUT_MS);
 });

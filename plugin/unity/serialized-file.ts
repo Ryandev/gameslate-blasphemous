@@ -24,6 +24,7 @@ export const CLASS = {
     monoScript: 115,
     buildSettings: 141,
     resourceManager: 147,
+    sprite: 213,
 } as const;
 
 interface TypeRow {

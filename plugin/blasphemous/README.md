@@ -33,14 +33,14 @@ map:
 panels:
   vitals: [health, fervour, flasks, tears, guilt]
   inventory:
-    items: none
+    items: partial
     equipment: false
     counters: true
     icons: rom
   missions:
-    main: false
-    side: false
-    collectibles: false
+    main: true
+    side: true
+    collectibles: true
   reference: []
   timelines: false
   ai:
@@ -60,7 +60,8 @@ player's PC from their own `Blasphemous_Data/data.unity3d`, with the cog's build
 - **The map**, from the game's own cell map (`new maps/cvstodiadlc3`, the one the game loads) and
   each room's `_LAYOUT` and `_LOGIC` scenes.
 - **The logo** in the header, from the title screen.
-- **The names** of regions and items, from the game's English text tables.
+- **The items' pictures**, from the sheet the game's own inventory draws them from.
+- **The names** of regions, items and bosses, from the game's English text tables.
 
 Nothing of the game's is in this repo. `plugin/unity/` reads Unity's formats and knows nothing of
 this game; `plugin/blasphemous/` knows the game.
@@ -95,8 +96,15 @@ what I've found" hides them until they're marked done.
 
 - **Health and fervour** are bars, against the most the game's own bars show. **Tears of Atonement**,
   **Bile Flasks** (left, and of how many) and **guilt** are counted under them (**unproved in play**).
+- **What you carry**: relics, rosary beads, prayers, Mea Culpa hearts, bones and quest items, each with
+  its picture (**unproved in play**). Tap a count at the top for the list with the names, and the
+  region each is found in when the map pins it.
+- **Children of Moonlight**: how many of the 38 are freed, and a list by region (**unproved in play**).
+- **Missions**: the bosses the save records as beaten, nine on the main way and seven others, and the
+  Children of Moonlight (**unproved in play**). An unbeaten boss isn't named unless spoilers are set to
+  show everything.
 
-No Missions or Reference yet.
+No Reference yet.
 
 ## Limitations
 
@@ -109,9 +117,14 @@ No Missions or Reference yet.
   Prie Dieus in rooms the game's map leaves out.
 - **Not shown:** items people give or sell you, or bosses leave; things that aren't there until
   something else happens in the game; breakable walls, levers, people and enemies.
-- **Not shown:** what the player carries, quests and the AI's hints.
+- **Not shown:** quests other than bosses and the Children of Moonlight, and the AI's hints; what is
+  equipped, the bile vessels given up for flasks, and boss keys.
 - **Not shown:** gates, lifts and the walls that cover hidden places; the hidden places themselves are
   drawn as open rooms.
+- **Not shown:** an item's name when you tap its picture; its list has it. The app takes the names of items
+  from the plugin only, and the game's aren't in this repo.
+- **Not shown:** the last two bosses: the save has one flag between them.
+- **Not shown:** health as the row of drops one of the penitences makes of it; the bar is right.
 - **Can be wrong:** a quest item's pin unticks when you give the item away: the game keeps no mark of
   having found it.
 - **Can be wrong:** a platform that moves, comes and goes, or needs a relic to stand on is drawn
@@ -133,8 +146,12 @@ No Missions or Reference yet.
 - `files.test.ts` against the player's own file (2026-12-23): every room of the game's map is drawn
   with something solid in it, and every Prie Dieu the game's map marks stands inside the very cell it
   marks. Those come from two different parts of the file.
+- The same test holds that the catalogue has just the items the game has, and that each boss's flag is
+  the one set in the room that boss is fought in (2026-12-24). One flag is matched by its name only:
+  the game spells the third Amanecida's weapon `FACCATA` in the flag and `FALCATA` in the fight.
 - The built maps were looked at in the app's own rendering, at phone and tablet size (2026-12-23).
-- **Unproved in play:** the arrow, the explored cells, the pins that tick themselves and the vitals. They pass on
+- **Unproved in play:** the arrow, the explored cells, the pins that tick themselves, the vitals,
+  what is carried and the bosses. They pass on
   a made-up game (`source.test.ts`), and on a test program running the game's own Mono with objects
-  of known values (2026-12-23), but nobody has played with them. `docs/probe.md` is that check.
+  of known values (2026-12-23; the arrow, cells and pins only), but nobody has played with them. `docs/probe.md` is that check.
   Until it passes, no version with them is released.

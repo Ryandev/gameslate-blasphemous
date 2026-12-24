@@ -111,6 +111,13 @@ export class FakeGame {
         return this;
     }
 
+    /** An object beside the resources, for them to name: its id there. */
+    object(classId: number, data: Uint8Array): number {
+        const id = this.resources.length + 1;
+        this.resources.push({ id, classId, data });
+        return id;
+    }
+
     file(name: string, bytes: Uint8Array): this {
         this.extra.set(name, bytes);
         return this;

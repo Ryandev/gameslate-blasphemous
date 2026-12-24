@@ -1,4 +1,4 @@
-import { getMonoStatic, type MonoFound, type MonoQuery } from '@gameslate/sdk';
+import { getMonoStatic, guard, type MonoFound, type MonoQuery } from '@gameslate/sdk';
 import type { GameMemory } from '@gameslate/sdk/plugin';
 import { InSteps, pieces } from '../unity/in-steps.js';
 import { finished, unfinished, type Look } from '../unity/steady.js';
@@ -11,6 +11,7 @@ import {
     Unread,
     type Held,
 } from '../unity/objects.js';
+import { bossOfFlag } from './bosses.js';
 import { behind, GAME, managers, NAME_CHARS } from './running.js';
 
 /*
@@ -29,7 +30,11 @@ export const OWNED = [
 ];
 
 export const FOUND_QUERY: MonoQuery = {
-    core: { ...managers('Core'), statics: [behind('InventoryManager'), behind('Events')] },
+    core: {
+        ...managers('Core'),
+        statics: [behind('InventoryManager'), behind('Events'), behind('GameModeManager')],
+    },
+    modes: { ...managers('GameModeManager'), fields: ['currentMode'] },
     inventory: { ...managers('InventoryManager'), fields: OWNED },
     events: { ...managers('EventManager'), fields: ['flags'] },
     flag: { assembly: GAME, name: 'FlagObject', fields: ['id', 'value'] },
@@ -66,8 +71,26 @@ export function pinOfFlag(flag: string): string | null {
     return OWNED_FLAG.exec(flag)?.[1] ?? null;
 }
 
+/** What the save says of the player's finds. */
+export interface Found {
+    /** false in the main menu, where the lists are empty or the last game's: what isn't in them
+     * isn't known to be missing */
+    readonly isPlaying: boolean;
+    /** the pin ids of what was found (pins.ts), given away since or not */
+    readonly pins: readonly string[];
+    /** the ids of the items held */
+    readonly held: readonly string[];
+    /** the ids of the bosses beaten (bosses.ts) */
+    readonly beaten: readonly string[];
+}
+
+/* GameModeManager/GAME_MODES: the main menu, and the last of the ways to play */
+const MENU = 0;
+const LAST_MODE = 4;
+
 /** The objects a save's finds are in: others are another save's. */
 interface Save {
+    readonly isPlaying: boolean;
     readonly inventory: bigint;
     readonly events: bigint;
     readonly flags: bigint;
@@ -77,46 +100,60 @@ export class Finds {
     private readonly objects: Objects;
     private readonly statics: readonly bigint[];
     private save: Save | null = null;
-    private found: readonly string[] | null = null;
+    private found: Found | null = null;
     private readonly look = new InSteps(() => this.readFound());
 
     constructor(memory: GameMemory, classes: MonoFound) {
         this.objects = new Objects(memory, classes);
-        this.statics = ['InventoryManager', 'Events'].map(name =>
+        this.statics = ['InventoryManager', 'Events', 'GameModeManager'].map(name =>
             getMonoStatic(classes, 'core', behind(name)),
         );
     }
 
-    /** The pin ids of what was found (pins.ts); null until it is read, for each save anew. */
-    read(): Look<readonly string[]> {
-        const [inventory, events] = this.objects.at(this.statics, 8).map(b => b.readBigUInt64LE());
-        const save =
-            inventory && events
-                ? { inventory, events, flags: this.objects.followOne(events, 'events', 'flags') }
-                : null;
+    /** Null until it is read, for each save anew. */
+    read(): Look<Found> {
+        const save = this.saveNow();
         if (
             save?.inventory !== this.save?.inventory ||
             save?.events !== this.save?.events ||
-            save?.flags !== this.save?.flags
+            save?.flags !== this.save?.flags ||
+            save?.isPlaying !== this.save?.isPlaying
         ) {
             this.found = null;
             this.look.restart();
         }
         this.save = save;
-        if (!save || save.flags === NO_OBJECT) return finished<readonly string[]>(null);
+        if (!save || save.flags === NO_OBJECT) return finished<Found>(null);
         const whole = this.look.step();
         if (!whole) return unfinished(this.found);
         this.found = whole.value;
         return finished(this.found);
     }
 
+    private saveNow(): Save | null {
+        const [inventory, events, modes] = this.objects
+            .at(this.statics, 8)
+            .map(b => b.readBigUInt64LE());
+        if (!inventory || !events || !modes) return null;
+        const [read] = this.objects.each([modes], 'modes', 'currentMode', 4);
+        const mode = read?.readInt32LE() ?? -1;
+        if (mode < MENU || mode > LAST_MODE) throw new Unread(`a game mode of ${mode}`);
+        return {
+            inventory,
+            events,
+            flags: this.objects.followOne(events, 'events', 'flags'),
+            isPlaying: mode !== MENU,
+        };
+    }
+
     /* The game sets a flag when an item is first picked up, and keeps it when the item is given
      * away; quest items get none, so those are known only while they are held. */
-    private *readFound(): Generator<undefined, string[]> {
+    private *readFound(): Generator<undefined, Found> {
         const { save } = this;
-        if (!save) return [];
+        guard(save !== null, 'no save to look in');
         const held = this.held(save.inventory);
         const found = new Set(held);
+        const beaten = new Set<string>();
         const flags = this.flags(save.flags);
         for (const some of pieces(this.objects.array(flags.items, flags.count), FLAGS_A_POLL)) {
             yield;
@@ -125,12 +162,14 @@ export class Finds {
             for (const flag of this.setFlags(some)) {
                 const pin = pinOfFlag(flag);
                 if (pin !== null) found.add(pin);
+                const boss = bossOfFlag(flag);
+                if (boss !== null) beaten.add(boss);
             }
         }
         /* another save may be loaded into the very same objects */
         if (this.held(save.inventory).join() !== held.join())
             throw new Unread('items that keep changing');
-        return [...found];
+        return { isPlaying: save.isPlaying, pins: [...found], held, beaten: [...beaten] };
     }
 
     private held(inventory: bigint): string[] {

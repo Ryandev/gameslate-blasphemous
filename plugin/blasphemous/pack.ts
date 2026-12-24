@@ -1,6 +1,15 @@
 import { themeFromSeeds, type GamePack, type PinCategory } from '@gameslate/sdk';
-import { COUNTER_ROW, VITAL_COUNTERS } from './counters.js';
+import { BOSS_MISSIONS } from './bosses.js';
+import { CHERUB_COUNTER, CHERUB_MISSION, CHERUB_SET } from './cherubs.js';
+import { VITAL_COUNTERS, VITAL_LAYOUT } from './counters.js';
 import { EXPLORED_SET } from './explored.js';
+import {
+    CARRIED_COUNTERS,
+    CARRIED_ITEMS,
+    CARRIED_LAYOUTS,
+    CARRIED_SETS,
+    ITEM_GUIDE,
+} from './items.js';
 import { LOGO_ICON_ID } from './logo.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
 
@@ -26,13 +35,13 @@ export const pack: GamePack = {
         logo: LOGO_ICON_ID,
     },
     catalogue: {
-        items: [],
-        counters: VITAL_COUNTERS,
-        counterRow: COUNTER_ROW,
+        items: CARRIED_ITEMS,
+        itemGuide: ITEM_GUIDE,
+        counters: [...VITAL_COUNTERS, ...CARRIED_COUNTERS, CHERUB_COUNTER],
         flagSets: [EXPLORED_SET],
-        inventoryLayouts: [],
-        missions: [],
-        collectibles: [],
+        inventoryLayouts: [VITAL_LAYOUT, ...CARRIED_LAYOUTS],
+        missions: [...BOSS_MISSIONS, CHERUB_MISSION],
+        collectibles: [...CARRIED_SETS, CHERUB_SET],
         reference: [],
         chips: [],
         pinRules: [],

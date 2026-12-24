@@ -58,6 +58,11 @@ const polled = (over?: Partial<FakeState>): GameState => {
     if (!now) throw new Error('nothing polled');
     return now;
 };
+/* the pins that tick themselves; the rest of what the save says is saved.test.ts's */
+const ticked = (now: GameState | null | undefined) =>
+    Object.fromEntries(
+        Object.entries(now?.flags ?? {}).filter(([id, isSet]) => id.startsWith('found_') && isSet),
+    );
 const NOTHING = {
     phase: 'in_stage',
     locationId: 'cvstodia',
@@ -180,7 +185,7 @@ describe('what was found (BLAS-13)', () => {
             held: ['RE01', 'RB02', 'QI20', 'PR03', 'CO04', 'HE05', 'some-account-name'],
             flags: { RB101_OWNED: true, CO05_OWNED: false, RESCUED_CHERUB_07: true, OTHER: true },
         });
-        expect(now.flags).toEqual({
+        expect(ticked(now)).toEqual({
             found_RE01: true,
             found_RB02: true,
             found_QI20: true,
@@ -209,7 +214,10 @@ describe('a part of the game that can’t be read (BLAS-14)', () => {
         const addresses = [...new Set(good.reads)];
         if (!right) throw new Error('nothing polled');
         expect(right.position).not.toBeNull();
-        expect(Object.keys(right.flags)).toHaveLength(2);
+        expect(Object.keys(ticked(right))).toHaveLength(2);
+        expect(right.inventory).toEqual(['QI20']);
+        const counters = Object.entries(right.counters ?? {});
+        expect(counters.length).toBeGreaterThan(8);
         expect(addresses.length).toBeGreaterThan(30);
         for (const address of addresses) {
             const { game, poll } = start(over);
@@ -220,6 +228,9 @@ describe('a part of the game that can’t be read (BLAS-14)', () => {
                 expect([null, right.position]).toContainEqual(during?.position);
                 expect([undefined, right.flagSets]).toContainEqual(during?.flagSets);
                 expect([{}, right.flags]).toContainEqual(during?.flags);
+                expect([undefined, right.inventory]).toContainEqual(during?.inventory);
+                for (const count of Object.entries(during?.counters ?? {}))
+                    expect(counters).toContainEqual(count);
             }
             game.unreadable = null;
             expect(settle(poll)).toEqual({ ...right, provenance: expect.anything() });
@@ -281,7 +292,7 @@ describe('a part of the game that can’t be read (BLAS-14)', () => {
         expect(before?.position).not.toBeNull();
         expect(before?.flags).toEqual({});
         game.answers.clear();
-        expect(Object.keys(settle(poll)?.flags ?? {})).toHaveLength(2);
+        expect(Object.keys(ticked(settle(poll)))).toHaveLength(2);
     });
 
     it('reads the map past a place its list leaves empty', () => {
@@ -296,7 +307,7 @@ describe('a part of the game that can’t be read (BLAS-14)', () => {
         const { game, poll, items } = start({ held: ['QI20'], flags });
         for (let n = 0; n < 3; n++) poll();
         game.set(items[0] ?? 0n, 'item', 'id', game.text('QI31'));
-        const seen = Array.from({ length: POLLS }, () => poll()?.flags ?? {});
+        const seen = Array.from({ length: POLLS }, () => ticked(poll()));
         expect(seen.at(-1)).toEqual({ found_QI31: true });
         expect(seen.some(f => f.found_QI20)).toBe(false);
     });
@@ -362,7 +373,7 @@ describe('a part of the game that can’t be read (BLAS-14)', () => {
         const { game, poll } = start({ flags });
         for (let n = 0; n < 2; n++) expect(poll()?.flags).toEqual({});
         game.regrow({ ...flags, RB101_OWNED: true });
-        const seen = Array.from({ length: POLLS }, () => poll()?.flags ?? {});
+        const seen = Array.from({ length: POLLS }, () => ticked(poll()));
         const both = { found_RB101: true, found_RB102: true };
         expect(seen.at(-1)).toEqual(both);
         /* the old places alone would be a list without the new one */
@@ -377,7 +388,7 @@ describe('a part of the game that can’t be read (BLAS-14)', () => {
         /* part of the way through */
         for (let n = 0; n < 3; n++) poll();
         game.play(state({ flags: { CO05_OWNED: true } }));
-        const seen = Array.from({ length: POLLS }, () => poll()?.flags ?? {});
+        const seen = Array.from({ length: POLLS }, () => ticked(poll()));
         expect(seen.at(-1)).toEqual({ found_CO05: true });
         expect(seen.filter(f => Object.keys(f).length > 1)).toEqual([]);
     });

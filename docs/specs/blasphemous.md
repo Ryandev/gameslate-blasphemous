@@ -59,3 +59,17 @@ live parts are, and as **unproved in play**.
   itself counts it.
 - **BLAS-16** With nobody to play, or when they can't be read, these are left out, never shown as
   nought; the map goes on.
+
+## What the player has, and has done
+
+- **BLAS-17** Inventory shows each relic, rosary bead, prayer, Mea Culpa heart, bone and quest item
+  the player holds, and no other, counted by kind: out of all there are only where all can be held
+  at once. What isn't found yet is held back by the spoiler level; an item given away stays named.
+- **BLAS-18** Items have the game's own pictures, and lists that name each and say which region it
+  is in when the map pins it. Pictures and names are built from the player's own files; none is in
+  this repo.
+- **BLAS-19** Missions says which bosses are beaten and how many Children of Moonlight are freed, as
+  the save records them, under the game's own names. A boss not beaten yet isn't named below the
+  spoiler level that shows everything.
+- **BLAS-20** In the main menu, or when the save can't be read, none of this is said to be missing:
+  it is not known.

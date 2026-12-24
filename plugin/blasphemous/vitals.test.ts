@@ -1,7 +1,14 @@
-import { counterRowViews, GameStateSchema, MonoQuerySchema, type GameState } from '@gameslate/sdk';
+import {
+    evaluate,
+    GameStateSchema,
+    MonoQuerySchema,
+    readCounterView,
+    type GameState,
+} from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { MOST_UNFINISHED } from '../unity/steady.js';
 import { need } from '../unity/need.js';
+import { VITAL_COUNTERS } from './counters.js';
 import { pack } from './pack.js';
 import { FakeGame, MOST_DROPS, type FakeState } from './running.fixtures.js';
 import { source } from './source.js';
@@ -33,7 +40,13 @@ function start(over?: Partial<FakeState>) {
     for (let n = 0; n < 5; n++) poll();
     return { game, poll, ...objects };
 }
-const vitalsOf = (over: FakeState['vitals']) => start({ vitals: over }).poll().counters;
+/* the counters under test, of all there are; undefined with none of them */
+const VITALS = new Set(VITAL_COUNTERS.map(c => c.id));
+const vitalsIn = ({ counters = {} }: GameState) => {
+    const own = Object.entries(counters).filter(([id]) => VITALS.has(id));
+    return own.length === 0 ? undefined : Object.fromEntries(own);
+};
+const vitalsOf = (over: FakeState['vitals']) => vitalsIn(start({ vitals: over }).poll());
 
 it('asks the core for what a query may hold', () => {
     expect(MonoQuerySchema.safeParse(VITALS_QUERY).success).toBe(true);
@@ -41,7 +54,7 @@ it('asks the core for what a query may hold', () => {
 
 describe('the vitals (BLAS-15)', () => {
     it('are what the game’s own bars, flasks and counter show', () => {
-        expect(start().poll().counters).toEqual({
+        expect(vitalsIn(start().poll())).toEqual({
             health: 80.5,
             healthMax: 120,
             fervour: 30,
@@ -74,13 +87,30 @@ describe('the vitals (BLAS-15)', () => {
         expect(poll().counters?.health).toBe(12);
     });
 
-    it('stand at the head of Inventory', () => {
+    it('stand at the head of Inventory, the flasks out of how many there are', () => {
         const now = start().poll();
-        expect(counterRowViews(pack.catalogue, now).map(v => [v.label, v.value])).toEqual([
+        const [layout] = pack.catalogue.inventoryLayouts;
+        const cards = layout?.kind === 'counters' ? layout.counters : [];
+        const shown = cards.map(id => {
+            const counter = need(pack.catalogue.counters.find(c => c.id === id), id);
+            const reading = readCounterView(counter, now);
+            return [counter.label, reading.kind === 'shown' ? reading.view.text : reading.kind];
+        });
+        expect(shown).toEqual([
             ['Tears of Atonement', '1234'],
-            ['Bile Flasks', expect.stringContaining('1')],
-            ['Guilt', '02'],
+            ['Bile Flasks', '1/3'],
+            ['Guilt', '2'],
+            ['Children of Moonlight', '0/38'],
         ]);
+    });
+
+    it('are safe to show at nought, which is no find held back', () => {
+        const now = start({ vitals: { flask: [0, 3, 9], purge: [0, 1, 1], guilt: 0 } }).poll();
+        for (const id of ['flasks', 'tears', 'guilt']) {
+            const counter = need(pack.catalogue.counters.find(c => c.id === id), id);
+            expect(now.counters?.[id]).toBe(0);
+            expect(evaluate(need(counter.revealWhen, id), now)).toBe('met');
+        }
     });
 });
 
@@ -90,21 +120,21 @@ describe('vitals nothing can say (BLAS-16)', () => {
         ['once the player’s object is destroyed', { alive: false }],
         ['with a stat that is no number', { vitals: { life: [NaN, 120, 400] } }],
     ])('are left out, never nought: %s', (_, over) => {
-        expect(start(over).poll().counters).toBeUndefined();
+        expect(vitalsIn(start(over).poll())).toBeUndefined();
     });
 
     it('are left out for good after a while unread, and the log says why; the arrow stays', () => {
         const { game, poll } = start();
         const right = poll();
         game.unreadable = game.fieldAt(need(game.stats[3], 'no stats'), 'stat', '_currentValue');
-        for (let n = 1; n < MOST_UNFINISHED; n++) expect(poll().counters).toEqual(right.counters);
+        for (let n = 1; n < MOST_UNFINISHED; n++) expect(vitalsIn(poll())).toEqual(vitalsIn(right));
         const after = poll();
-        expect(after.counters).toBeUndefined();
+        expect(vitalsIn(after)).toBeUndefined();
         expect(after.position).toEqual(right.position);
         expect(after.position).not.toBeNull();
         expect(game.said).toEqual([expect.stringContaining("the player's vitals can't be read")]);
         game.unreadable = null;
-        expect(poll().counters).toEqual(right.counters);
+        expect(vitalsIn(poll())).toEqual(vitalsIn(right));
     });
 
     it('are not taken while the game is working a stat’s most out', () => {

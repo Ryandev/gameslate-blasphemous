@@ -62,6 +62,8 @@ export interface FakeState {
     held?: readonly string[];
     flags?: Readonly<Record<string, boolean>>;
     vitals?: Partial<FakeVitals>;
+    /** the main menu is 0, a new game 1 */
+    mode?: number;
 }
 
 /* one stat as the game holds it: what is left, its most, and the cap on that */
@@ -104,6 +106,8 @@ export class FakeGame {
     /** the flag objects in it */
     flags: readonly bigint[] = [];
     private map = 0n;
+    /** what says whether a game is played */
+    modes = 0n;
     /** health, fervour, flasks and tears */
     readonly stats: bigint[] = [];
     /** what the game does as soon as an address was read */
@@ -271,6 +275,7 @@ export class FakeGame {
             '<Flask>k__BackingField': stat(now.flask),
             '<Purge>k__BackingField': stat(now.purge),
         });
+        this.modes = this.object('modes', { currentMode: state.mode ?? 1 });
         const controller = this.object('controller', { m_prevPos: { f32: state.at } });
         const player =
             state.alive === null
@@ -306,6 +311,7 @@ export class FakeGame {
                 DropSingleGuilt: now.isSingle,
                 guiltConfig: this.object('guiltConfig', { maxDeathsDrops: MOST_DROPS }),
             }),
+            '<GameModeManager>k__BackingField': this.modes,
             '<Events>k__BackingField': this.object('events', {
                 flags: this.dictionary,
             }),

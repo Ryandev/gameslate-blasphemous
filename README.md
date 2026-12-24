@@ -31,7 +31,7 @@ date; `yarn gameslate-plugin support plugin --built dist/blasphemous --write` re
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Blasphemous](plugin/blasphemous/README.md) | `c25a070b…` (unit) | 2D surfaces · single | pan/zoom, 2D rotate | player (heading+room) | exits, items, POIs, auto-hide, wayfind, notes | counters+game icons; no missions | — |
+| [Blasphemous](plugin/blasphemous/README.md) | `c25a070b…` (unit) | 2D surfaces · single | pan/zoom, 2D rotate | player (heading+room) | exits, items, POIs, auto-hide, wayfind, notes | items (partial)+game icons; missions (main+side+collectibles) | — |
 
 <!-- gameslate:support-table:end -->
 

@@ -6,6 +6,7 @@ import { buildPlugin } from '@gameslate/sdk/build';
 import { AssetSandbox, InputSet, loadQuickJs, readPluginManifest } from '@gameslate/sdk/host';
 import { expect, it } from 'vitest';
 import assets from './assets.js';
+import { CARRIED_ITEMS } from './blasphemous/items.js';
 import { fakeWorld } from './blasphemous/world.fixtures.js';
 import { ByteWriter, fakeSerializedFile, inputOf } from './unity/archive.fixtures.js';
 
@@ -35,10 +36,13 @@ const OUTPUTS = [
     'floorplan:d31z01',
     'location:cvstodia',
     'image:title_logo',
+    ...CARRIED_ITEMS.map(item => `image:${item.icon}`),
+    'notes:lists',
+    'labels:bosses',
 ];
 
 it(
-    'lists and builds the map and the logo in the sandbox, from the file on disk',
+    'lists and builds the map, the logo and the lists in the sandbox, from the file on disk',
     async () => {
         const out = fs.mkdtempSync(path.join(os.tmpdir(), 'blasphemous-assets-'));
         await buildPlugin({ srcDir: path.resolve(__dirname), outDir: out, testedWith: ['test'] });
@@ -62,7 +66,7 @@ it(
         try {
             expect(sandbox.games()).toEqual(['blasphemous']);
             const { assets: listed } = sandbox.list('blasphemous', 'folder');
-            expect(listed.map(a => a.id)).toEqual(['map', 'logo']);
+            expect(listed.map(a => a.id)).toEqual(['map', 'logo', 'items']);
             const outputs = listed.flatMap(a => sandbox.build('blasphemous', a.id).outputs);
             expect(outputs.map(o => `${o.kind}:${o.id}`)).toEqual(OUTPUTS);
         } finally {
@@ -81,7 +85,7 @@ const extractorOf = () => {
 
 it('builds what the core takes', () => {
     const input = [inputOf(DATA_FILE, archive())];
-    const outputs = ['map', 'logo'].flatMap(id => extractorOf().buildAsset(id, input));
+    const outputs = ['map', 'logo', 'items'].flatMap(id => extractorOf().buildAsset(id, input));
     expect(outputs.map(isValidAssetOutput)).toEqual(OUTPUTS.map(() => true));
     expect(() => extractorOf().buildAsset('other', input)).toThrow('no asset "other"');
 });

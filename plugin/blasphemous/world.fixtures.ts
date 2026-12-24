@@ -1,6 +1,9 @@
 import { ByteWriter } from '../unity/archive.fixtures.js';
 import { box, FakeGame, polygon, script, type FakeThing } from '../unity/game.fixtures.js';
 import { languages } from '../unity/localization.fixtures.js';
+import { spriteOn, textureOf } from '../unity/sprite.fixtures.js';
+import { BOSSES } from './bosses.js';
+import { CARRIED, itemIds } from './items.js';
 
 /*
  * A made-up world of two zones (the later one first by name, and the bigger), in the shapes the game keeps its own in: two rooms side by side in
@@ -148,6 +151,40 @@ const ITEM_NAMES = {
     'QuestItem/QI91_CAPTION': 'Wet Rope',
 };
 
+/* names made up from the ids, as no name of the game's is here */
+const CARRIED_NAMES = Object.fromEntries(
+    CARRIED.flatMap(kind =>
+        itemIds(kind).map(id => [`${kind.kind}/${id}_CAPTION`, `Made-up ${id}`]),
+    ),
+);
+const BOSS_NAMES = Object.fromEntries(
+    BOSSES.map(({ term }) => [`Bosses/${term}_NAME`, `Made-up ${term}`]),
+);
+
+/** The side of a made-up item's picture; they stand in a row on one sheet, each of one colour. */
+export const PICTURE = 2;
+/** The nth item's picture is all this byte. */
+export const shadeOf = (n: number): number => (n % 200) + 1;
+
+function addItems(game: FakeGame): void {
+    const all = CARRIED.flatMap(kind => itemIds(kind).map(id => ({ kind: kind.kind, id })));
+    const width = all.length * PICTURE;
+    const shades = Uint8Array.from({ length: width * PICTURE * 4 }, (_, i) =>
+        shadeOf(Math.floor(Math.floor((i / 4) % width) / PICTURE)),
+    );
+    const sheet = game.object(28, textureOf('sheet', width, PICTURE, shades));
+    all.forEach(({ kind, id }, n) => {
+        const picture = game.object(213, spriteOn(sheet, [n * PICTURE, 0, PICTURE, PICTURE]));
+        const fields = new ByteWriter().string(id).string('a').string('b').string('c');
+        game.resource(`inventory/${kind.toLowerCase()}/${id.toLowerCase()}`, {
+            components: [
+                script('Framework.Inventory.EquipableItemEffect'),
+                script(`Framework.Inventory.${kind}`, fields.ref(0, picture)),
+            ],
+        });
+    });
+}
+
 export function fakeWorld(cells = CELLS, rooms: RoomScenes = ROOMS): FakeGame {
     const map = cellMap(cells);
     const game = new FakeGame()
@@ -155,9 +192,10 @@ export function fakeWorld(cells = CELLS, rooms: RoomScenes = ROOMS): FakeGame {
             'new maps/cvstodiadlc3',
             script('MapData', new ByteWriter().i32(0, map.length).bytes(map.done())),
         )
-        .resource('i2languages', languages({ 'Map/D31_Z01': 'Windmill', 'Map/D32_Z04': 'Abbey' }))
-        .resource('inventory/languages', languages(ITEM_NAMES))
+        .resource('i2languages', languages({ 'Map/D31_Z01': 'Windmill', 'Map/D32_Z04': 'Abbey', ...BOSS_NAMES }))
+        .resource('inventory/languages', languages({ ...ITEM_NAMES, ...CARRIED_NAMES }))
         .scene('Assets/#Design/Scenes/UI/Landing.unity');
+    addItems(game);
     for (const [room, [layout, logic]] of Object.entries(rooms)) {
         game.scene(`Assets/x/${room}/${room}_LAYOUT.unity`, layout);
         game.scene(`Assets/x/${room}/${room}_LOGIC.unity`, logic);

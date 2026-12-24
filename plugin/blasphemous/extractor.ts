@@ -3,14 +3,17 @@ import type { AssetExtractor } from '@gameslate/sdk/plugin';
 import { isUnityArchive } from '../unity/bundle.js';
 import { UnityGame } from '../unity/game-files.js';
 import { DATA_FILE, gameFileIn } from './cell-map.js';
+import { buildLists } from './lists.js';
 import { LOGO_ICON_ID, readLogo } from './logo.js';
 import { buildWorldMap, LOCATION_ID } from './map.js';
 import { readWorld } from './world.js';
 
-/** What is built from the player's own `data.unity3d`: the map, and the title's logo. */
+/** What is built from the player's own `data.unity3d`: the map, the title's logo, and what the
+ * lists show of the game's own. */
 
 const MAP = 'map';
 const LOGO = 'logo';
+const ITEMS = 'items';
 
 function buildMap(game: UnityGame): AssetOutput[] {
     const { drawings, location } = buildWorldMap(readWorld(game));
@@ -36,6 +39,7 @@ export function blasphemousExtractor(): AssetExtractor {
                 assets: [
                     { id: MAP, label: 'The map of Cvstodia', locations: [LOCATION_ID] },
                     { id: LOGO, label: 'The title logo' },
+                    { id: ITEMS, label: 'What you can carry, and the bosses’ names' },
                 ],
                 notes: [],
             };
@@ -45,6 +49,7 @@ export function blasphemousExtractor(): AssetExtractor {
             guard(file !== undefined, `no ${DATA_FILE} here`);
             const game = new UnityGame(file);
             if (id === MAP) return buildMap(game);
+            if (id === ITEMS) return buildLists(game, readWorld(game));
             guard(id === LOGO, () => `there is no asset "${id}"`);
             return buildLogo(game);
         },
