@@ -9,11 +9,15 @@ import {
 import { describe, expect, it } from 'vitest';
 import { need } from '../unity/need.js';
 import { UnityGame } from '../unity/game-files.js';
-import { cellId, isExplored } from './explored.js';
+import { COVERED_SET, coveredSet, isPlaceCovered, isThingCovered } from './covered.js';
+import { cellId, EXPLORED_SET, isExplored } from './explored.js';
 import { buildWorldMap } from './map.js';
 import { readCellMap } from './cell-map.js';
 import { FakeGame, type FakeState } from './running.fixtures.js';
+import { foundFlag } from './found-flag.js';
 import { FOUND_QUERY, pinOfFlag } from './found.js';
+import { GATES } from './gates.js';
+import { LEVERS_QUERY, OPENED_QUERY } from './opened.js';
 import { PLACE_QUERY } from './running.js';
 import { MOST_UNFINISHED } from '../unity/steady.js';
 import { source } from './source.js';
@@ -58,15 +62,23 @@ const polled = (over?: Partial<FakeState>): GameState => {
     if (!now) throw new Error('nothing polled');
     return now;
 };
+/* the pins that tick themselves; the rest of what the save says is saved.test.ts's */
+const ticked = (now: GameState | null | undefined) =>
+    Object.fromEntries(
+        Object.entries(now?.flags ?? {}).filter(([id, isSet]) => id.startsWith('found_') && isSet),
+    );
 const NOTHING = {
     phase: 'in_stage',
     locationId: 'cvstodia',
     position: null,
     objectives: {},
     flags: {},
+    flagSets: { [COVERED_SET]: coveredSet([], []) },
 };
+const exploredIn = (now: GameState | null | undefined) => now?.flagSets?.[EXPLORED_SET];
+const coveredIn = (now: GameState | null | undefined) => now?.flagSets?.[COVERED_SET] ?? [];
 
-it.each([PLACE_QUERY, FOUND_QUERY])('asks the core for what a query may hold', query => {
+it.each([PLACE_QUERY, FOUND_QUERY, OPENED_QUERY, LEVERS_QUERY])('asks the core for what a query may hold', query => {
     expect(MonoQuerySchema.safeParse(query).success).toBe(true);
 });
 
@@ -163,6 +175,30 @@ describe('what the game’s map shows (BLAS-12)', () => {
     });
 });
 
+describe('a hidden place (BLAS-21)', () => {
+    const [seen, unseen] = [MILL_WEST, MILL_EAST].map(room =>
+        need(CELLS.find(c => c.room === room), `no cell of ${room}`),
+    );
+    const stillCovered = (now: GameState) => [
+        ...[seen, unseen].map(c => evaluate(isPlaceCovered(need(c, 'no cell')), now)),
+        ...['CO05', 'CO06', 'cherub_07'].map(id => evaluate(isThingCovered(id), now)),
+    ];
+
+    it('is covered until the game says it was been to, or what is in it found', () => {
+        const now = polled({ flags: { CO05_OWNED: true, RESCUED_CHERUB_07: true } });
+        expect(stillCovered(now)).toEqual(['unmet', 'met', 'unmet', 'met', 'unmet']);
+    });
+
+    it('is covered while nothing can be read', () => {
+        const { game, poll } = start();
+        game.answer = { kind: 'waiting', for: ['x'] };
+        const now = need(poll(), 'nothing polled');
+        expect(new Set(stillCovered(now))).toEqual(new Set(['met']));
+        const older = polled({ mapName: 'CvstodiaDLC2' });
+        expect(stillCovered(older).slice(0, 2)).toEqual(['met', 'met']);
+    });
+});
+
 describe('what was found (BLAS-13)', () => {
     it.each([
         ['RB101_OWNED', 'RB101'],
@@ -180,7 +216,7 @@ describe('what was found (BLAS-13)', () => {
             held: ['RE01', 'RB02', 'QI20', 'PR03', 'CO04', 'HE05', 'some-account-name'],
             flags: { RB101_OWNED: true, CO05_OWNED: false, RESCUED_CHERUB_07: true, OTHER: true },
         });
-        expect(now.flags).toEqual({
+        expect(ticked(now)).toEqual({
             found_RE01: true,
             found_RB02: true,
             found_QI20: true,
@@ -209,7 +245,14 @@ describe('a part of the game that can’t be read (BLAS-14)', () => {
         const addresses = [...new Set(good.reads)];
         if (!right) throw new Error('nothing polled');
         expect(right.position).not.toBeNull();
-        expect(Object.keys(right.flags)).toHaveLength(2);
+        expect(Object.keys(ticked(right))).toHaveLength(2);
+        expect(right.inventory).toEqual(['QI20']);
+        /* what the save remembers of its rooms is a part of its own */
+        const remembered = new Set(GATES.flatMap(g => (g.saved === null ? [] : [foundFlag(g.id)])));
+        const unsaid = Object.fromEntries(Object.entries(right.flags).filter(([id]) => !remembered.has(id)));
+        expect(Object.keys(right.flags).length - Object.keys(unsaid).length).toBe(remembered.size);
+        const counters = Object.entries(right.counters ?? {});
+        expect(counters.length).toBeGreaterThan(8);
         expect(addresses.length).toBeGreaterThan(30);
         for (const address of addresses) {
             const { game, poll } = start(over);
@@ -218,8 +261,14 @@ describe('a part of the game that can’t be read (BLAS-14)', () => {
                 const during = poll();
                 /* each part of it is as it is, or not there */
                 expect([null, right.position]).toContainEqual(during?.position);
-                expect([undefined, right.flagSets]).toContainEqual(during?.flagSets);
-                expect([{}, right.flags]).toContainEqual(during?.flags);
+                expect([undefined, exploredIn(right)]).toContainEqual(exploredIn(during));
+                /* no hidden place shows that isn't known to have been found */
+                expect(coveredIn(during)).toHaveLength(coveredIn(right).length);
+                expect(coveredIn(right).filter((b, i) => b & ~(coveredIn(during)[i] ?? 0))).toEqual([]);
+                expect([{}, right.flags, unsaid]).toContainEqual(during?.flags);
+                expect([undefined, right.inventory]).toContainEqual(during?.inventory);
+                for (const count of Object.entries(during?.counters ?? {}))
+                    expect(counters).toContainEqual(count);
             }
             game.unreadable = null;
             expect(settle(poll)).toEqual({ ...right, provenance: expect.anything() });
@@ -270,7 +319,7 @@ describe('a part of the game that can’t be read (BLAS-14)', () => {
         const { game, poll } = start({ cells });
         const now = settle(poll, GIVEN_UP);
         expect(now).toMatchObject({ position: null });
-        expect(now?.flagSets).toBeUndefined();
+        expect(exploredIn(now)).toBeUndefined();
         expect(game.said).toEqual([expect.stringContaining('a map cell at -5')]);
     });
 
@@ -281,7 +330,7 @@ describe('a part of the game that can’t be read (BLAS-14)', () => {
         expect(before?.position).not.toBeNull();
         expect(before?.flags).toEqual({});
         game.answers.clear();
-        expect(Object.keys(settle(poll)?.flags ?? {})).toHaveLength(2);
+        expect(Object.keys(ticked(settle(poll)))).toHaveLength(2);
     });
 
     it('reads the map past a place its list leaves empty', () => {
@@ -296,7 +345,7 @@ describe('a part of the game that can’t be read (BLAS-14)', () => {
         const { game, poll, items } = start({ held: ['QI20'], flags });
         for (let n = 0; n < 3; n++) poll();
         game.set(items[0] ?? 0n, 'item', 'id', game.text('QI31'));
-        const seen = Array.from({ length: POLLS }, () => poll()?.flags ?? {});
+        const seen = Array.from({ length: POLLS }, () => ticked(poll()));
         expect(seen.at(-1)).toEqual({ found_QI31: true });
         expect(seen.some(f => f.found_QI20)).toBe(false);
     });
@@ -312,7 +361,7 @@ describe('a part of the game that can’t be read (BLAS-14)', () => {
                 world: { x: 100, y: 0, w: 40, h: 11 },
                 revealed: i % 100 < 50 === isLeft,
             }));
-        const shownOf = (now: GameState | null) => now?.flagSets?.explored;
+        const shownOf = exploredIn;
         const other = shownOf(polled({ cells: cells(false) }));
         for (const before of [2, POLLS]) {
             const { game, poll } = start({ cells: cells(true) });
@@ -345,11 +394,11 @@ describe('a part of the game that can’t be read (BLAS-14)', () => {
                 row: Math.floor(i / 100),
                 revealed,
             }));
-        const right = polled({ cells: cells(true) }).flagSets;
+        const right = exploredIn(polled({ cells: cells(true) }));
         const { game, poll } = start({ cells: cells(false) });
-        for (let n = 0; n < 3; n++) expect(poll()?.flagSets).toBeUndefined();
+        for (let n = 0; n < 3; n++) expect(exploredIn(poll())).toBeUndefined();
         game.refill(cells(true));
-        const seen = Array.from({ length: POLLS }, () => poll()?.flagSets);
+        const seen = Array.from({ length: POLLS }, () => exploredIn(poll()));
         expect(seen.at(-1)).toEqual(right);
         for (const shown of seen) expect([undefined, right]).toContainEqual(shown);
     });
@@ -362,7 +411,7 @@ describe('a part of the game that can’t be read (BLAS-14)', () => {
         const { game, poll } = start({ flags });
         for (let n = 0; n < 2; n++) expect(poll()?.flags).toEqual({});
         game.regrow({ ...flags, RB101_OWNED: true });
-        const seen = Array.from({ length: POLLS }, () => poll()?.flags ?? {});
+        const seen = Array.from({ length: POLLS }, () => ticked(poll()));
         const both = { found_RB101: true, found_RB102: true };
         expect(seen.at(-1)).toEqual(both);
         /* the old places alone would be a list without the new one */
@@ -377,7 +426,7 @@ describe('a part of the game that can’t be read (BLAS-14)', () => {
         /* part of the way through */
         for (let n = 0; n < 3; n++) poll();
         game.play(state({ flags: { CO05_OWNED: true } }));
-        const seen = Array.from({ length: POLLS }, () => poll()?.flags ?? {});
+        const seen = Array.from({ length: POLLS }, () => ticked(poll()));
         expect(seen.at(-1)).toEqual({ found_CO05: true });
         expect(seen.filter(f => Object.keys(f).length > 1)).toEqual([]);
     });

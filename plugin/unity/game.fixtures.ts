@@ -19,7 +19,10 @@ type Component = { readonly classId: number; readonly body: (gameObject: number)
 };
 
 export interface FakeThing {
+    readonly name?: string;
     readonly at?: readonly [number, number];
+    /** how far behind it stands */
+    readonly depth?: number;
     readonly scale?: readonly [number, number];
     /** turned half round about y, as Unity objects are mirrored */
     readonly mirrored?: boolean;
@@ -82,6 +85,44 @@ export const polygon = (
     },
 });
 
+/* flags, light maps, the one material, batching and anchors, then its place in the drawing order */
+function rendererHead(gameObject: number, look: { material?: number; on?: boolean }, order: Order) {
+    const w = new ByteWriter().ref(0, gameObject).u8(look.on === false ? 0 : 1).align();
+    w.i32(0).bytes(new Uint8Array(36));
+    w.i32(1).ref(RESOURCES, look.material ?? 0).bytes(new Uint8Array(44));
+    return w.i16(order[0]).i16(order[1]);
+}
+type Order = readonly [layer: number, order: number];
+/* the resources' file, as every scene numbers it */
+const RESOURCES = 2;
+
+export interface FakeSprite {
+    readonly order?: Order;
+    readonly tint?: readonly [number, number, number, number];
+    readonly flip?: readonly [x: boolean, y: boolean];
+    readonly on?: boolean;
+    /** 1 stretches the picture over `size`, 2 repeats it */
+    readonly mode?: number;
+    readonly size?: readonly [number, number];
+}
+
+/** A SpriteRenderer of a sprite among the resources (`FakeGame.object`). */
+export const drawing = (sprite: number, look: FakeSprite = {}): Component => ({
+    classId: 212,
+    body: go => {
+        const { order = [0, 0], tint = [1, 1, 1, 1], flip = [false, false] } = look;
+        const w = rendererHead(go, look, order).ref(RESOURCES, sprite).f32(...tint);
+        w.u8(flip[0] ? 1 : 0).u8(flip[1] ? 1 : 0).align();
+        return w.i32(look.mode ?? 0).f32(...(look.size ?? [1, 1])).done();
+    },
+});
+
+/** A mesh among the resources, with the material it is painted with. */
+export const surface = (mesh: number, material: number): readonly Component[] => [
+    { classId: 33, body: go => new ByteWriter().ref(0, go).ref(RESOURCES, mesh).done() },
+    { classId: 23, body: go => rendererHead(go, { material }, [0, 0]).done() },
+];
+
 export class FakeGame {
     private readonly scenes: Array<{ path: string; objects: FakeObject[] }> = [];
     private readonly resources: FakeObject[] = [];
@@ -94,6 +135,10 @@ export class FakeGame {
         for (const t of things) this.add(objects, t, 0);
         this.scenes.push({ path, objects });
         return this;
+    }
+
+    get sceneCount(): number {
+        return this.scenes.length;
     }
 
     /** What `Resources.Load(name)` gives: a prefab. */
@@ -109,6 +154,13 @@ export class FakeGame {
         this.resources.push(this.behaviour(id, component, 0));
         this.resourceNames.push({ name, id });
         return this;
+    }
+
+    /** An object beside the resources, for them to name: its id there. */
+    object(classId: number, data: Uint8Array): number {
+        const id = this.resources.length + 1;
+        this.resources.push({ id, classId, data });
+        return id;
     }
 
     file(name: string, bytes: Uint8Array): this {
@@ -172,14 +224,14 @@ export class FakeGame {
         const half = (turn * Math.PI) / 360;
         const place = (kids: readonly number[]) => {
             const w = new ByteWriter().ref(0, gameObject);
-            w.f32(...(thing.mirrored ? [0, 1, 0, 0] : [0, 0, Math.sin(half), Math.cos(half)])).f32(...at, 0).f32(...scale, 1);
+            w.f32(...(thing.mirrored ? [0, 1, 0, 0] : [0, 0, Math.sin(half), Math.cos(half)])).f32(...at, thing.depth ?? 0).f32(...scale, 1);
             w.i32(kids.length);
             for (const k of kids) w.ref(0, k);
             return w.ref(0, parent).done();
         };
         const head = new ByteWriter().i32(1 + ids.length).ref(0, transform);
         for (const id of ids) head.ref(0, id);
-        head.u32(thing.layer ?? 0).string('thing').i16(0).u8(thing.off ? 0 : 1);
+        head.u32(thing.layer ?? 0).string(thing.name ?? 'thing').i16(0).u8(thing.off ? 0 : 1);
         objects.push({ id: gameObject, classId: 1, data: head.done() });
         objects.push({ id: transform, classId: 4, data: place([]) });
         components.forEach((c, i) =>

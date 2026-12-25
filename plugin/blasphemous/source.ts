@@ -1,57 +1,152 @@
-import type { GameState, Position3D } from '@gameslate/sdk';
+import type { EnemyActor, GameState, MonoFound, MonoQuery, Position3D } from '@gameslate/sdk';
 import type { GameMemory, GamePlugin } from '@gameslate/sdk/plugin';
 import { finished, Steady } from '../unity/steady.js';
-import { CELL_HEIGHT, zoneOf } from './cell-map.js';
+import type { MapCell } from './cell-map.js';
+import { BOSSES } from './bosses.js';
+import { CHERUB_COUNTER, CHERUBS } from './cherubs.js';
+import { COVERED_SET, coveredSet } from './covered.js';
 import { EXPLORED_SET, exploredSet } from './explored.js';
-import { Finds, FOUND_QUERY } from './found.js';
-import { LOCATION_ID, zoneNumber } from './map.js';
+import { ENEMIES, enemyKey } from './enemies.js';
+import { GATES } from './gates.js';
+import { FOES_QUERY, Foes, foesOnMap, type Foe } from './foes.js';
+import { Finds, FOUND_QUERY, type Found } from './found.js';
+import { heldCounts, isKnownItem } from './items.js';
+import { LEVERS_QUERY, Opened, OPENED_QUERY, type OpenedNow } from './opened.js';
+import { LOCATION_ID } from './map.js';
 import { GAME_ID } from './pack.js';
-import { foundFlag, toWorld } from './pins.js';
+import { metFlag, PEOPLE } from './people.js';
+import { STORY_MARKS } from './story.js';
+import { SHRINES } from './shrines.js';
+import { foundFlag } from './found-flag.js';
+import { headingOf, placeInRoom } from './place.js';
 import { PLACE_QUERY, RunningGame, type LiveMap, type Place } from './running.js';
-import { placeOnMap } from './slots.js';
+import { Vitals, VITALS_QUERY, type VitalsNow } from './vitals.js';
 
 /*
- * Follows the running game (running.ts, found.ts). While it can't be read, whether it is still starting or
+ * Follows the running game (running.ts, found.ts, vitals.ts, opened.ts, foes.ts). While it can't be read, whether it is still starting or
  * its Mono is one GameSlate doesn't know, the map still opens and claims nothing.
  */
 
-const EAST = 90;
-const WEST = 270;
-/* further than this from its room's cells, the player isn't in that room: one of the two changed
- * first, on the way through a door */
-const REACH = CELL_HEIGHT;
+/* A hidden place is held back until it is known to have been found: said even while nothing can be
+ * read, which is no reason to show one. */
+const covered = (explored: readonly MapCell[], found: Pick<Found, 'pins' | 'stands'> | null) => ({
+    [COVERED_SET]: coveredSet(explored, found ? [...found.pins, ...found.stands] : []),
+});
+
+/* a gate opened is one found, for a pin that is held back until then */
+const withOpened = ({ pins, stands }: Found, opened: OpenedNow | null) => ({
+    pins: [...pins, ...[...(opened ?? [])].flatMap(([id, is]) => (is ? [id] : []))],
+    stands,
+});
 
 const NOTHING_READ = {
-    phase: 'in_stage',
+    phase: 'in_stage' as const,
     locationId: LOCATION_ID,
     position: null,
     objectives: {},
     flags: {},
-} as const;
+    flagSets: covered([], null),
+};
 
 export function positionOf(place: Place | null, map: LiveMap | null): Position3D | null {
-    const { player, room } = place ?? { player: null, room: null };
-    const slots = room === null ? undefined : map?.slots.get(room);
-    if (!player || room === null || !slots) return null;
-    const { at, off } = placeOnMap(slots, player.at);
-    if (off > REACH) return null;
-    const [x, y, z] = toWorld(at);
+    if (!place?.player || place.room === null || !map) return null;
+    const { at, facesLeft } = place.player;
+    const drawn = placeInRoom(map, place.room, at);
+    return drawn && { ...drawn.placed, headingDeg: headingOf(facesLeft) };
+}
+
+interface Seen {
+    readonly place: Place | null;
+    readonly map: LiveMap | null;
+    readonly found: Found | null;
+    readonly vitals: VitalsNow | null;
+}
+
+/* Left out, never "none", while they or the player's place can't be read. */
+function enemiesOf(foes: readonly Foe[] | null, { place, map, found, vitals }: Seen): { enemies?: EnemyActor[] } {
+    if (!foes || !place?.player || place.room === null || !map) return {};
+    if (!placeInRoom(map, place.room, place.player.at)) return {};
+    const around = {
+        room: place.room,
+        player: place.player.at,
+        map,
+        killed: found?.killed ?? [],
+        /* health that can't be read is no sign of a death */
+        hasDied: vitals !== null && vitals.health <= 0,
+    };
+    return { enemies: foesOnMap(foes, around) };
+}
+
+/* What the save says, as the app's lists and pins ask for it. In play, a Child of Moonlight still
+ * captive, a shrine not used, a gate not opened, somebody not met and a boss not beaten are said to be so; in the menu nothing is said to be missing. */
+export function stateOf(found: Found, opened: OpenedNow | null = null): Pick<GameState, 'flags' | 'counters' | 'inventory'> {
+    const pins = Object.fromEntries(found.pins.map(id => [foundFlag(id), true]));
+    if (!found.isPlaying) return { flags: pins };
+    const held = found.held.filter(isKnownItem);
+    const freed = new Set(found.pins);
     return {
-        x,
-        y,
-        z,
-        headingDeg: player.facesLeft ? WEST : EAST,
-        roomId: zoneNumber(zoneOf(room)),
+        flags: {
+            ...pins,
+            ...Object.fromEntries(CHERUBS.map(id => [foundFlag(id), freed.has(id)])),
+            ...Object.fromEntries(
+                [...SHRINES, ...GATES].flatMap(s => (s.flag === null ? [] : [[foundFlag(s.id), freed.has(s.id)]])),
+            ),
+            ...Object.fromEntries([...(opened ?? [])].map(([id, is]) => [foundFlag(id), is])),
+            ...Object.fromEntries(
+                PEOPLE.flatMap(p =>
+                    p.met === null ? [] : [[metFlag(p.id), found.met.includes(p.id)]],
+                ),
+            ),
+            ...Object.fromEntries(STORY_MARKS.map(({ id }) => [id, found.story.includes(id)])),
+            ...Object.fromEntries(BOSSES.map(({ id }) => [id, found.beaten.includes(id)])),
+            ...Object.fromEntries(
+                ENEMIES.map(enemyKey).map(key => [key, found.killed.includes(key)]),
+            ),
+        },
+        counters: {
+            ...heldCounts(held),
+            [CHERUB_COUNTER.id]: CHERUBS.filter(id => freed.has(id)).length,
+        },
+        inventory: held,
     };
 }
 
-/* The place and the map, then the finds: a lookup a poll, each part's own, so that one that can't
- * be read leaves the others. The core says in the plugin's log what a lookup waits for, or why it
- * is refused. */
+/* The place and the map, then the finds, the vitals and what was opened: a lookup a poll, each part's own, so that one
+ * that can't be read leaves the others. The core says in the plugin's log what a lookup waits for,
+ * or why it is refused. */
 function reader(memory: GameMemory): () => Omit<GameState, 'provenance'> {
     let place: Steady<Place> | null = null;
     let map: Steady<LiveMap> | null = null;
-    let finds: Steady<readonly string[]> | null = null;
+    let finds: Steady<Found> | null = null;
+    let vitals: Steady<VitalsNow> | null = null;
+    let ways: Opened | null = null;
+    let opened: Steady<OpenedNow> | null = null;
+    let foes: Steady<readonly Foe[]> | null = null;
+    let isPlaying = false;
+    let polls = 0;
+    const lookUp = (query: MonoQuery): MonoFound | null => {
+        const classes = memory.mono?.find(query);
+        return classes?.kind === 'found' ? classes : null;
+    };
+    /* once the finds and the vitals are asked for: the levers' class last, which may never come */
+    const findOpened = (): void => {
+        if (!ways) {
+            const classes = lookUp(OPENED_QUERY);
+            if (!classes) return;
+            const found = new Opened(memory, classes);
+            ways = found;
+            opened = new Steady('what was opened', memory, () => found.read(isPlaying));
+        } else if (!ways.hasLevers) {
+            const classes = lookUp(LEVERS_QUERY);
+            if (classes) ways.findLevers(classes);
+        }
+    };
+    const findFoes = (): void => {
+        const classes = lookUp(FOES_QUERY);
+        if (!classes) return;
+        const all = new Foes(memory, classes);
+        foes = new Steady('the enemies', memory, () => all.read(), true);
+    };
     return () => {
         if (!place || !map) {
             const classes = memory.mono?.find(PLACE_QUERY);
@@ -62,19 +157,51 @@ function reader(memory: GameMemory): () => Omit<GameState, 'provenance'> {
             /* the lookup was this poll's work */
             return NOTHING_READ;
         }
+        let isLookedUp = false;
         if (!finds) {
-            const classes = memory.mono?.find(FOUND_QUERY);
-            if (classes?.kind === 'found') {
+            const classes = lookUp(FOUND_QUERY);
+            if (classes) {
+                isLookedUp = true;
                 const found = new Finds(memory, classes);
                 finds = new Steady('what was found', memory, () => found.read());
             }
         }
+        /* asked for too while the finds are waited for or refused */
+        if (!vitals && !isLookedUp) {
+            const classes = lookUp(VITALS_QUERY);
+            if (classes) {
+                isLookedUp = true;
+                const player = new Vitals(memory, classes);
+                vitals = new Steady("the player's vitals", memory, () => player.read());
+            }
+        }
+        /* in turns: either may be waited for all session */
+        if (!isLookedUp) {
+            if (!foes && polls++ % 2 === 0) findFoes();
+            else findOpened();
+        }
         const live = map.read();
+        const here = place.read();
+        const now = vitals?.read();
+        const found = finds?.read();
+        isPlaying = found?.isPlaying ?? false;
+        const open = opened?.read() ?? null;
+        const { counters, ...save } = found ? stateOf(found, open) : { flags: {} };
         return {
             ...NOTHING_READ,
-            position: positionOf(place.read(), live),
-            flags: Object.fromEntries((finds?.read() ?? []).map(id => [foundFlag(id), true])),
-            ...(live ? { flagSets: { [EXPLORED_SET]: exploredSet(live.explored) } } : {}),
+            position: positionOf(here, live),
+            ...enemiesOf(foes?.read() ?? null, {
+                place: here,
+                map: live,
+                found: found ?? null,
+                vitals: now ?? null,
+            }),
+            ...save,
+            flagSets: {
+                ...covered(live?.explored ?? [], found ? withOpened(found, open) : null),
+                ...(live ? { [EXPLORED_SET]: exploredSet(live.explored) } : {}),
+            },
+            ...(now || counters ? { counters: { ...now, ...counters } } : {}),
         };
     };
 }
@@ -82,7 +209,7 @@ function reader(memory: GameMemory): () => Omit<GameState, 'provenance'> {
 export const source: GamePlugin = {
     gameId: GAME_ID,
     stateSchemaVersion: 2,
-    capabilities: ['map_2d', 'location'],
+    capabilities: ['map_2d', 'location', 'inventory', 'stats'],
     supportedBuildIds: new Map([
         ['c25a070b81b5c2cfe297457cf768cd9f8ee1862e', { region: 'Steam, Linux' }],
     ]),

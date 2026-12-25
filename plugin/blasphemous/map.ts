@@ -1,6 +1,5 @@
 import {
     append,
-    extent,
     type FloorplanDrawingOutput,
     type LocationMeta,
     type MapLandmark,
@@ -10,9 +9,12 @@ import {
 import { need } from '../unity/need.js';
 import type { Point } from '../unity/scene.js';
 import { CELL_HEIGHT, CELL_WIDTH, type Rect } from './cell-map.js';
+import { isPlaceCovered } from './covered.js';
 import { cellId, isExplored } from './explored.js';
+import { type Fit, fitTo, VIEW } from './frame.js';
 import { regionPins, toWorld } from './pins.js';
-import type { ShapeKind } from './rooms.js';
+import { groundOf, type RoomGround } from './room-ground.js';
+import type { RoomShape, ShapeKind } from './rooms.js';
 import { corners, cutTo, facing, grown, widened } from './shapes.js';
 import { onMap, type Slot } from './slots.js';
 import type { Region, Room, World } from './world.js';
@@ -25,10 +27,7 @@ import type { Region, Room, World } from './world.js';
 
 export const LOCATION_ID = 'cvstodia';
 const WORLD_NAME = 'Cvstodia';
-const WHOLE_MAP_ID = 'whole-map';
-/* the drawing and every layer share one square, each fitted to it by its own scale */
-const VIEW = 1000;
-const PADDING = 30;
+export const WHOLE_MAP_ID = 'whole-map';
 const HYSTERESIS_MS = 200;
 const MIN_LANDMARKS = 3;
 
@@ -51,30 +50,6 @@ const SEAM = 0.1;
 /* a ladder's own shape is a sliver: this wide it can be seen on a phone */
 const LADDER_WIDTH = 1.5;
 
-interface Fit {
-    readonly scale: number;
-    readonly dx: number;
-    readonly dy: number;
-}
-
-function fitTo(rooms: readonly Room[]): Fit {
-    const places = rooms.flatMap(r => r.slots.map(s => s.to));
-    const xs = extent(
-        places.flatMap(p => [p.x, p.x + p.w]),
-        'the map is empty',
-    );
-    const ys = extent(
-        places.flatMap(p => [p.y, p.y + p.h]),
-        'the map is empty',
-    );
-    const scale = (VIEW - 2 * PADDING) / Math.max(xs.max - xs.min, ys.max - ys.min);
-    return {
-        scale,
-        dx: VIEW / 2 - (scale * (xs.min + xs.max)) / 2,
-        dy: VIEW / 2 + (scale * (ys.min + ys.max)) / 2,
-    };
-}
-
 const rounded = (n: number): string => String(Math.round(n * 10) / 10);
 
 const pathOf = (fit: Fit, points: readonly Point[]): string =>
@@ -82,10 +57,14 @@ const pathOf = (fit: Fit, points: readonly Point[]): string =>
         .map(([x, y]) => `${rounded(x * fit.scale + fit.dx)} ${rounded(fit.dy - y * fit.scale)}`)
         .join('L')}Z`;
 
-/** A room's shapes of one kind in one of its cells, moved to the cell's place on the map. */
-export function cellPath(room: Room, slot: Slot, { kind, fit }: { kind: ShapeKind; fit: Fit }): string {
+/** The shapes of one kind in one of a room's cells, moved to the cell's place on the map. */
+export function cellPath(
+    shapes: Iterable<RoomShape>,
+    slot: Slot,
+    { kind, fit }: { kind: ShapeKind; fit: Fit },
+): string {
     const parts: string[] = [];
-    for (const shape of room.shapes) {
+    for (const shape of shapes) {
         if (shape.kind !== kind) continue;
         const points = kind === 'ladder' ? widened(shape.points, LADDER_WIDTH) : shape.points;
         const cut = facing(cutTo(points, grown(slot.from, SEAM)));
@@ -94,33 +73,50 @@ export function cellPath(room: Room, slot: Slot, { kind, fit }: { kind: ShapeKin
     return parts.join('');
 }
 
-/* a layer with a path for each cell that has one, so the map can hold back what isn't explored */
-function cellLayer(
-    rooms: readonly Room[],
-    fill: string,
-    pathIn: (room: Room, slot: Slot) => string,
-): FloorplanDrawingOutput['layers'][number] {
+type PathIn = (room: Room, slot: Slot) => string;
+
+/* a path for each cell that has one, so the map can hold back what isn't explored */
+function cellPaths(rooms: readonly Room[], isWanted: (room: Room, slot: Slot) => boolean, pathIn: PathIn) {
     const drawn = rooms
-        .flatMap(room => room.slots.map(slot => ({ slot, path: pathIn(room, slot) })))
+        .flatMap(room =>
+            room.slots
+                .filter(slot => isWanted(room, slot))
+                .map(slot => ({ slot, path: pathIn(room, slot) })),
+        )
         .filter(({ path }) => path !== '');
     return {
-        fill,
         paths: drawn.map(({ path }) => path),
         cells: drawn.map(({ slot }) => cellId(slot.cell)),
     };
 }
 
-function drawingOf(rooms: readonly Room[], fit: Fit, isWhole: boolean): FloorplanDrawingOutput {
+type GroundIn = (room: Room) => RoomGround;
+
+function drawingOf(
+    rooms: readonly Room[],
+    { fit, isWhole, ground }: { fit: Fit; isWhole: boolean; ground: GroundIn },
+): FloorplanDrawingOutput {
     const colours = isWhole ? WHOLE_MAP_COLOURS : REGION_COLOURS;
     const kinds = isWhole ? WHOLE_MAP_SHAPES : SHAPE_ORDER;
-    const floors = cellLayer(rooms, colours.room, (_, s) => pathOf(fit, corners(grown(s.to, SEAM))));
-    const shapes = kinds.map(kind =>
-        cellLayer(rooms, colours[kind], (room, slot) => cellPath(room, slot, { kind, fit })),
-    );
+    const square: PathIn = (_, slot) => pathOf(fit, corners(grown(slot.to, SEAM)));
+    const isOpen = (room: Room, slot: Slot) => !room.isHidden(slot);
+    const shapes = kinds.map(kind => ({
+        fill: colours[kind],
+        ...cellPaths(rooms, isOpen, (room, slot) =>
+            cellPath(ground(room).shapes, slot, { kind, fit }),
+        ),
+    }));
+    /* A cell held back is still drawn at the middle spoiler level, as fog: a hidden one has a shape
+     * nobody sees, which says only where the room's picture may show once it is found. */
+    const hidden = cellPaths(rooms, (room, slot) => room.isHidden(slot), square);
     return {
         width: VIEW,
         height: VIEW,
-        layers: [floors, ...shapes],
+        layers: [
+            { fill: colours.room, ...cellPaths(rooms, isOpen, square) },
+            ...shapes,
+            ...(hidden.paths.length > 0 ? [hidden] : []),
+        ],
     };
 }
 
@@ -146,6 +142,9 @@ function withCorners(pins: readonly MapLandmark[], fit: Fit, id: string): MapLan
     );
     return all;
 }
+
+/** What a region's drawing, its picture and its layer of the map are known by. */
+export const regionMapId = ({ zone }: Pick<Region, 'zone'>): string => zone.toLowerCase();
 
 /** `D03Z02` as the number a map layer lists its zones by: 302. */
 export const zoneNumber = (zone: string): number =>
@@ -176,15 +175,16 @@ interface PartSpec {
     /** the zones it is the map of, for finding the player's; the whole map is no zone's */
     readonly zones: readonly string[];
     readonly pins: readonly MapLandmark[];
+    readonly ground: GroundIn;
     readonly placeNames?: PlaceName[];
 }
 
-function mapPart({ id, name, rooms, zones, pins, placeNames }: PartSpec): MapPart {
-    const fit = fitTo(rooms);
+function mapPart({ id, name, rooms, zones, pins, ground, placeNames }: PartSpec): MapPart {
+    const fit = fitTo(rooms.flatMap(r => r.slots.map(s => s.to)));
     const isWhole = zones.length === 0;
     return {
         id,
-        drawing: drawingOf(rooms, fit, isWhole),
+        drawing: drawingOf(rooms, { fit, isWhole, ground }),
         layer: {
             id,
             name,
@@ -196,12 +196,19 @@ function mapPart({ id, name, rooms, zones, pins, placeNames }: PartSpec): MapPar
             headingSign: 1,
             landmarks: withCorners(pins, fit, id),
             exploredWhen: Object.fromEntries(
-                rooms.flatMap(r => r.slots.map(s => [cellId(s.cell), isExplored(s.cell)])),
+                rooms.flatMap(r =>
+                    r.slots.map(s => [
+                        cellId(s.cell),
+                        r.isHidden(s) ? { not: isPlaceCovered(s.cell) } : isExplored(s.cell),
+                    ]),
+                ),
             ),
             ...(placeNames ? { placeNames } : {}),
         },
     };
 }
+
+const isAnyOpen = (room: Room): boolean => room.slots.some(slot => !room.isHidden(slot));
 
 export interface WorldMap {
     readonly drawings: ReadonlyArray<{ readonly id: string; readonly drawing: FloorplanDrawingOutput }>;
@@ -209,13 +216,21 @@ export interface WorldMap {
 }
 
 export function buildWorldMap(world: World): WorldMap {
+    /* a room is on the whole map and on its region's, and its pins ask too */
+    const grounds = new Map<Room, RoomGround>();
+    const ground: GroundIn = room => {
+        const held = grounds.get(room) ?? groundOf(room, world.ways);
+        grounds.set(room, held);
+        return held;
+    };
     const regions = world.regions.map(region =>
         mapPart({
-            id: region.zone.toLowerCase(),
+            id: regionMapId(region),
             name: region.name,
             rooms: region.rooms,
             zones: [region.zone],
-            pins: regionPins(region, world),
+            pins: regionPins(region, world, ground),
+            ground,
         }),
     );
     /* where two names want one spot the app moves the later one aside: the biggest regions first */
@@ -229,7 +244,9 @@ export function buildWorldMap(world: World): WorldMap {
         /* it is for finding a region by its name: even the prie-dieus alone covered the names on
          * a phone */
         pins: [],
-        placeNames: bySize.map(placeName),
+        /* a name on bare paper would say that a region is hidden there */
+        placeNames: bySize.filter(r => r.rooms.some(isAnyOpen)).map(placeName),
+        ground,
     });
     /* the list of maps is how a player picks one: by name, not by the game's numbers */
     const byName = regions.sort((a, b) => (a.layer.name < b.layer.name ? -1 : 1));

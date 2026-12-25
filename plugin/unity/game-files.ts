@@ -63,6 +63,11 @@ export class UnityGame {
         return this.follow(this.file(GAME_MANAGERS), need(refs[0], `no "${name}"`));
     }
 
+    /** The names of what the game can load that start with `prefix`. */
+    resourceNames(prefix: string): string[] {
+        return [...this.resources.keys()].filter(name => name.startsWith(prefix));
+    }
+
     follow(from: SerializedFile, ref: ObjectRef): FoundObject {
         return { file: ref.file === 0 ? from : this.file(from.fileName(ref)), id: ref.id };
     }

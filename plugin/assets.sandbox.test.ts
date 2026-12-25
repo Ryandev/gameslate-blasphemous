@@ -6,6 +6,8 @@ import { buildPlugin } from '@gameslate/sdk/build';
 import { AssetSandbox, InputSet, loadQuickJs, readPluginManifest } from '@gameslate/sdk/host';
 import { expect, it } from 'vitest';
 import assets from './assets.js';
+import { ENEMIES, enemyKey } from './blasphemous/enemies.js';
+import { CARRIED_ITEMS } from './blasphemous/items.js';
 import { fakeWorld } from './blasphemous/world.fixtures.js';
 import { ByteWriter, fakeSerializedFile, inputOf } from './unity/archive.fixtures.js';
 
@@ -35,10 +37,38 @@ const OUTPUTS = [
     'floorplan:d31z01',
     'location:cvstodia',
     'image:title_logo',
+    ...CARRIED_ITEMS.map(item => `image:${item.icon}`),
+    'notes:lists',
+    'labels:bosses',
+    /* file by file: the shared one's, then each scene's */
+    ...[...ENEMIES.filter(e => e.scene === null), ...ENEMIES.filter(e => e.scene !== null)].map(
+        e => `image:${enemyKey(e)}`,
+    ),
+    /* each picture brings the place again, so that the app looks for it (BLAS-27) */
+    'location:cvstodia',
+    'image:d31z01',
+    'location:cvstodia',
+    'image:d32z04',
+    'location:cvstodia',
+    'image:whole-map',
+];
+const PARTS = [
+    'map',
+    'logo',
+    'items',
+    'enemies',
+    'people',
+    'picture-d31z01',
+    'picture-d32z04',
+    'picture-whole-map',
 ];
 
+/* the made-up world hasn't the real rooms these are cut from: manual.test.ts builds them, by the
+ * code the enemies' go through here */
+const isBuilt = ({ id }: { readonly id: string }): boolean => id !== 'people';
+
 it(
-    'lists and builds the map and the logo in the sandbox, from the file on disk',
+    'lists and builds the map, the logo, the lists, then the pictures in the sandbox (BLAS-27)',
     async () => {
         const out = fs.mkdtempSync(path.join(os.tmpdir(), 'blasphemous-assets-'));
         await buildPlugin({ srcDir: path.resolve(__dirname), outDir: out, testedWith: ['test'] });
@@ -62,8 +92,8 @@ it(
         try {
             expect(sandbox.games()).toEqual(['blasphemous']);
             const { assets: listed } = sandbox.list('blasphemous', 'folder');
-            expect(listed.map(a => a.id)).toEqual(['map', 'logo']);
-            const outputs = listed.flatMap(a => sandbox.build('blasphemous', a.id).outputs);
+            expect(listed.map(a => a.id)).toEqual(PARTS);
+            const outputs = listed.filter(isBuilt).flatMap(a => sandbox.build('blasphemous', a.id).outputs);
             expect(outputs.map(o => `${o.kind}:${o.id}`)).toEqual(OUTPUTS);
         } finally {
             sandbox.dispose();
@@ -81,10 +111,17 @@ const extractorOf = () => {
 
 it('builds what the core takes', () => {
     const input = [inputOf(DATA_FILE, archive())];
-    const outputs = ['map', 'logo'].flatMap(id => extractorOf().buildAsset(id, input));
+    const outputs = PARTS.filter(id => isBuilt({ id })).flatMap(id =>
+        extractorOf().buildAsset(id, input),
+    );
     expect(outputs.map(isValidAssetOutput)).toEqual(OUTPUTS.map(() => true));
     expect(() => extractorOf().buildAsset('other', input)).toThrow('no asset "other"');
-});
+    expect(() => extractorOf().buildAsset('picture-other', input)).toThrow('no map "other"');
+    /* the core takes one format for all of a game's images */
+    const formats = outputs.map(o => (o.kind === 'image' ? o.encoding?.format : 'webp'));
+    expect(new Set(formats)).toEqual(new Set(['webp']));
+    /* every part of the build: room, not a budget */
+}, BUILD_AND_SANDBOX_TIMEOUT_MS);
 
 it.each([
     ['no such file', 'other.bin', 'no data.unity3d here'],

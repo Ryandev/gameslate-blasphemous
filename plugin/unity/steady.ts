@@ -19,7 +19,7 @@ export const unfinished = <T>(value: T | null): Look<T> => ({ value, isFinished:
 /**
  * One part of what is read of the game, apart from the others: when it can't be read it keeps what
  * it last said, the game having moved underneath. When that goes on, it says nothing, and the
- * plugin's log says why.
+ * plugin's log says why. What moves about (`isMoving`) isn't kept: where it was is no longer true.
  */
 export class Steady<T> {
     private last: T | null = null;
@@ -31,6 +31,7 @@ export class Steady<T> {
         private readonly what: string,
         private readonly memory: Pick<GameMemory, 'log' | 'refreshMappings'>,
         private readonly look: () => Look<T>,
+        private readonly isMoving = false,
     ) {}
 
     read(): T | null {
@@ -45,6 +46,7 @@ export class Steady<T> {
             /* Recovered: the next poll looks again, in memory the game has taken since too. */
             this.memory.refreshMappings();
             this.why = e.message;
+            if (this.isMoving) this.last = null;
             this.countPoll();
         }
         return this.last;

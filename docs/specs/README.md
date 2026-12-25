@@ -27,4 +27,4 @@ particular to these games is here.
 
 | File | Ids |
 |---|---|
-| `blasphemous.md` | BLAS-01 to BLAS-09 |
+| `blasphemous.md` | BLAS-01 to BLAS-45 |

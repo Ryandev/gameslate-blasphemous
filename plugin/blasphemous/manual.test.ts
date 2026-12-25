@@ -1,0 +1,200 @@
+import {
+    createEvaluationContext,
+    evaluate,
+    referenceFound,
+    spoilerView,
+    type GameState,
+    type ReferenceEntry,
+    type ReferenceSection,
+} from '@gameslate/sdk';
+import { describe, expect, it } from 'vitest';
+import { UnityGame } from '../unity/game-files.js';
+import { need } from '../unity/need.js';
+import { BOSSES } from './bosses.js';
+import { pack } from './pack.js';
+import { PEOPLE } from './people.js';
+import { PORTRAITS } from './portraits.js';
+import { FakeGame, type FakeState } from './running.fixtures.js';
+import { source } from './source.js';
+import { buildSpriteIcons } from './sprite-icons.js';
+import { fakePortraits } from './world.fixtures.js';
+
+const section = (id: string): ReferenceSection =>
+    need(pack.catalogue.reference.find(s => s.id === id), () => `no section ${id}`);
+const MANUAL = ['backstory', 'story_so_far', 'people', 'bosses', 'how_to_play'].map(section);
+const textOf = (e: ReferenceEntry) => [
+    e.title,
+    e.summary ?? '',
+    e.where ?? '',
+    ...(e.notes ?? []),
+    ...(e.rows ?? []).flatMap(r => [r.label, r.detail]),
+];
+
+/* what the app is sent of a save with these of the game's own flags */
+function saved(flags: readonly string[], over: Partial<FakeState> = {}): GameState {
+    const game = new FakeGame();
+    game.play({
+        room: 'D31Z01S01',
+        at: [1, 1],
+        cells: [],
+        flags: Object.fromEntries(flags.map(f => [f, true])),
+        ...over,
+    });
+    const session = need(source.createSession(game.memory), 'no session');
+    return need(Array.from({ length: 12 }, () => session.poll()).at(-1), 'nothing sent');
+}
+const viewOf = (level: 'found' | 'left' | 'all', e: ReferenceEntry, now: GameState) =>
+    spoilerView(level, {
+        found: referenceFound(e, now, createEvaluationContext(pack.catalogue, now)),
+        safe: e.revealWhen ? evaluate(e.revealWhen, now) : undefined,
+        kind: 'title',
+    });
+const shown = (id: string, flags: readonly string[], over: Partial<FakeState> = {}) => {
+    const now = saved(flags, over);
+    return section(id)
+        .entries.filter(e => viewOf('left', e, now) === 'shown')
+        .map(e => e.id);
+};
+
+describe('Reference as the manual (BLAS-34)', () => {
+    it('has the manual’s parts in a manual’s order, then the enemies', () => {
+        expect(pack.catalogue.reference.map(s => s.id)).toEqual([
+            ...MANUAL.map(s => s.id),
+            'enemies',
+        ]);
+    });
+
+    it('tells the backstory and how to play from the start', () => {
+        for (const id of ['backstory', 'how_to_play'])
+            expect(shown(id, [])).toEqual(section(id).entries.map(e => e.id));
+    });
+
+    it('gives the buttons of both pads in every row', () => {
+        const rows = need(section('how_to_play').entries[0]?.rows, 'no buttons');
+        expect(rows.length).toBeGreaterThan(5);
+        for (const { label, detail } of rows)
+            if (label !== 'Move') expect(detail, label).toMatch(/^(A|B|X|Y|[LR][BT]) · \w+$/);
+    });
+
+    it('fits each summary on two lines of a phone', () => {
+        const long = MANUAL.flatMap(s => s.entries).filter(e => (e.summary ?? '').length > 110);
+        expect(long.map(e => e.id)).toEqual([]);
+    });
+});
+
+/* a playthrough in the order most take it: the game's own flag for each step, and what opens then */
+const PLAYED: ReadonlyArray<readonly [flag: string, ...opens: string[]]> = [
+    ['D17Z01_BOSSDEAD', 'part_warden', 'ref_boss_elderbrother'],
+    ['DEOSGRACIAS_CUTSCENE_PLAYED', 'part_witness', 'person_deogracias'],
+    ['TIRSO_FIRSTCONVERSATION_DONE', 'person_tirso'],
+    ['D01Z06S01_BOSSDEAD', 'part_attrition', 'ref_boss_piety'],
+    ['ALTASGRACIAS_FIRST_OFFERING', 'person_altasgracias'],
+    ['D03Z04S01_BOSSDEAD', 'part_contrition', 'ref_boss_anguish'],
+    ['D02Z05S01_BOSSDEAD', 'part_compunction', 'ref_boss_burntface'],
+    ['D08Z01S01_BOSSDEAD', 'part_bridge', 'ref_boss_esdras'],
+    ['MOONCHILD_FIRSTENCOUNTER_DONE', 'person_jocinero'],
+    ['D05Z01S13_BOSSDEAD', 'part_masks', 'ref_boss_blindbaby'],
+    ['D09Z01S03_BOSSDEAD', 'ref_boss_quirce'],
+    ['D06Z01S25_BOSSDEAD', 'part_legion', 'ref_boss_crisanta'],
+    ['D07Z01S02_BOSSDEAD', 'part_throne', 'ref_escribar', 'ref_last_son'],
+    ['D07Z01S03_ENDING_A', 'part_climb'],
+    ['SANTOS_FIRSTCONVERSATION_DONE', 'part_dawn', 'person_jibrael'],
+    ['SANTOS_LAUDES_DEFEATED', 'part_laudes', 'ref_boss_laudes'],
+];
+const GATED = ['story_so_far', 'people', 'bosses'];
+const START = ['part_awakening', 'person_penitent'];
+
+describe('the story, the people and the bosses (BLAS-35)', () => {
+    it('open one by one, each by the save’s own mark, and never before it', () => {
+        const flags: string[] = [];
+        let before = new Set(GATED.flatMap(id => shown(id, flags)));
+        expect([...before]).toEqual(START);
+        for (const [flag, ...opens] of PLAYED) {
+            flags.push(flag);
+            const now = new Set(GATED.flatMap(id => shown(id, flags)));
+            expect([...now].filter(id => !before.has(id)), flag).toEqual(opens);
+            before = now;
+        }
+    });
+
+    it('tell the last fight still once the climb is done, though its own mark was taken back', () => {
+        expect(shown('story_so_far', ['D07Z01S03_ENDING_A'])).toContain('part_throne');
+    });
+
+    it('open each person met, and nobody else but whom the same talk is with', () => {
+        for (const { id, met } of PEOPLE) {
+            const entry = section('people').entries.find(e => e.id === `person_${id}`);
+            if (met === null || !entry) continue;
+            const others = PEOPLE.filter(p => p.met === met).map(p => `person_${p.id}`);
+            expect(shown('people', [met]).filter(x => x !== 'person_penitent'), id).toEqual(others);
+        }
+    });
+
+    it('have an entry for every boss in Missions', () => {
+        const told = section('bosses').entries.map(e => e.id);
+        expect(BOSSES.filter(b => !told.includes(`ref_${b.id}`))).toEqual([]);
+    });
+
+    it('leave an ending the save has no mark of to the player', () => {
+        const all = PLAYED.map(([flag]) => flag);
+        const open = shown('story_so_far', all);
+        expect(open).not.toContain('part_sink');
+        expect(open).not.toContain('part_wills');
+        const everything = section('story_so_far').entries.map(e => viewOf('all', e, saved([])));
+        expect(new Set(everything)).toEqual(new Set(['shown']));
+    });
+
+    it('are "?" with only what’s left to find shown, and missing with only what was found', () => {
+        const now = saved([]);
+        for (const e of GATED.flatMap(id => section(id).entries)) {
+            if (START.includes(e.id)) continue;
+            expect([viewOf('found', e, now), viewOf('left', e, now)], e.id).toEqual([
+                'withheld',
+                'masked',
+            ]);
+        }
+    });
+
+    it('say nothing in the main menu', () => {
+        const all = PLAYED.map(([flag]) => flag);
+        expect(GATED.flatMap(id => shown(id, all, { mode: 0 }))).toEqual(START);
+    });
+
+    it('name nobody still hidden in what is always there', () => {
+        const always = [
+            ...pack.catalogue.reference.flatMap(s => [s.title, s.badge ?? '', s.intro ?? '']),
+            ...MANUAL.flatMap(s => s.entries.filter(e => !e.revealWhen).flatMap(textOf)),
+        ].join('\n');
+        const hidden = GATED.flatMap(id => section(id).entries).filter(e => e.revealWhen);
+        const names = hidden
+            .flatMap(e => e.title.split(/[\s,]+/))
+            .filter(word => /^\p{Lu}\p{L}{4,}$/u.test(word));
+        /* words that name nobody by themselves */
+        const plain = ['Wound', 'Three', 'Miracle', 'Silent', 'Sorrow', 'Visage', 'Church', 'Holiness', 'Brotherhood'];
+        const told = [...new Set(names)].filter(n => !plain.includes(n) && always.includes(n));
+        expect(told).toEqual([]);
+    });
+
+    it('count nothing in a heading', () => {
+        for (const id of GATED) expect(section(id).badge).toBe('');
+    });
+});
+
+describe('the pictures of the people and bosses (BLAS-36)', () => {
+    it('are built for every entry that has one, and for no other', () => {
+        const icons = ['people', 'bosses'].flatMap(id =>
+            section(id).entries.flatMap(e => e.icon ?? []),
+        );
+        const built = buildSpriteIcons(new UnityGame(fakePortraits().build()), PORTRAITS);
+        expect(built.map(o => (o.kind === 'image' ? o.id : '')).sort()).toEqual([...icons].sort());
+    });
+});
+
+it('a picture isn’t guessed at when two sprites have its name (BLAS-36)', () => {
+    const twice = PORTRAITS.filter(p => p.icon === 'portrait_boss_esdras').map(
+        ({ sheet: _sheet, ...rest }) => rest,
+    );
+    expect(() => buildSpriteIcons(new UnityGame(fakePortraits().build()), twice)).toThrow(
+        'more than one sprite',
+    );
+});

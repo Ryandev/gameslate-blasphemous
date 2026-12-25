@@ -1,0 +1,433 @@
+/*
+ * The text of Reference's manual, in our own words; manual.ts says when each part shows. No text of
+ * the game's is here, only names. The buttons are those the game's own pad settings and the players'
+ * guides agree on; where they don't (which button opens the map), the row is left out.
+ */
+
+export interface ManualText {
+    readonly title: string;
+    readonly summary: string;
+    readonly notes: readonly string[];
+}
+
+export const BACKSTORY = {
+    cvstodia: {
+        title: 'A land of guilt',
+        summary: 'In Cvstodia, guilt and grief take shape, and walk about.',
+        notes: [
+            'People call the power behind it the Miracle. It hears their prayers, and answers with a gift or a curse as it pleases.',
+            'Whoever it touches is never the same again: some are worshipped for it, some have turned into monsters.',
+        ],
+    },
+    sword: {
+        title: 'The sword',
+        summary: 'Mea Culpa was made by the Miracle, out of one woman’s remorse.',
+        notes: [
+            'It killed her, and all that was left of her was a statue with a sword in it.',
+        ],
+    },
+    penitent: {
+        title: 'Who you play',
+        summary: 'You are the last of the Brotherhood of the Silent Sorrow, whose members swear never to speak.',
+        notes: ['The Brotherhood had set itself against the head of Cvstodia’s Church.'],
+    },
+} as const satisfies Record<string, ManualText>;
+
+export const STORY_TEXT = {
+    awakening: {
+        title: 'Awake among the dead',
+        summary: 'All your brothers have been killed. The Miracle has sent you back, and nobody else.',
+        notes: ['Take up your sword, and look for the way out of the Brotherhood’s halls.'],
+    },
+    warden: {
+        title: 'Out of the Brotherhood',
+        summary: 'The Warden of the Silent Sorrow stood between you and the door, and fell.',
+        notes: ['Your pilgrimage starts on the road outside.'],
+    },
+    witness: {
+        title: 'Three Humiliations',
+        summary: 'Three trials lie ahead, in whatever order you like. Each is worth one Holy Wound.',
+        notes: [
+            'Without all three Wounds, the great church called the Mother of Mothers stays shut, and so does the way to its relic, the Cradle of Affliction.',
+            'You have this from Deogracias, along with a thorn. Guilt makes it grow, and how far it has grown matters at the very end.',
+        ],
+    },
+    attrition: {
+        title: 'The Wound of Attrition',
+        summary: 'You beat Ten Piedad in Mercy Dreams, and met one of the golden Visages in a dream.',
+        notes: ['Each Visage guards one Holy Wound. This one gave you Attrition.'],
+    },
+    contrition: {
+        title: 'The Wound of Contrition',
+        summary: 'You beat the Tres Angustias under Grievance Ascends, and dreamt of a Visage.',
+        notes: ['Its Holy Wound is Contrition.'],
+    },
+    compunction: {
+        title: 'The Wound of Compunction',
+        summary: 'Our Lady of the Charred Visage lost to you in her own convent, and you dreamt of a Visage.',
+        notes: ['Its Holy Wound is Compunction.'],
+    },
+    bridge: {
+        title: 'Over the Three Calvaries',
+        summary: 'Esdras held the bridge to the Mother of Mothers for the Anointed Legion, and lost it to you.',
+        notes: ['His Holiness Escribar has his throne in the church on the far side.'],
+    },
+    masks: {
+        title: 'Masks for the lift',
+        summary: 'You have beaten at least one of the three who guard a mask.',
+        notes: [
+            'All three masks belong in the great lift of the Archcathedral Rooftops. Each lets it climb one floor more.',
+        ],
+    },
+    legion: {
+        title: 'The Legion’s commander',
+        summary: 'Crisanta of the Wrapped Agony was the last guard before the throne: beaten, but not dead.',
+        notes: ['Only His Holiness is left now.'],
+    },
+    throne: {
+        title: 'His Holiness falls',
+        summary: 'Escribar fell twice: once as His Holiness, and again as the Last Son of the Miracle.',
+        notes: [
+            'The mountain of ash behind his hall is what is left of him: the Miracle had made him a tree, and the tree burned.',
+            'Your last climb goes up it, to the throne.',
+        ],
+    },
+    climb: {
+        title: 'The ending with the thorn full grown',
+        summary: 'The Penitent One takes Escribar’s place, by dying on his throne.',
+        notes: [
+            'Cvstodia has its next Father, and nothing about the Miracle has changed.',
+            'But somebody comes for Mea Culpa: Crisanta.',
+        ],
+    },
+    sink: {
+        title: 'The ending without it',
+        summary: 'The climb fails: you never get out of the ash.',
+        notes: ['Only the helmet is found. You weren’t the first penitent to try, by a long way.'],
+    },
+    wills: {
+        title: 'The ending of the fourth wound',
+        summary: 'With Crisanta beside you, you face the High Wills, who made the Miracle, and end them.',
+        notes: [
+            'The Miracle ends with them. So do you: it was what woke you at the start.',
+        ],
+    },
+    visage: {
+        title: 'The brother who was shut away',
+        summary: 'A fourth golden Visage is locked away, and it is blind: its eyes are elsewhere in Cvstodia.',
+        notes: ['Take both of them to it, if you want what its brothers would rather keep quiet.'],
+    },
+    dawn: {
+        title: 'The horn and the sleepers',
+        summary: 'Jibrael’s horn can wake four women sealed in glass: the Amanecidas.',
+        notes: [
+            'Look for him again in four other places. Each time he plays, one of the tombs rises somewhere in Cvstodia.',
+        ],
+    },
+    laudes: {
+        title: 'The first Amanecida',
+        summary: 'Laudes came first. The other four sisters came out of her devotion.',
+        notes: ['With Laudes beaten none of the five is left asleep, and Jibrael’s errand is over.'],
+    },
+    miriam: {
+        title: 'A traveller from elsewhere',
+        summary: 'Miriam was on her way through another world when the Miracle dragged her into this one.',
+        notes: ['What would take her home is a mirror, and it is broken: go through the portals, and run the courses there to get the pieces.'],
+    },
+} as const satisfies Record<string, ManualText>;
+
+export const PEOPLE_TEXT = {
+    penitent: {
+        title: 'The Penitent One',
+        summary: 'The one you play: a masked swordsman who never says a word.',
+        notes: ['Mea Culpa is his only weapon. It gets stronger at its altars, and each altar has more moves to teach.'],
+    },
+    deogracias: {
+        title: 'Deogracias',
+        summary: 'A giant in ropes and a green hood, who sees everything and tells it.',
+        notes: ['The voice that tells the story is his.'],
+    },
+    tirso: {
+        title: 'Tirso',
+        summary: 'Nurses the sick of Albero, with a few others of his order.',
+        notes: ['Bring him the herbs you find, and before a boss rather than after: patients die while he has none.'],
+    },
+    lvdovico: {
+        title: 'Lvdovico',
+        summary: 'A voice behind a wooden hatch in the wall of Albero’s church.',
+        notes: ['His order buries those whom everyone else forgot. He is looking for what remains of one Tentudía.'],
+    },
+    undertaker: {
+        title: 'The Undertaker',
+        summary: 'Up to the waist in sand and jars, under Albero.',
+        notes: ['Hand over the bones you find in the Ossuary. The more there are, the better the rewards.'],
+    },
+    candelaria: {
+        title: 'Candelaria',
+        summary: 'An old trader, bent under a huge pot of wares.',
+        notes: ['Each of her three shops sells different things.'],
+    },
+    nacimiento: {
+        title: 'Nacimiento',
+        summary: 'The one to see when your flasks heal too little.',
+        notes: ['He asks for quicksilver and Tears, and keeps one flask each time.'],
+    },
+    jailed_ghost: {
+        title: 'The jailed ghost',
+        summary: 'An arm reaching out of a cage that hangs from the ceiling.',
+        notes: ['Every Knot of Rosary Rope you give makes room for one more rosary bead.'],
+    },
+    gemino: {
+        title: 'Gemino',
+        summary: 'Locked in a metal statue and left out in the snow.',
+        notes: ['Don’t put off helping him: one more boss beaten can be one too many.'],
+    },
+    altasgracias: {
+        title: 'Altasgracias',
+        summary: 'Something alive, inside a huge egg of black hair.',
+        notes: ['There are three plates before the egg, for three gifts.'],
+    },
+    socorro: {
+        title: 'Socorro',
+        summary: 'Bound to a throne, where she suffers what condemned prisoners should.',
+        notes: [
+            'She prayed for it herself, out of pity for them.',
+            'Three Marks of Refuge would free her. So would your sword.',
+        ],
+    },
+    cleofas: {
+        title: 'Cleofas',
+        summary: 'Left the order that buries the dead, to watch over one who suffers.',
+        notes: ['What you do for her decides what becomes of him. Talk to Lvdovico about him too, before you look for him again.'],
+    },
+    diosdado: {
+        title: 'Diosdado',
+        summary: 'Carries the keys to every shelf of the forbidden library.',
+        notes: ['Something in there keeps banging, and he would like you to stop it.'],
+    },
+    viridiana: {
+        title: 'Viridiana',
+        summary: 'If you let her, she heals you in some of the boss fights.',
+        notes: ['Every fight she helps in makes her older. Three is the most she can bear.'],
+    },
+    redento: {
+        title: 'Redento',
+        summary: 'You keep running into him on the road, and each time something is in his way.',
+        notes: ['See him past it, and most times he has a gift for you.'],
+    },
+    jocinero: {
+        title: 'Jocinero',
+        summary: 'Let his kin out of their cages, and he thanks you for it, twice.',
+        notes: ['The first gift is at twenty, the second when no cage is left. He is one of them himself.'],
+    },
+    fourth_visage: {
+        title: 'The Fourth Visage',
+        summary: 'A golden face without eyes, among roots, through a door in the library.',
+        notes: [],
+    },
+    miriam: {
+        title: 'Miriam',
+        summary: 'A fighter from another world, stranded in this one.',
+        notes: ['Find the shards for her, and you can call on her in a fight, by a prayer.'],
+    },
+    jibrael: {
+        title: 'Jibrael',
+        summary: 'He can wake the Amanecidas, with a horn that has him by both arms.',
+        notes: ['You meet him only on a second pilgrimage.'],
+    },
+} as const satisfies Record<string, ManualText>;
+
+/** A boss: who they are, and where they are fought. */
+export interface BossText {
+    readonly title: string;
+    readonly summary: string;
+    readonly where: string;
+}
+
+export const BOSS_TEXT = {
+    boss_elderbrother: {
+        title: 'Warden of the Silent Sorrow',
+        summary: 'A crouching giant, who swings a golden candlestick.',
+        where: 'The Brotherhood of the Silent Sorrow',
+    },
+    boss_piety: {
+        title: 'Ten Piedad',
+        summary: 'Horned, and all bark and bone. Claws, stamps, and makes roots shoot up.',
+        where: 'Mercy Dreams',
+    },
+    boss_burntface: {
+        title: 'Our Lady of the Charred Visage',
+        summary: 'Everyone admired her face, until she burned it herself and became a nun.',
+        where: 'The Convent of Our Lady of the Charred Visage',
+    },
+    boss_anguish: {
+        title: 'Tres Angustias',
+        summary: 'Three sorrows in long robes, who fight you together.',
+        where: 'Behind a door at the bottom of Grievance Ascends',
+    },
+    boss_esdras: {
+        title: 'Esdras, of the Anointed Legion',
+        summary: 'A soldier in red with a heavy iron ball.',
+        where: 'The Bridge of the Three Calvaries',
+    },
+    boss_bejeweled: {
+        title: 'Melquíades, The Exhumed Archbishop',
+        summary: 'A dead archbishop in all his jewels, carried by many hands.',
+        where: 'The Mother of Mothers',
+    },
+    boss_blindbaby: {
+        title: 'Expósito, Scion of Abjuration',
+        summary: 'An enormous infant with covered eyes, nursed by a figure of woven cane.',
+        where: 'The Sleeping Canvases',
+    },
+    boss_quirce: {
+        title: 'Quirce, Returned By The Flames',
+        summary: 'Burned once already. Vanishes, and throws a sword of fire.',
+        where: 'The Wall of the Holy Prohibitions',
+    },
+    boss_crisanta: {
+        title: 'Crisanta of the Wrapped Agony',
+        summary: 'Leads the Anointed Legion, and fights a good deal like you.',
+        where: 'The Archcathedral Rooftops',
+    },
+    boss_isidora: {
+        title: 'Isidora, Voice of the Dead',
+        summary: 'Sings among the bones, with a long scythe.',
+        where: 'Below the Ossuary, in Albero',
+    },
+    boss_sierpes: {
+        title: 'Sierpes',
+        summary: 'A sea serpent in a golden collar, with lightning at its call.',
+        where: 'Mourning and Havoc',
+    },
+    boss_amanecida1: {
+        title: 'Amanecida of the Golden Blades',
+        summary: 'Fights with a golden axe.',
+        where: 'The Mountains of the Endless Dusk, above Jondo, once Jibrael has played in the Echoes of Salt',
+    },
+    boss_amanecida2: {
+        title: 'Amanecida of the Bejeweled Arrow',
+        summary: 'Fights with a golden bow.',
+        where: 'The Graveyard of the Peaks, once Jibrael has played in the convent',
+    },
+    boss_amanecida3: {
+        title: 'Amanecida of the Chiselled Steel',
+        summary: 'Fights with a curved golden sword.',
+        where: 'The Patio of the Silent Steps, once Jibrael has played on the rooftops',
+    },
+    boss_amanecida4: {
+        title: 'Amanecida of the Molten Thorn',
+        summary: 'Fights with a golden lance.',
+        where: 'The Wall of the Holy Prohibitions, once Jibrael has played there',
+    },
+    boss_laudes: {
+        title: 'Laudes, the first of the Amanecidas',
+        summary: 'Fights with the weapons of all four others.',
+        where: 'The Hall of the Dawning',
+    },
+} as const satisfies Record<string, BossText>;
+
+export const LAST_BOSSES: ReadonlyArray<
+    BossText & {
+        readonly id: string;
+        /** the game's id for them in their fight */
+        readonly kind: string;
+    }
+> = [
+    {
+        id: 'escribar',
+        kind: 'BS07',
+        title: 'His Holiness Escribar',
+        summary: 'The head of the Church, still on his throne.',
+        where: 'The Deambulatory of His Holiness',
+    },
+    {
+        id: 'last_son',
+        kind: 'BS17',
+        title: 'The Last Son of the Miracle',
+        summary: 'What the Miracle made of him.',
+        where: 'The Deambulatory of His Holiness, right after',
+    },
+];
+
+interface HowTo {
+    readonly id: string;
+    readonly title: string;
+    readonly summary: string;
+    readonly rows?: ReadonlyArray<{ readonly label: string; readonly detail: string }>;
+    readonly notes?: readonly string[];
+}
+
+export const HOW_TO: readonly HowTo[] = [
+    {
+        id: 'buttons',
+        title: 'The pad’s buttons',
+        summary: 'For an Xbox pad first, then a PlayStation one.',
+        rows: [
+            { label: 'Move', detail: 'Left stick' },
+            { label: 'Jump', detail: 'A · Cross' },
+            { label: 'Attack', detail: 'X · Square' },
+            { label: 'Dodge', detail: 'RT · R2' },
+            { label: 'Parry', detail: 'RB · R1' },
+            { label: 'Drink a Bile Flask', detail: 'LB · L1' },
+            { label: 'Say a prayer', detail: 'LT · L2' },
+            { label: 'Ranged attack, once learnt', detail: 'B · Circle' },
+            { label: 'Talk, kneel, open', detail: 'Y · Triangle' },
+        ],
+    },
+    {
+        id: 'parry',
+        title: 'Parrying',
+        summary: 'Press parry just before a blow lands, and hit back while the enemy reels.',
+        notes: [
+            'The answering blow does more harm than a plain one.',
+            'Not every attack can be parried. Dodge those, or jump.',
+        ],
+    },
+    {
+        id: 'fervour',
+        title: 'Fervour and prayers',
+        summary: 'Every blow you land fills the blue bar, and prayers use it up.',
+        notes: ['Some of the sword’s special moves use it too.'],
+    },
+    {
+        id: 'healing',
+        title: 'Healing and saving',
+        summary: 'Kneel at a Prie Dieu to save, heal and refill your flasks.',
+        notes: [
+            'It also brings back the enemies you have killed, but not the bosses.',
+            'If you die, you get up again at the last one you knelt at.',
+            'Drinking a flask takes a moment, so step away from the fight first.',
+        ],
+    },
+    {
+        id: 'guilt',
+        title: 'Guilt',
+        summary: 'Dying leaves a piece of your guilt where you fell.',
+        notes: [
+            'Until you pick it up, you hold less fervour and earn fewer Tears.',
+            'Can’t get back to it? A confessor statue takes all your guilt away, for a price.',
+        ],
+    },
+    {
+        id: 'tears',
+        title: 'Tears of Atonement',
+        summary: 'Your money. Enemies leave it when they die.',
+        notes: ['Spend it at Mea Culpa altars on new moves, and with the traders.'],
+    },
+    {
+        id: 'equipment',
+        title: 'What you wear',
+        summary: 'Rosary beads, relics, one prayer and one sword heart at a time.',
+        notes: [
+            'Beads make you stronger in small ways. Relics change what you can do or where you can go.',
+            'A sword heart gives with one hand and often takes with the other.',
+        ],
+    },
+    {
+        id: 'again',
+        title: 'Starting again',
+        summary: 'After an ending, the same save can go round again: what you carried comes along, and enemies hit harder.',
+        notes: ['Some people, and some fights, are only there from the second time on.'],
+    },
+];

@@ -1,11 +1,19 @@
-import { ByteWriter } from '../unity/archive.fixtures.js';
+import { ByteWriter, fakeSerializedFile, type FakeObject } from '../unity/archive.fixtures.js';
 import { box, FakeGame, polygon, script, type FakeThing } from '../unity/game.fixtures.js';
 import { languages } from '../unity/localization.fixtures.js';
+import { spriteOn, textureOf } from '../unity/sprite.fixtures.js';
+import { BOSSES } from './bosses.js';
+import { ENEMY_ICONS } from './enemies.js';
+import { GATES } from './gates.js';
+import { PORTRAITS } from './portraits.js';
+import type { SpriteIcon } from './sprite-icons.js';
+import { CARRIED, itemIds } from './items.js';
 
 /*
  * A made-up world of two zones (the later one first by name, and the bigger), in the shapes the game keeps its own in: two rooms side by side in
  * "Windmill", one of them a screen that stands off the grid, a room of "Abbey" below, and a
- * cellar the map leaves out. No place, name or number in it is the game's.
+ * cellar the map leaves out. No place, name or number in it is the game's, but for the ids and
+ * sprite names the pack itself lists.
  */
 
 export const SOLID = 19;
@@ -26,6 +34,8 @@ export interface FakeCell {
     readonly room: string;
     readonly kind?: number;
     readonly world: readonly [number, number, number, number];
+    /** the sides (up, down, left, right) that are walled up, until the player opens them */
+    readonly walls?: readonly number[];
 }
 
 const NORMAL = 0;
@@ -51,25 +61,43 @@ const int = (w: ByteWriter, name: string, value: number) => odinName(w.u8(23), n
 const open = (w: ByteWriter, name?: string) =>
     (name === undefined ? w.u8(4) : odinName(w.u8(3), name)).u8(46);
 
+const STEPS = [[0, 1], [0, -1], [-1, 0], [1, 0]] as const;
+const FACING = [1, 0, 3, 2];
+
+/* a door wherever two rooms meet, but for the walls */
+function doorsOf(cells: readonly FakeCell[], cell: FakeCell): number[] {
+    return STEPS.map(([x, y], side) => {
+        const next = cells.find(c => c.column === cell.column + x && c.row === cell.row + y);
+        const isWalled = cell.walls?.includes(side) || next?.walls?.includes(FACING[side] ?? -1);
+        return next && next.room !== cell.room && !isWalled ? 1 : 0;
+    });
+}
+
+const sides = (value: (side: number) => number) => Uint8Array.from([0, 1, 2, 3], value);
+
 function cellMap(cells: readonly FakeCell[]): ByteWriter {
     const w = new ByteWriter();
     open(open(w, 'Cells'), 'CellsDict');
     w.u8(6).i64(cells.length + 1);
     /* a place on the grid with no cell */
     int(int(open(open(w)), 'X', 0), 'Y', 0).u8(5).u8(46).u8(5);
-    for (const { column, row, room, kind = NORMAL, world } of cells) {
+    for (const cell of cells) {
+        const { column, row, room, kind = NORMAL, world, walls = [] } = cell;
         int(int(open(open(w)), 'X', column), 'Y', row).u8(5);
         const [district, zone, scene] = [room.slice(0, 3), room.slice(3, 6), room.slice(6)];
         text(text(text(open(open(w), 'ZoneId'), '_district', district), '_zone', zone), '_scene', scene);
         int(w.u8(5), 'Type', kind);
-        open(w, 'CalculatedWorldBounding');
+        open(w, 'Walls').u8(8).i32(4, 1).bytes(sides(side => (walls.includes(side) ? 1 : 0)));
+        const doors = doorsOf(cells, cell);
+        open(w.u8(5), 'Doors').u8(8).i32(4, 1).bytes(sides(side => doors[side] ?? 0));
+        open(w.u8(5), 'CalculatedWorldBounding');
         for (const v of world) w.u8(32).f32(v);
         w.u8(5).u8(5).u8(5);
     }
     return w.u8(7).u8(5).u8(5).u8(49);
 }
 
-const item = (kind: number, id: string) =>
+export const item = (kind: number, id: string) =>
     script('Framework.Inventory.InteractableInvAdd', new ByteWriter().i32(kind).string(id).i32(1));
 const chest = script('Tools.Level.Interactables.Chest');
 const cherub = (n: string) =>
@@ -82,7 +110,9 @@ export function door(name: string, toRoom: string, toDoor: string) {
     return script('Tools.Level.Interactables.Door', w.string(toRoom).string(toDoor));
 }
 
-type RoomScenes = Readonly<Record<string, readonly [layout: FakeThing[], logic: FakeThing[]]>>;
+type RoomScenes = Readonly<
+    Record<string, readonly [layout: FakeThing[], logic: FakeThing[], deco?: FakeThing[]]>
+>;
 
 export const ROOMS: RoomScenes = {
     [MILL_WEST]: [
@@ -148,19 +178,104 @@ const ITEM_NAMES = {
     'QuestItem/QI91_CAPTION': 'Wet Rope',
 };
 
-export function fakeWorld(cells = CELLS, rooms: RoomScenes = ROOMS): FakeGame {
+/* names made up from the ids, as no name of the game's is here */
+const CARRIED_NAMES = Object.fromEntries(
+    CARRIED.flatMap(kind =>
+        itemIds(kind).map(id => [`${kind.kind}/${id}_CAPTION`, `Made-up ${id}`]),
+    ),
+);
+const BOSS_NAMES = Object.fromEntries(
+    BOSSES.map(({ term }) => [`Bosses/${term}_NAME`, `Made-up ${term}`]),
+);
+
+/** The side of a made-up item's picture; they stand in a row on one sheet, each of one colour. */
+export const PICTURE = 2;
+/** The nth item's picture is all this byte. */
+export const shadeOf = (n: number): number => (n % 200) + 1;
+
+function addItems(game: FakeGame, ownId: (id: string) => string): void {
+    const all = CARRIED.flatMap(kind => itemIds(kind).map(id => ({ kind: kind.kind, id })));
+    const width = all.length * PICTURE;
+    const shades = Uint8Array.from({ length: width * PICTURE * 4 }, (_, i) =>
+        shadeOf(Math.floor(Math.floor((i / 4) % width) / PICTURE)),
+    );
+    const sheet = game.object(28, textureOf('sheet', width, PICTURE, shades));
+    all.forEach(({ kind, id }, n) => {
+        const picture = game.object(213, spriteOn(sheet, [n * PICTURE, 0, PICTURE, PICTURE]));
+        const fields = new ByteWriter().string(ownId(id)).string('a').string('b').string('c');
+        game.resource(`inventory/${kind.toLowerCase()}/${id.toLowerCase()}`, {
+            components: [
+                script('Framework.Inventory.EquipableItemEffect'),
+                script(`Framework.Inventory.${kind}`, fields.ref(0, picture)),
+            ],
+        });
+    });
+}
+
+/** The nth enemy's picture is one pixel of this, in the middle of an empty square. */
+export const enemyShade = (n: number): number => n + 1;
+const ENEMY_SIDE = 3;
+
+function addIcons(game: FakeGame, icons: readonly SpriteIcon[]): void {
+    const files = new Map<string | null, FakeObject[]>([[null, []]]);
+    icons.forEach(({ sprite, scene, sheet: from }, n) => {
+        const pixels = new Uint8Array(ENEMY_SIDE ** 2 * 4);
+        pixels.fill(enemyShade(n), 16, 20);
+        const objects = files.get(scene) ?? [];
+        files.set(scene, objects);
+        const add = (classId: number, data: Uint8Array) =>
+            scene === null
+                ? game.object(classId, data)
+                : objects.push({ id: objects.length + 1, classId, data });
+        const draw = (sheetName: string, of: Uint8Array) => {
+            const sheet = add(28, textureOf(sheetName, ENEMY_SIDE, ENEMY_SIDE, of));
+            add(213, spriteOn(sheet, [0, 0, ENEMY_SIDE, ENEMY_SIDE], 0, undefined, sprite));
+        };
+        if (from !== undefined) draw('another sheet', new Uint8Array(pixels.length).fill(255));
+        draw(from ?? 'sheet', pixels);
+    });
+    for (const [scene, objects] of files) {
+        if (scene === null) continue;
+        /* one of these can be a room the pack has a gate in: it has to stand there too */
+        const gates = GATES.filter(g => scene === `${g.room}_LOGIC`);
+        const things = gates.map(({ object }): FakeThing => ({ at: [0, 0], name: object }));
+        const level = game.scene(`Assets/x/${scene}.unity`, things).sceneCount - 1;
+        game.file(`sharedassets${level}.assets`, fakeSerializedFile(objects));
+        const [here] = gates;
+        if (here) game.scene(`Assets/x/${here.room}_LAYOUT.unity`);
+    }
+}
+
+/** `ownId`: what an item's prefab says its id is; `game`: one that has objects its scenes name. */
+export function fakeWorld(
+    cells = CELLS,
+    rooms: RoomScenes = ROOMS,
+    ownId = (id: string) => id,
+    game = new FakeGame(),
+): FakeGame {
     const map = cellMap(cells);
-    const game = new FakeGame()
+    game
         .asset(
             'new maps/cvstodiadlc3',
             script('MapData', new ByteWriter().i32(0, map.length).bytes(map.done())),
         )
-        .resource('i2languages', languages({ 'Map/D31_Z01': 'Windmill', 'Map/D32_Z04': 'Abbey' }))
-        .resource('inventory/languages', languages(ITEM_NAMES))
+        .resource('i2languages', languages({ 'Map/D31_Z01': 'Windmill', 'Map/D32_Z04': 'Abbey', 'Map/D33_Z01': 'Crypt', 'Map/D01_Z05': 'Mine',
+        'Map/D01_Z04': 'Sewer', 'Map/D03_Z01': 'Ridge', ...BOSS_NAMES }))
+        .resource('inventory/languages', languages({ ...ITEM_NAMES, ...CARRIED_NAMES }))
         .scene('Assets/#Design/Scenes/UI/Landing.unity');
-    for (const [room, [layout, logic]] of Object.entries(rooms)) {
+    addItems(game, ownId);
+    for (const [room, [layout, logic, deco]] of Object.entries(rooms)) {
         game.scene(`Assets/x/${room}/${room}_LAYOUT.unity`, layout);
         game.scene(`Assets/x/${room}/${room}_LOGIC.unity`, logic);
+        game.scene(`Assets/x/${room}/${room}_DECO.unity`, deco);
     }
+    addIcons(game, ENEMY_ICONS);
+    return game;
+}
+
+/** A game with only the scenes and the sheets the people's and bosses' pictures are cut from. */
+export function fakePortraits(): FakeGame {
+    const game = new FakeGame();
+    addIcons(game, PORTRAITS);
     return game;
 }

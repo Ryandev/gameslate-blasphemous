@@ -23,8 +23,8 @@ export const LIST = 'list';
 
 export const NO_OBJECT = 0n;
 const POINTER_BYTES = 8;
-/* most strings here are short ids: this much of each is read at once */
-const STRING_BYTES = 64;
+/* most strings here are ids, the longest of them a GUID: this much of each is read at once */
+const STRING_BYTES = 96;
 
 function textIn(bytes: Bytes, from: number, length: number): string {
     let text = '';
@@ -113,6 +113,19 @@ export class Objects {
         const count = size?.readInt32LE() ?? -1;
         if (count < 0 || count > most) throw new Unread(`a list of ${count}`);
         return { items: this.followOne(list, LIST, '_items'), count };
+    }
+
+    /** What a static, or any place that holds one object, points to. */
+    objectAt(address: bigint): bigint {
+        return this.at([address], POINTER_BYTES)[0]?.readBigUInt64LE() ?? NO_OBJECT;
+    }
+
+    /** The objects of the `List<T>` a static points to; none before the game has made it. */
+    listedAt(address: bigint, most: number): bigint[] {
+        const list = this.objectAt(address);
+        if (list === NO_OBJECT) return [];
+        const { items, count } = this.held(list, most);
+        return this.array(items, count).filter(object => object !== NO_OBJECT);
     }
 
     /** Each string of at most `most` characters; null for no string and for a longer one. */

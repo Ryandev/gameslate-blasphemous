@@ -1,5 +1,18 @@
 import { themeFromSeeds, type GamePack, type PinCategory } from '@gameslate/sdk';
+import { BOSS_MISSIONS } from './bosses.js';
+import { CHERUB_COUNTER, CHERUB_MISSION, CHERUB_SET } from './cherubs.js';
+import { VITAL_COUNTERS, VITAL_LAYOUT } from './counters.js';
+import { COVERED_SET } from './covered.js';
+import { ENEMY_GUIDE } from './enemies.js';
 import { EXPLORED_SET } from './explored.js';
+import {
+    CARRIED_COUNTERS,
+    CARRIED_ITEMS,
+    CARRIED_LAYOUTS,
+    CARRIED_SETS,
+    ITEM_GUIDE,
+} from './items.js';
+import { MANUAL } from './manual.js';
 import { LOGO_ICON_ID } from './logo.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
 
@@ -7,9 +20,13 @@ export const GAME_ID = 'blasphemous';
 
 const pinCategories: PinCategory[] = [
     { id: PIN_CATEGORIES.prieDieus, label: 'Prie Dieus', shownByDefault: true, icon: 'start' },
+    { id: PIN_CATEGORIES.people, label: 'People', shownByDefault: true, icon: 'npc' },
+    { id: PIN_CATEGORIES.shrines, label: 'Shrines', shownByDefault: true, icon: 'powerup', doneWord: 'Activated' },
+    { id: PIN_CATEGORIES.bosses, label: 'Bosses', shownByDefault: true, icon: 'enemy' },
+    { id: PIN_CATEGORIES.gates, label: 'Gates and lifts', shownByDefault: true, icon: 'door', doneWord: 'Opened' },
     { id: PIN_CATEGORIES.items, label: 'Items', shownByDefault: true, icon: 'item', doneWord: 'Collected' },
-    { id: PIN_CATEGORIES.cherubs, label: 'Children of Moonlight', shownByDefault: true, icon: 'npc', doneWord: 'Found' },
-    { id: PIN_CATEGORIES.collectibles, label: 'Bones', shownByDefault: true, icon: 'powerup', doneWord: 'Collected' },
+    { id: PIN_CATEGORIES.cherubs, label: 'Children of Moonlight', shownByDefault: true, icon: 'bonus', doneWord: 'Found' },
+    { id: PIN_CATEGORIES.collectibles, label: 'Bones', shownByDefault: true, icon: 'secret', doneWord: 'Collected' },
     { id: PIN_CATEGORIES.exits, label: 'Ways out', shownByDefault: true, icon: 'exit' },
 ];
 
@@ -25,14 +42,14 @@ export const pack: GamePack = {
         logo: LOGO_ICON_ID,
     },
     catalogue: {
-        /* only the map, and what the running game says of it */
-        items: [],
-        counters: [],
-        flagSets: [EXPLORED_SET],
-        inventoryLayouts: [],
-        missions: [],
-        collectibles: [],
-        reference: [],
+        items: CARRIED_ITEMS,
+        itemGuide: ITEM_GUIDE,
+        counters: [...VITAL_COUNTERS, ...CARRIED_COUNTERS, CHERUB_COUNTER],
+        flagSets: [EXPLORED_SET, COVERED_SET],
+        inventoryLayouts: [VITAL_LAYOUT, ...CARRIED_LAYOUTS],
+        missions: [...BOSS_MISSIONS, CHERUB_MISSION],
+        collectibles: [...CARRIED_SETS, CHERUB_SET],
+        reference: [...MANUAL, ENEMY_GUIDE],
         chips: [],
         pinRules: [],
         pinCategories,

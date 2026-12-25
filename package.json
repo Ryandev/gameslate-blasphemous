@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit",
     "lint:caps": "node tools/lint-caps.mjs",
     "test": "vitest run",
-    "build": "gameslate-plugin build plugin --out dist/blasphemous --tested-with 2.3.0",
+    "build": "gameslate-plugin build plugin --out dist/blasphemous --tested-with 2.4.2",
     "validate": "gameslate-plugin validate dist/blasphemous",
     "support": "gameslate-plugin support plugin --built dist/blasphemous",
     "check": "node tools/wait-for-quiet.mjs -- yarn run check:run",
@@ -22,7 +22,7 @@
     "probe:compare": "esbuild tools/probe/compare-main.ts --bundle --platform=node --format=esm --outfile=dist/probe/compare.mjs --log-level=warning && node dist/probe/compare.mjs"
   },
   "dependencies": {
-    "@gameslate/sdk": "^0.29.0"
+    "@gameslate/sdk": "^0.35.0"
   },
   "devDependencies": {
     "@eslint/js": "^9",

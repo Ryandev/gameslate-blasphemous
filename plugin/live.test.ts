@@ -6,6 +6,7 @@ import { buildPlugin } from '@gameslate/sdk/build';
 import { inspectPlugin, loadQuickJs, readPluginManifest } from '@gameslate/sdk/host';
 import type { GameMemory } from '@gameslate/sdk/plugin';
 import { expect, it } from 'vitest';
+import { COVERED_SET, coveredSet } from './blasphemous/covered.js';
 import { FakeGame } from './blasphemous/running.fixtures.js';
 
 /*
@@ -66,6 +67,8 @@ it(
             position: null,
             objectives: {},
             flags: {},
+            /* what is hidden stays so */
+            flagSets: { [COVERED_SET]: coveredSet([], []) },
         });
         /* nothing is found yet, so there is nowhere it could look */
         expect(touched).toEqual([]);
@@ -82,7 +85,7 @@ it(
 );
 
 it(
-    'follows a running game through the sandbox (BLAS-10, BLAS-13)',
+    'follows a running game through the sandbox (BLAS-10, BLAS-13, BLAS-15)',
     async () => {
         const plugin = await inSandbox();
         const game = new FakeGame();
@@ -100,6 +103,7 @@ it(
         expect(session?.poll()).toMatchObject({
             position: { x: 110, z: 104.5, headingDeg: 90, roomId: 3101 },
             flags: { found_QI20: true, found_RB101: true },
+            counters: { health: 80.5, healthMax: 120, tears: 1234 },
         });
         expect(game.said).toEqual([]);
     },

@@ -17,13 +17,19 @@ const TABLE_SLACK_BYTES = 36;
 
 export const CLASS = {
     gameObject: 1,
+    material: 21,
+    meshRenderer: 23,
     texture: 28,
+    meshFilter: 33,
     polygonCollider: 60,
     boxCollider: 61,
+    animator: 95,
     monoBehaviour: 114,
     monoScript: 115,
     buildSettings: 141,
     resourceManager: 147,
+    spriteRenderer: 212,
+    sprite: 213,
 } as const;
 
 interface TypeRow {

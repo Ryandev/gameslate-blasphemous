@@ -8,6 +8,8 @@ export interface GameNames {
     readonly zone: (zone: string) => string;
     /** an item's, by its kind and id */
     readonly item: (kind: ItemKind, id: string) => string;
+    /** a boss's, by the game's own word for it (`PIETY`) */
+    readonly boss: (term: string) => string;
 }
 
 /* Framework.Managers.InventoryManager/ItemType, in its order; each is also the name of the
@@ -33,5 +35,6 @@ export function readNames(game: UnityGame): GameNames {
     return {
         zone: zone => term(menus, `Map/${zone.slice(0, 3)}_${zone.slice(3)}`),
         item: (kind, id) => term(items, `${kind}/${id}_CAPTION`),
+        boss: boss => term(menus, `Bosses/${boss}_NAME`),
     };
 }

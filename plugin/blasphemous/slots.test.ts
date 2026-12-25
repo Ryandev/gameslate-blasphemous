@@ -52,10 +52,10 @@ describe('placeOnMap', () => {
     const slots = slotsOf(cell(0, 0, rect(0, 0, 20, 11)), cell(9, 0, rect(20, 0, 20, 11)));
 
     it('takes the cell a point is in', () => {
-        expect(placeOnMap(slots, [25, 3])).toEqual({ at: [185, 3], off: 0 });
+        expect(placeOnMap(slots, [25, 3])).toMatchObject({ at: [185, 3], off: 0 });
     });
 
     it('holds a point past the edge at it, and says how far off it was', () => {
-        expect(placeOnMap(slots, [43, 15])).toEqual({ at: [200, 11], off: 5 });
+        expect(placeOnMap(slots, [43, 15])).toMatchObject({ at: [200, 11], off: 5 });
     });
 });

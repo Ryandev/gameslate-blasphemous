@@ -2,7 +2,11 @@ import { guard } from '@gameslate/sdk';
 import type { UnityGame } from '../unity/game-files.js';
 import { need } from '../unity/need.js';
 import { Scene, type Collider, type Point, type SceneScript } from '../unity/scene.js';
+import { ARENAS } from './bosses.js';
+import { GATES } from './gates.js';
 import { ITEM_KINDS, type ItemKind } from './names.js';
+import { STANDS } from './people.js';
+import { SHRINES } from './shrines.js';
 
 /*
  * What a room's scenes hold: its solid shapes (`_LAYOUT`), and the things standing in it and its
@@ -29,7 +33,11 @@ export interface RoomShape {
 }
 
 export type RoomThing =
-    | { readonly kind: 'prieDieu' | 'cherub'; readonly id: string; readonly at: Point }
+    | {
+          readonly kind: 'prieDieu' | 'cherub' | 'person' | 'shrine' | 'gate' | 'arena';
+          readonly id: string;
+          readonly at: Point;
+      }
     | {
           readonly kind: 'item';
           readonly id: string;
@@ -59,7 +67,7 @@ const SCRIPT = {
 } as const;
 const SCRIPTS: ReadonlySet<string> = new Set(Object.values(SCRIPT));
 
-const ROOM_SCENE = /\/(D\d\dB?Z\d\dS\d\d)_(LAYOUT|LOGIC)\.unity$/;
+const ROOM_SCENE = /\/(D\d\dB?Z\d\dS\d\d)_(LAYOUT|LOGIC|DECO)\.unity$/;
 
 /** The level numbers of every room's scenes, by the room and which scene: `D01Z01S01_LAYOUT`. */
 export function roomScenes(game: UnityGame): Map<string, number> {
@@ -79,6 +87,28 @@ const toShape = ({ layer, points }: Collider): RoomShape => ({
     points,
 });
 
+/* What covers a hidden place: a wall or a floor to break, and what the game fades away as the
+ * player walks in. The shapes that stand in the way hang from one or the other. */
+export const COVER_SCRIPTS: ReadonlySet<string> = new Set([
+    'Tools.Level.Actionables.HiddenArea',
+    'Tools.Level.Actionables.BreakableWall',
+]);
+
+/** The shapes of a room that close a hidden place until the player opens it. */
+export function readCovers(game: UnityGame, logic: number): Array<readonly Point[]> {
+    const scene = new Scene(game.scene(logic));
+    const covers = new Set(scene.scripts(game, COVER_SCRIPTS).map(s => s.gameObject));
+    if (covers.size === 0) return [];
+    return scene
+        .colliders(null)
+        .filter(
+            ({ gameObject, layer }) =>
+                covers.has(gameObject) ||
+                (LAYERS.get(layer) === 'solid' && scene.isUnder(gameObject, covers)),
+        )
+        .map(({ points }) => points);
+}
+
 /** A room's shapes, from the level numbers of its two scenes. */
 export const readShapes = (game: UnityGame, layout: number, logic: number): RoomShape[] => [
     ...new Scene(game.scene(layout)).colliders(LAYER_IDS).map(toShape),
@@ -94,7 +124,8 @@ const cherubId = (flag: string): string => {
 
 export function readContents(game: UnityGame, level: number, room: string): RoomContents {
     const file = game.scene(level);
-    const found = new Scene(file).scripts(game, SCRIPTS).filter(s => s.on);
+    const scene = new Scene(file);
+    const found = scene.scripts(game, SCRIPTS).filter(s => s.on);
     const chests = new Set(found.filter(s => s.script === SCRIPT.chest).map(s => s.gameObject));
     const things: RoomThing[] = [];
     const doors: RoomDoor[] = [];
@@ -120,7 +151,26 @@ export function readContents(game: UnityGame, level: number, room: string): Room
                 break;
         }
     }
-    return { things, doors };
+    return { things: [...things, ...readNamed(scene, room)], doors };
+}
+
+/* what is known by the name the scene has for it */
+const NAMED = [
+    ...GATES.map(({ id, room, object }) => ({ kind: 'gate' as const, id, room, object })),
+    ...ARENAS.map(({ id, room, object }) => ({ kind: 'arena' as const, id, room, object })),
+    ...STANDS.map(({ id, room, object }) => ({ kind: 'person' as const, id, room, object })),
+    ...SHRINES.map(({ id, room, object }) => ({ kind: 'shrine' as const, id, room, object })),
+];
+
+function readNamed(scene: Scene, room: string): RoomThing[] {
+    const wanted = NAMED.filter(n => n.room === room);
+    if (wanted.length === 0) return [];
+    const objects = scene.named(new Set(wanted.map(n => n.object)));
+    return wanted.map(({ kind, id, object }) => {
+        const [only, ...more] = objects.filter(o => o.name === object);
+        guard(only && more.length === 0, () => `${room} doesn't have just one ${object}`);
+        return { kind, id, at: only.at };
+    });
 }
 
 function prieDieuId(room: string, things: readonly RoomThing[]): string {

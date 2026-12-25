@@ -89,7 +89,7 @@ export interface LiveMap {
 
 /* well past the game's own, and far short of a misread number */
 const MOST_CELLS = 4000;
-const MOST_UNITS = 100_000;
+export const MOST_UNITS = 100_000;
 export const NAME_CHARS = 40;
 /* what one poll does of a long look: on a busy laptop a whole one took over the sandbox's 250 ms
  * a call (2026-12-23), and the same laptop does a piece in a fifth of that */
@@ -97,7 +97,8 @@ const CELLS_A_POLL = 100;
 /* a thousand cells, which change as the player walks: once a second is enough */
 const POLLS_AN_EXPLORED = 5;
 
-const LEFT = 1;
+/** The game's number for facing left (`EntityOrientation`), of the player and of enemies. */
+export const LEFT = 1;
 const PRIE_DIEU_CELL = 1;
 
 interface Cells {

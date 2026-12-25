@@ -1,11 +1,18 @@
-import { guard, type MapLandmark } from '@gameslate/sdk';
+import { guard, type Condition, type MapLandmark } from '@gameslate/sdk';
 import type { Point } from '../unity/scene.js';
 import { CELL_WIDTH, isMapRoom, zoneOf } from './cell-map.js';
+import { isExplored, type Place } from './explored.js';
+import { isPlaceCovered, isThingCovered } from './covered.js';
+import { foundFlag } from './found-flag.js';
 import type { ItemKind } from './names.js';
+import { metFlag, standOf } from './people.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
 import type { RoomThing } from './rooms.js';
-import type { BehindDoor } from './off-map.js';
-import { placeOnMap } from './slots.js';
+import { arenaOf } from './bosses.js';
+import { gateOf } from './gates.js';
+import { shrineOf } from './shrines.js';
+import { groundOf, type RoomGround } from './room-ground.js';
+import { placeOnMap, slotNearest } from './slots.js';
 import type { Region, Room, World } from './world.js';
 
 /** A map place as the sdk's world: east, height (unused) and north. */
@@ -13,22 +20,95 @@ export const toWorld = ([x, y]: Point): [number, number, number] => [x, 0, y];
 
 const BEHIND_DOOR = 'Through a door here, in a room the map doesn’t show.';
 
-type ItemName = World['itemName'];
+type Names = Pick<World, 'itemName' | 'bossName'>;
 
 /* bones for the Ossuary: many, and each worth only its place there */
 const isBone = (kind: ItemKind): boolean => kind === 'CollectibleItem';
-
-/** The flag that says a thing was found, by its pin's id; the running game sets it (source.ts). */
-export const foundFlag = (id: string): string => `found_${id}`;
 
 function itemContext({ item, inChest }: Extract<RoomThing, { kind: 'item' }>): string {
     const what = isBone(item) ? 'A bone for the Ossuary' : 'An item to pick up';
     return inChest ? `${what}, in a chest.` : `${what}.`;
 }
 
-function pinOf(thing: RoomThing, world: MapLandmark['world'], itemName: ItemName): MapLandmark {
+interface PinSpec {
+    readonly world: MapLandmark['world'];
+    /** the cell of the game's map it is in */
+    readonly cell: Place;
+    readonly names: Names;
+}
+
+/* A person is named once they were talked to; one the game keeps no such mark of, once their room
+ * was been to. */
+function personPin(id: string, { world, cell }: PinSpec): MapLandmark {
+    const { person, context = person.context } = standOf(id);
+    return {
+        id,
+        world,
+        kind: 'npc',
+        label: person.name,
+        category: PIN_CATEGORIES.people,
+        context,
+        tint: 'green',
+        revealWhen: person.met === null ? isExplored(cell) : { flag: metFlag(person.id) },
+    };
+}
+
+function shrinePin(id: string, { world }: PinSpec): MapLandmark {
+    const { label, context, flag } = shrineOf(id);
+    return {
+        id,
+        world,
+        kind: 'poi',
+        label,
+        category: PIN_CATEGORIES.shrines,
+        context,
+        tint: 'purple',
+        ...(flag === null ? {} : { collectedBy: { flag: foundFlag(id) } }),
+    };
+}
+
+function gatePin(id: string, { world }: PinSpec): MapLandmark {
+    const { label, context, flag, saved } = gateOf(id);
+    return {
+        id,
+        world,
+        kind: 'poi',
+        label,
+        category: PIN_CATEGORIES.gates,
+        context,
+        tint: 'blue',
+        ...(flag === null && saved === null ? {} : { collectedBy: { flag: foundFlag(id) } }),
+    };
+}
+
+/* its name would say who waits: until then it only says that somebody does */
+function arenaPin(id: string, { world, names }: PinSpec): MapLandmark {
+    const { boss } = arenaOf(id);
+    return {
+        id,
+        world,
+        kind: 'poi',
+        label: names.bossName(boss.term),
+        category: PIN_CATEGORIES.bosses,
+        context: 'Where this boss is fought.',
+        tint: 'red',
+        collectedBy: { flag: boss.id },
+        revealWhen: { flag: boss.id },
+    };
+}
+
+function pinOf(thing: RoomThing, spec: PinSpec): MapLandmark {
+    const { world, names } = spec;
     const base = { id: thing.id, world, kind: 'poi' } as const;
     switch (thing.kind) {
+        case 'person':
+            return personPin(thing.id, spec);
+        case 'shrine':
+            return shrinePin(thing.id, spec);
+        case 'gate':
+            return gatePin(thing.id, spec);
+        case 'arena':
+            return arenaPin(thing.id, spec);
         case 'prieDieu':
             return {
                 ...base,
@@ -47,7 +127,7 @@ function pinOf(thing: RoomThing, world: MapLandmark['world'], itemName: ItemName
                 collectedBy: { flag: foundFlag(thing.id) },
             };
         case 'item': {
-            const label = itemName(thing.item, thing.id);
+            const label = names.itemName(thing.item, thing.id);
             return {
                 ...base,
                 label,
@@ -70,25 +150,72 @@ const isShown = (room: Room, thing: RoomThing): boolean =>
     thing.kind !== 'prieDieu' || room.slots.some(s => s.cell.hasPrieDieu);
 
 const SIDE_BY_SIDE = 4;
-const samePlace = (a: Point, b: Point): boolean => a[0] === b[0] && a[1] === b[1];
+/* closer than this, one pin covers the other */
+const SAME_SPOT = 2;
+const isNear = (a: Point, b: Point, reach: number): boolean =>
+    Math.hypot(a[0] - b[0], a[1] - b[1]) < reach;
 
-function thingPins(room: Room, itemName: ItemName): MapLandmark[] {
+const isWayOut = (room: Room, to: string): boolean =>
+    isMapRoom(to) && zoneOf(to) !== zoneOf(room.name);
+
+/** Things on one spot (behind one door, or somebody and what they give) side by side, and clear of
+ * what stands next to them, or only the top one could be tapped. */
+function spread(room: Room, all: readonly RoomThing[]): (thing: RoomThing) => RoomThing {
+    const spotOf = ([x, y]: Point, right = 0) => placeOnMap(room.slots, [x + right, y]).at;
+    /* the ways out have pins of their own, which stay put */
+    const exits = room.contents.doors.filter(d => isWayOut(room, d.toRoom)).map(d => spotOf(d.at));
+    return thing => {
+        const isWith = (other: RoomThing) => isNear(spotOf(other.at), spotOf(thing.at), SAME_SPOT);
+        const same = all.filter(isWith);
+        const others = all.filter(other => !isWith(other));
+        const offsetOf = (i: number) => (i - (same.length - 1) / 2) * SIDE_BY_SIDE;
+        const isClear = (right: number) =>
+            same.every(({ at }, i) =>
+                [...others.map(o => spotOf(o.at)), ...exits].every(
+                    spot => !isNear(spotOf(at, offsetOf(i) + right), spot, SAME_SPOT),
+                ),
+            );
+        const right = [0, 1, -1].map(n => n * SIDE_BY_SIDE).find(isClear) ?? 0;
+        const [x, y] = thing.at;
+        return { ...thing, at: [x + offsetOf(same.findIndex(o => o.id === thing.id)) + right, y] };
+    };
+}
+
+/* A pin in a hidden place says that there is one, whatever its label: it isn't there until the
+ * place is known to have been found. */
+function hiddenUntilFound(room: Room, thing: RoomThing, ground: RoomGround): Partial<MapLandmark> {
+    const { slot } = slotNearest(room.slots, thing.at);
+    const isPerson = thing.kind === 'person';
+    /* somebody who comes and goes is on the map only while the save says they are there, and a fight
+     * only once it can come about */
+    const comesLater =
+        (isPerson && standOf(thing.id).here !== undefined) ||
+        (thing.kind === 'arena' && arenaOf(thing.id).opens !== undefined);
+    const why = comesLater ? [isThingCovered(thing.id)] : [];
+    if (room.isHidden(slot)) why.push(isPlaceCovered(slot.cell));
+    else if (ground.isCovered(thing.at)) {
+        guard(!isPerson, () => `${thing.id} is in a corner nothing records opening`);
+        why.push(isThingCovered(thing.id));
+    }
+    const [only, ...more] = why;
+    return only ? { hiddenWhen: more.length > 0 ? { any: why } : only } : {};
+}
+
+function thingPins(room: Room, names: Names, ground: RoomGround): MapLandmark[] {
     const place = (thing: RoomThing): MapLandmark => {
         const { at, off } = placeOnMap(room.slots, thing.at);
         guard(off <= REACH, () => `${thing.id} stands outside ${room.name}'s cells`);
-        return pinOf(thing, toWorld(at), itemName);
+        const { cell } = slotNearest(room.slots, thing.at).slot;
+        const pin = pinOf(thing, { world: toWorld(at), cell, names });
+        return { ...pin, ...hiddenUntilFound(room, thing, ground) };
     };
-    /* the things behind one door side by side, or only the top one could be tapped */
-    const beside = ({ thing }: BehindDoor): RoomThing => {
-        const same = room.behindDoors.filter(b => samePlace(b.thing.at, thing.at));
-        const i = same.findIndex(b => b.thing.id === thing.id);
-        const [x, y] = thing.at;
-        return { ...thing, at: [x + (i - (same.length - 1) / 2) * SIDE_BY_SIDE, y] };
-    };
+    const inside = room.contents.things.filter(thing => isShown(room, thing));
+    const all = [...inside, ...room.behindDoors.map(b => b.thing)];
+    const beside = spread(room, all);
     return [
-        ...room.contents.things.filter(thing => isShown(room, thing)).map(place),
-        ...room.behindDoors.map(b => {
-            const pin = place(beside(b));
+        ...inside.map(thing => place(beside(thing))),
+        ...room.behindDoors.map(({ thing }) => {
+            const pin = place(beside(thing));
             return { ...pin, context: `${pin.context ?? ''} ${BEHIND_DOOR}`.trim() };
         }),
     ];
@@ -98,9 +225,24 @@ function thingPins(room: Room, itemName: ItemName): MapLandmark[] {
 const SAME_EXIT = CELL_WIDTH / 2;
 const sameExit = (a: MapLandmark, b: MapLandmark): boolean =>
     a.label === b.label &&
+    /* one never gives way to another that comes at some other time */
+    JSON.stringify(a.hiddenWhen) === JSON.stringify(b.hiddenWhen) &&
     Math.hypot(a.world[0] - b.world[0], a.world[2] - b.world[2]) < SAME_EXIT;
 
-function exitPins(room: Room, region: Region, regionOf: ReadonlyMap<string, Region>): MapLandmark[] {
+/* a way that is closed until the player opens it, or that leaves from or leads to a hidden place, is
+ * as good as told by its pin: not there until what shows it has been to */
+function closedUntilSeen(proof: ReadonlyArray<readonly Place[]>): { hiddenWhen?: Condition } {
+    if (proof.length === 0) return {};
+    return { hiddenWhen: { any: proof.map(cells => ({ all: cells.map(isPlaceCovered) })) } };
+}
+
+interface ExitSpec {
+    readonly region: Region;
+    readonly regionOf: ReadonlyMap<string, Region>;
+    readonly ways: World['ways'];
+}
+
+function exitPins(room: Room, { region, regionOf, ways }: ExitSpec): MapLandmark[] {
     const exits = room.contents.doors.flatMap((door, i): MapLandmark[] => {
         /* a door off the map, or one with no other side */
         if (!isMapRoom(door.toRoom)) return [];
@@ -109,6 +251,7 @@ function exitPins(room: Room, region: Region, regionOf: ReadonlyMap<string, Regi
         if (to === undefined || to === region) return [];
         /* a door is past its room's edge: the pin stands at the edge */
         const { at } = placeOnMap(room.slots, door.at);
+        const { cell } = slotNearest(room.slots, door.at).slot;
         return [
             {
                 id: `exit_${room.name}_${i}`,
@@ -117,6 +260,7 @@ function exitPins(room: Room, region: Region, regionOf: ReadonlyMap<string, Regi
                 kind: 'exit',
                 category: PIN_CATEGORIES.exits,
                 context: 'A way to another region.',
+                ...closedUntilSeen(ways.provenBy(cell, door.toRoom)),
             },
         ];
     });
@@ -128,13 +272,17 @@ function exitPins(room: Room, region: Region, regionOf: ReadonlyMap<string, Regi
  * the last pins' names first, so one way to each other region comes last: the further doors to the
  * same place never crowd it out.
  */
-export function regionPins(region: Region, world: World): MapLandmark[] {
+export function regionPins(
+    region: Region,
+    world: World,
+    ground: (room: Room) => RoomGround = room => groundOf(room, world.ways),
+): MapLandmark[] {
     const regionOf = new Map(world.regions.map(r => [r.zone, r]));
-    const exits = region.rooms.flatMap(room => exitPins(room, region, regionOf));
+    const exits = region.rooms.flatMap(room => exitPins(room, { region, regionOf, ways: world.ways }));
     const isFirst = (exit: MapLandmark) => exits.find(e => e.label === exit.label) === exit;
     return [
         ...exits.filter(exit => !isFirst(exit)),
-        ...region.rooms.flatMap(room => thingPins(room, world.itemName)),
+        ...region.rooms.flatMap(room => thingPins(room, world, ground(room))),
         ...exits.filter(isFirst),
     ];
 }

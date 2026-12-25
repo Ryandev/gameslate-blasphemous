@@ -79,24 +79,31 @@ const outside = (low: number, length: number, at: number): number =>
 
 export interface MapPlace {
     readonly at: Point;
+    /** the cell nearest it, where it is drawn */
+    readonly cell: MapCell;
     /** how far it stands from the nearest cell of its room, in the game's units: 0 inside one */
     readonly off: number;
 }
 
-/** Where a point of a room is on the map, held inside the room's cell nearest it. */
-export function placeOnMap(slots: readonly Slot[], [x, y]: Point): MapPlace {
+/** The room's cell nearest a point of it, and how far off that is. */
+export function slotNearest(
+    slots: readonly Slot[],
+    [x, y]: Point,
+): { readonly slot: Slot; readonly off: number } {
     const ranked = slots.map(slot => {
         const { from } = slot;
         return { slot, off: Math.hypot(outside(from.x, from.w, x), outside(from.y, from.h, y)) };
     });
-    const nearest = need(
-        ranked.sort((a, b) => a.off - b.off)[0],
-        'a room with no cells',
-    );
+    return need(ranked.sort((a, b) => a.off - b.off)[0], 'a room with no cells');
+}
+
+/** Where a point of a room is on the map, held inside the room's cell nearest it. */
+export function placeOnMap(slots: readonly Slot[], [x, y]: Point): MapPlace {
+    const nearest = slotNearest(slots, [x, y]);
     const { from } = nearest.slot;
     const held: Point = [
         Math.min(Math.max(x, from.x), from.x + from.w),
         Math.min(Math.max(y, from.y), from.y + from.h),
     ];
-    return { at: onMap(nearest.slot, held), off: nearest.off };
+    return { at: onMap(nearest.slot, held), cell: nearest.slot.cell, off: nearest.off };
 }

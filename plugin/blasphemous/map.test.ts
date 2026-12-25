@@ -1,6 +1,7 @@
 import { isPinFindable, isValidAssetOutput, LocationMetaSchema, type GameState } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { UnityGame } from '../unity/game-files.js';
+import { GATES } from './gates.js';
 import { buildWorldMap, REGION_COLOURS, type WorldMap } from './map.js';
 import { readWorld } from './world.js';
 import { CELLS, door, fakeWorld, MILL_WEST, ROOMS, WEIR } from './world.fixtures.js';
@@ -171,7 +172,9 @@ describe('the pins', () => {
     });
 
     it('never point at a place that can’t be shown (BLAS-06)', () => {
-        expect(world().unplaced).toEqual(['QI93', 'QI92']);
+        /* the made-up game has the pack's own gates only in the rooms it cuts a picture from */
+        const isMadeUp = (id: string) => !GATES.some(g => g.id === id);
+        expect(world().unplaced.filter(isMadeUp)).toEqual(['QI93', 'QI92']);
         const pinned = [...pinsOf('d31z01'), ...pinsOf('d32z04')].map(p => p.id);
         expect(pinned.filter(id => ['QI92', 'QI93'].includes(id))).toEqual([]);
     });

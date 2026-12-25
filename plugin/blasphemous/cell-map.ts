@@ -39,6 +39,21 @@ export interface MapCell {
     readonly world: Rect;
 }
 
+/** What a cell has on each side: up, down, left, right. */
+export type Sides = readonly boolean[];
+
+/** A cell as the game ships it: `walls` and `doors` as they are before the player opens any. */
+export interface GameCell extends MapCell {
+    readonly walls: Sides;
+    readonly doors: Sides;
+}
+
+const SIDES = 4;
+/* a list of a byte a side */
+const CellSides = z.object({
+    '#0': z.instanceof(Uint8Array).refine(sides => sides.length === SIDES, 'a cell has four sides'),
+});
+
 /* Odin keeps a dictionary as pairs and a struct with its own formatter as unnamed entries */
 const CellPair = z.object({
     '#0': z.object({ X: z.number().int(), Y: z.number().int() }),
@@ -46,6 +61,8 @@ const CellPair = z.object({
         .object({
             ZoneId: z.object({ _district: z.string(), _zone: z.string(), _scene: z.string() }),
             Type: z.number().int(),
+            Walls: CellSides,
+            Doors: CellSides,
             CalculatedWorldBounding: z.object({
                 '#0': z.number(),
                 '#1': z.number(),
@@ -70,14 +87,14 @@ export function zoneOf(room: string): string {
 
 export const isMapRoom = (room: string): boolean => ROOM.test(room);
 
-export function readCellMap(game: UnityGame): MapCell[] {
+export function readCellMap(game: UnityGame): GameCell[] {
     const r = game.fields(game.resource(CELL_MAP));
     /* Odin's format number, then its bytes */
     r.i32();
     return cellsOf(readOdin(r, r.i32()));
 }
 
-export function cellsOf(map: unknown): MapCell[] {
+export function cellsOf(map: unknown): GameCell[] {
     return CellMapSchema.parse(map).Cells.CellsDict['#0'].flatMap(({ '#0': key, '#1': cell }) => {
         /* a place on the grid the developers left empty */
         if (cell === null) return [];
@@ -85,12 +102,15 @@ export function cellsOf(map: unknown): MapCell[] {
         const b = cell.CalculatedWorldBounding;
         const room = `${_district}${_zone}${_scene}`;
         zoneOf(room);
+        const sides = (each: { '#0': Uint8Array }): Sides => Array.from(each['#0'], v => v !== 0);
         return [
             {
                 column: key.X,
                 row: key.Y,
                 room,
                 hasPrieDieu: cell.Type === PRIE_DIEU_CELL,
+                walls: sides(cell.Walls),
+                doors: sides(cell.Doors),
                 world: { x: b['#0'], y: b['#1'], w: b['#2'], h: b['#3'] },
             },
         ];

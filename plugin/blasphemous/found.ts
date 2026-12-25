@@ -1,4 +1,4 @@
-import { getMonoStatic, type MonoFound, type MonoQuery } from '@gameslate/sdk';
+import { getMonoStatic, guard, type MonoFound, type MonoQuery } from '@gameslate/sdk';
 import type { GameMemory } from '@gameslate/sdk/plugin';
 import { InSteps, pieces } from '../unity/in-steps.js';
 import { finished, unfinished, type Look } from '../unity/steady.js';
@@ -11,6 +11,12 @@ import {
     Unread,
     type Held,
 } from '../unity/objects.js';
+import { ARENAS, bossOfFlag } from './bosses.js';
+import { enemyOfFlag } from './enemies.js';
+import { GATES, gatesOfFlag } from './gates.js';
+import { PEOPLE, STANDS } from './people.js';
+import { STORY_MARKS } from './story.js';
+import { SHRINES, shrineOfFlag } from './shrines.js';
 import { behind, GAME, managers, NAME_CHARS } from './running.js';
 
 /*
@@ -29,7 +35,11 @@ export const OWNED = [
 ];
 
 export const FOUND_QUERY: MonoQuery = {
-    core: { ...managers('Core'), statics: [behind('InventoryManager'), behind('Events')] },
+    core: {
+        ...managers('Core'),
+        statics: [behind('InventoryManager'), behind('Events'), behind('GameModeManager')],
+    },
+    modes: { ...managers('GameModeManager'), fields: ['currentMode'] },
     inventory: { ...managers('InventoryManager'), fields: OWNED },
     events: { ...managers('EventManager'), fields: ['flags'] },
     flag: { assembly: GAME, name: 'FlagObject', fields: ['id', 'value'] },
@@ -63,11 +73,44 @@ const CHERUB_FLAG = /^RESCUED_CHERUB_(\d{1,3})$/;
 export function pinOfFlag(flag: string): string | null {
     const cherub = CHERUB_FLAG.exec(flag)?.[1];
     if (cherub !== undefined) return `cherub_${cherub}`;
-    return OWNED_FLAG.exec(flag)?.[1] ?? null;
+    return OWNED_FLAG.exec(flag)?.[1] ?? shrineOfFlag(flag);
 }
+
+/** What the save says of the player's finds. */
+export interface Found {
+    /** false in the main menu, where the lists are empty or the last game's: what isn't in them
+     * isn't known to be missing */
+    readonly isPlaying: boolean;
+    /** the pin ids of what was found (pins.ts), given away since or not; and in play, of the gates
+     * opened and the shrines used */
+    readonly pins: readonly string[];
+    /** the ids of the items held */
+    readonly held: readonly string[];
+    /** the ids of the bosses beaten (bosses.ts) */
+    readonly beaten: readonly string[];
+    /** the enemies killed, a kind once (enemies.ts) */
+    readonly killed: readonly string[];
+    /** the people talked to (people.ts) */
+    readonly met: readonly string[];
+    /** the points of the story reached (story.ts) */
+    readonly story: readonly string[];
+    /** the places where somebody who comes and goes is standing now (people.ts), and those where a
+     * fight that comes late can (bosses.ts) */
+    readonly stands: readonly string[];
+}
+
+/* what the save marks for good, and a menu's leftovers would tick */
+const USED: ReadonlySet<string> = new Set([...GATES, ...SHRINES].map(({ id }) => id));
+
+/* GameModeManager/GAME_MODES: the main menu, and the last of the ways to play */
+const MENU = 0;
+const NEW_GAME_PLUS = 2;
+const LAST_MODE = 4;
 
 /** The objects a save's finds are in: others are another save's. */
 interface Save {
+    readonly isPlaying: boolean;
+    readonly isPlus: boolean;
     readonly inventory: bigint;
     readonly events: bigint;
     readonly flags: bigint;
@@ -77,60 +120,104 @@ export class Finds {
     private readonly objects: Objects;
     private readonly statics: readonly bigint[];
     private save: Save | null = null;
-    private found: readonly string[] | null = null;
+    private found: Found | null = null;
     private readonly look = new InSteps(() => this.readFound());
 
     constructor(memory: GameMemory, classes: MonoFound) {
         this.objects = new Objects(memory, classes);
-        this.statics = ['InventoryManager', 'Events'].map(name =>
+        this.statics = ['InventoryManager', 'Events', 'GameModeManager'].map(name =>
             getMonoStatic(classes, 'core', behind(name)),
         );
     }
 
-    /** The pin ids of what was found (pins.ts); null until it is read, for each save anew. */
-    read(): Look<readonly string[]> {
-        const [inventory, events] = this.objects.at(this.statics, 8).map(b => b.readBigUInt64LE());
-        const save =
-            inventory && events
-                ? { inventory, events, flags: this.objects.followOne(events, 'events', 'flags') }
-                : null;
+    /** Null until it is read, for each save anew. */
+    read(): Look<Found> {
+        const save = this.saveNow();
         if (
             save?.inventory !== this.save?.inventory ||
             save?.events !== this.save?.events ||
-            save?.flags !== this.save?.flags
+            save?.flags !== this.save?.flags ||
+            save?.isPlaying !== this.save?.isPlaying ||
+            save?.isPlus !== this.save?.isPlus
         ) {
             this.found = null;
             this.look.restart();
         }
         this.save = save;
-        if (!save || save.flags === NO_OBJECT) return finished<readonly string[]>(null);
+        if (!save || save.flags === NO_OBJECT) return finished<Found>(null);
         const whole = this.look.step();
         if (!whole) return unfinished(this.found);
         this.found = whole.value;
         return finished(this.found);
     }
 
+    private saveNow(): Save | null {
+        const [inventory, events, modes] = this.objects
+            .at(this.statics, 8)
+            .map(b => b.readBigUInt64LE());
+        if (!inventory || !events || !modes) return null;
+        const [read] = this.objects.each([modes], 'modes', 'currentMode', 4);
+        const mode = read?.readInt32LE() ?? -1;
+        if (mode < MENU || mode > LAST_MODE) throw new Unread(`a game mode of ${mode}`);
+        return {
+            inventory,
+            events,
+            flags: this.objects.followOne(events, 'events', 'flags'),
+            isPlaying: mode !== MENU,
+            isPlus: mode === NEW_GAME_PLUS,
+        };
+    }
+
     /* The game sets a flag when an item is first picked up, and keeps it when the item is given
      * away; quest items get none, so those are known only while they are held. */
-    private *readFound(): Generator<undefined, string[]> {
+    private *readFound(): Generator<undefined, Found> {
         const { save } = this;
-        if (!save) return [];
+        guard(save !== null, 'no save to look in');
         const held = this.held(save.inventory);
         const found = new Set(held);
+        const beaten = new Set<string>();
+        const killed = new Set<string>();
+        const told = new Set<string>();
         const flags = this.flags(save.flags);
         for (const some of pieces(this.objects.array(flags.items, flags.count), FLAGS_A_POLL)) {
             yield;
             /* a flag was added: these may no longer be its places */
             if (!isSame(flags, this.flags(save.flags))) throw new Unread('flags that keep changing');
             for (const flag of this.setFlags(some)) {
+                told.add(flag);
                 const pin = pinOfFlag(flag);
                 if (pin !== null) found.add(pin);
+                for (const gate of gatesOfFlag(flag)) found.add(gate);
+                const boss = bossOfFlag(flag);
+                if (boss !== null) beaten.add(boss);
+                const enemy = enemyOfFlag(flag);
+                if (enemy !== null) killed.add(enemy);
             }
         }
         /* another save may be loaded into the very same objects */
         if (this.held(save.inventory).join() !== held.join())
             throw new Unread('items that keep changing');
-        return [...found];
+        const now = {
+            has: (flag: string) => told.has(flag),
+            holds: (item: string) => held.includes(item),
+            isPlus: save.isPlus,
+        };
+        return {
+            isPlaying: save.isPlaying,
+            pins: [...found].filter(id => save.isPlaying || !USED.has(id)),
+            held,
+            beaten: [...beaten],
+            killed: [...killed],
+            met: PEOPLE.filter(p => p.met !== null && told.has(p.met)).map(p => p.id),
+            story: STORY_MARKS.filter(m => told.has(m.flag)).map(m => m.id),
+            /* the menu's flags are nobody's, or the last game's */
+            stands: save.isPlaying
+                ? [
+                      ...STANDS.filter(s => s.here?.(now)),
+                      ...ARENAS.filter(a => a.opens !== undefined && told.has(a.opens)),
+                  ].map(s => s.id)
+                : [],
+        };
     }
 
     private held(inventory: bigint): string[] {
