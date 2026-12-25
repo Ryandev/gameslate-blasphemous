@@ -25,12 +25,12 @@ Read when you write a walkthrough, a Ref manual or hint text.
     the OCR misreads most ("fo" for "to"), so a copied run there passes `overlap`: read them
     against your text by eye (Paper Mario's Twink line, 2026-12-21).
   - **Read which release a guide walks before counting it.** A guide site files a guide under
-    every platform the game came out on, so its page title doesn't say which release it covers;
-    the guide's own notes do. Sonic Unleashed's three GameFAQs walkthroughs, filed under
-    PlayStation 3, all cover the Wii and PS2 release, whose stages, fights and enemies differ
-    from the Xbox 360's. A fact the releases share (a boss's name, country and who fights it)
-    counts where a source on the pack's own release agrees; a tip or a first appearance doesn't
-    (gameslate-xbox360 SU-22, 2026-12-21).
+    every platform the game came out on; the guide's own header says which it covers ("Platform:
+    Wii"). Sonic Unleashed's three GameFAQs walkthroughs, filed under PlayStation 3, all cover the
+    Wii and PS2 game, whose stages, fights and enemies differ from the Xbox 360's. A fact the
+    releases share (the story, a boss's name and country) counts where a source on the pack's own
+    release agrees; a tip, a button, a stage list or a first appearance doesn't (gameslate-xbox360
+    SU-22, 2026-12-21).
   - **Fetch sources that serve plain pages, and never work around a bot wall.** GameFAQs,
     StrategyWiki, the Fandom and wiki.gg wikis, IGN, Neoseeker and SuperCheats answer a script
     with a challenge page (403); fetching their archived copies instead was refused as getting
@@ -45,17 +45,17 @@ Read when you write a walkthrough, a Ref manual or hint text.
     Banjo-Kazooie, with StrategyWiki, the Fandom wiki, GameFAQs and TCRF all walled, the US and
     PAL booklets, Nintendo Power's and Prima's guides and a magazine tips book made five sites
     with Wikipedia (gameslate-n64, 2026-12-21).
-  - **Read which version a source covers before counting it.** A game released twice (Sonic
-    Unleashed on Xbox 360 and PS3, and a different game of the same name on Wii and PS2) has
-    guides of each: all three saved GameFAQs walkthroughs were the Wii's, so they back the shared
-    story but never a button or a stage list. The header names the platform ("Platform: Wii").
-    A wiki draws its controls table's buttons as pictures, so its saved `.txt` has empty cells:
-    read the `.htm`'s `<img alt>` (StrategyWiki's "A button", the Sonic Wiki Zone's "XboxA"). A
-    scanned manual's OCR turns the PlayStation's face buttons into `@`, `®` and `©`: tell them
-    apart by the moves that share a sign, and count a row as agreeing only where the sign is
-    legible. A control the sources don't name alike three ways is left out of the pack's
-    controls text and named in the README's Limitations (gameslate-xbox360's How to Play, SU-21,
-    2026-12-21).
+  - **Check a controls table's buttons.** A wiki draws them as pictures, so its saved `.txt` has
+    empty cells: read the `.htm`'s `<img alt>` (StrategyWiki's "A button", the Sonic Wiki Zone's
+    "XboxA"). A scanned manual's OCR turns the PlayStation's face buttons into `@`, `®` and `©`:
+    tell them apart by the moves that share a sign, and count a row as agreeing only where the sign
+    is legible. A control the sources don't name alike three ways is left out of the pack's controls
+    text and named in the README's Limitations (gameslate-xbox360's How to Play, SU-21, 2026-12-21).
+  - **Directions: draw the rooms, trace the route, and start each step where the last one ended.** A
+    step in Symphony of the Night sent the player up a dead end until it was checked against the
+    disc's layouts, which a test now holds the words to. Name a lever by what it starts ("Lever:
+    starts the elevator"), and a tip that needs an item says "if you have it" (gameslate-ps1
+    SOTN-70, SOTN-75, 2026-12-24).
   - **A manual's story can open by the game's own progress flags.** With no walkthrough to
     reach, gate each part of The Story So Far, and the people and enemies first met in it, on the
     flag the game sets when that part opens (Sonic Unleashed: each country's open-on-the-globe
@@ -106,6 +106,15 @@ Read when you write a walkthrough, a Ref manual or hint text.
     while the arcs share one gate. The people the game's own manual
     introduces are safe to name from the start, at the manual's depth: their twists go in the
     gated parts, and a test of always-shown text against a twist-word list keeps them there.
+  - **Say the gate with the sdk's helpers, not by hand (sdk 0.27.0, SPOILERS-32 to 35).** A
+    part only the player's Reveal opens takes `revealOnly('why')`, not a flag left out of the
+    state (that opens by itself once a run reads it). A flag no run has seen set takes
+    `openAfter(flag, { atLeast: provenCondition })`, and the pack test asserts
+    `unpairedUnprovenGates(catalogue, unprovenFlags)` is empty so the next manual can't forget
+    the pairing. The pack's `spoilerProblems` call passes `{ entryNames: true, allowedNames }`:
+    it then scans always-drawn text for each gated Ref entry's name (the title before the
+    comma) as well as its title, and `allowedNames` is the pinned list of names the pack draws
+    anyway (labels, counters, mission titles), as a literal.
   - **A door's or key's flag no run has seen set goes with what the door asks.** Where a part
     opens on a save bit read from the decomp's constants but never seen set, take it with a
     proven value the bit can't be set without (Super Mario 64: each star door's bit with the

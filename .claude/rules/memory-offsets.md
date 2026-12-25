@@ -360,11 +360,24 @@ pinned to an address: `memory.mono.find()` (sdk 0.29.0) finds classes and fields
   `minSdk` 0.29.0; the core reads no Unity game without it.
 - **Names come from the game's own DLLs** (a decompiler's class list, on your PC, never committed).
   A class and field name is a fact; the decompiled code is the game's.
+- **A class inside another** is asked for by its path, `name: 'Outer/Inner'`, with the outer one's
+  namespace (`minSdk` 0.31.0).
 - **Ask every poll until `found`.** Mono lists a class only when the game first uses it, so `waiting`
   at the title screen is normal; `refused` is a mistake in the query, or a Mono version the core has no
   layout for. Follow pointers again each poll: objects come and go with each scene.
 - **A destroyed Unity object stays in memory** with its last values. Check `m_CachedPtr`
   (`UnityEngine.Object`) is not 0 before believing it.
+- **Where an object stands** is in Unity's own memory, not in a field: `readUnityPlaces(memory,
+  found.native, objects)` (sdk 0.34.0) takes the addresses of components, a poll's in one call. Leave out
+  a `destroyed` one. For an `unread` one call `memory.refreshMappings()` (a new room may be in memory
+  mapped since) and keep its last place no longer than a poll or two. It says
+  `refused` for a Unity version the core has no layout for: say so in the README.
+- **Whether it can be seen** comes with each place, as `seen` (sdk 0.34.0): `active` (its GameObject and
+  every parent switched on), `renderer` (`enabled`, only for a renderer: ask for the address of the
+  `SpriteRenderer` an enemy's class keeps, since the enemy itself says `none`) and a sprite's `alpha`.
+  `unknown` is neither seen nor hidden, and may last: keep what you showed for a poll or two at most,
+  then leave the object out or fall back on what the game's own classes say. `on` isn't "on
+  screen": an object behind another, off the camera or drawn with a clear picture says `on` too.
 - **A static of a per-thread kind, a constant and a struct are refused**, and a class still being set
   up is waited for: Mono writes a static's final offset only then.
 - Lists of objects read as `` List`1 `` in `mscorlib` (`_items`, `_size`); read their items with
@@ -396,6 +409,10 @@ and store versions.
 - Prefer fields inside blocks already read each tick (the save block is read in one
   `0x1430`-byte read) over new reads.
 - Sample consistently (`seqlockSample`) so one frame isn't half old and half new.
+- **A failed read drops the whole sample; it is never a 0.** What is absent by design (a null pointer,
+  a field this build has no offset for) is never read. A failure in an attempt the frame check throws
+  away doesn't count against the next one. Why: until 2026-12-25 one failed read in Zelda unticked a
+  switch or lost Link for a sample (gameslate-shipofharkinian's `plugin/zelda/sample.ts`).
 
 ## ptrace
 
