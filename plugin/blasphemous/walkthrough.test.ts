@@ -1,11 +1,8 @@
 import { createEvaluationContext, findNextStep, type GameState } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { need } from '../unity/need.js';
-import { ARENAS } from './bosses.js';
 import { BOSS_TEXT, LAST_BOSSES } from './manual-text.js';
-import { LOCATION_ID } from './map.js';
 import { pack } from './pack.js';
-import { STANDS } from './people.js';
 import { FakeGame, type FakeState } from './running.fixtures.js';
 import { source } from './source.js';
 
@@ -75,17 +72,8 @@ describe('where to go next (BLAS-46)', () => {
         expect(nextOf(saved(upTo(4), { mode: 0 }))).toBeUndefined();
     });
 
-    it('sends the player to a pin the map has, but for the last fights and the climb', () => {
-        const pins = new Set([...ARENAS, ...STANDS].map(({ id }) => id));
-        expect(STEPS.filter(s => s.pinId === undefined).map(s => s.id)).toEqual([
-            'step_last',
-            'step_climb',
-        ]);
-        for (const { id, pinId, locationId } of STEPS) {
-            if (pinId === undefined) continue;
-            expect(pins.has(pinId), id).toBe(true);
-            expect(locationId, id).toBe(LOCATION_ID);
-        }
+    it('has no pin, whose name the app’s way to it would tell', () => {
+        expect(STEPS.filter(s => s.pinId !== undefined)).toEqual([]);
     });
 
     it('names nobody who waits in a fight', () => {

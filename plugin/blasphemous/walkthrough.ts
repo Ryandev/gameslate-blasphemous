@@ -13,20 +13,18 @@ import { metFlag, PEOPLE } from './people.js';
 type Walkthrough = NonNullable<Catalogue['walkthrough']>;
 type Step = Walkthrough['chapters'][number]['steps'][number];
 
-/* map.ts has it too, with the whole map's builder: the live side doesn't need that */
-const PLACE = 'cvstodia';
-
 const beaten = (boss: string): Condition => ({ flag: `boss_${boss}` });
 
-const step = (id: string, title: string, text: string, done: Condition, pinId?: string): Step => ({
+/* No step has a pin. Its "Show on map" would write the name the pin holds back (BLAS-33) over the way there:
+ * give each fight `arena_boss_<id>` once the app routes to a pin without naming it. */
+const step = (id: string, title: string, text: string, done: Condition): Step => ({
     id: `step_${id}`,
     title,
     text,
     done,
-    ...(pinId === undefined ? {} : { pinId, locationId: PLACE }),
 });
 const fight = (boss: string, title: string, text: string): Step =>
-    step(boss, title, text, beaten(boss), `arena_boss_${boss}`);
+    step(boss, title, text, beaten(boss));
 
 const chapter = (id: string, title: string, steps: Step[]) => ({ id: `way_${id}`, title, steps });
 
@@ -40,8 +38,8 @@ const PAST_THE_WITNESS: Condition = {
     ],
 };
 
-const ANY_ORDER =
-    'The three Humiliations can be done in any order. Each way out on the Map says which region it leads to.';
+const ON_THE_MAP = 'Pick it at the top of the Map to see it: each way out says which region it leads to.';
+const ANY_ORDER = 'The three Humiliations can be done in any order.';
 const ANY_MASK = 'The three masks can be won in any order.';
 
 export const WALKTHROUGH: Walkthrough = {
@@ -57,28 +55,27 @@ export const WALKTHROUGH: Walkthrough = {
                 'Take the road through The Holy Line',
                 'Somebody waits for you on the road, with a gift and a task: three Humiliations, each worth a Holy Wound.',
                 PAST_THE_WITNESS,
-                `deogracias_${STORY.witness.room}`,
             ),
         ]),
         chapter('attrition', 'The trial of Mercy Dreams', [
             fight(
                 'piety',
                 'Win the Holy Wound of Mercy Dreams',
-                `Find Mercy Dreams, and win the fight there. ${ANY_ORDER}`,
+                `Find Mercy Dreams, and win the fight there. ${ON_THE_MAP} ${ANY_ORDER}`,
             ),
         ]),
         chapter('contrition', 'The trial of Grievance Ascends', [
             fight(
                 'anguish',
                 'Win the Holy Wound of Grievance Ascends',
-                `Find Grievance Ascends. The fight is behind a door at the bottom of it. ${ANY_ORDER}`,
+                `Find Grievance Ascends. The fight is behind a door at the bottom of it. ${ON_THE_MAP} ${ANY_ORDER}`,
             ),
         ]),
         chapter('compunction', 'The trial of the convent', [
             fight(
                 'burntface',
                 'Win the Holy Wound of the convent',
-                `Find the Convent of Our Lady of the Charred Visage, and win the fight there. ${ANY_ORDER}`,
+                `Find the Convent of Our Lady of the Charred Visage, and win the fight there. ${ON_THE_MAP} ${ANY_ORDER}`,
             ),
         ]),
         chapter('bridge', 'The Three Calvaries', [
@@ -99,14 +96,14 @@ export const WALKTHROUGH: Walkthrough = {
             fight(
                 'blindbaby',
                 'Win the mask of The Sleeping Canvases',
-                `Find The Sleeping Canvases, and win the fight there. ${ANY_MASK}`,
+                `Find The Sleeping Canvases, and win the fight there. ${ON_THE_MAP} ${ANY_MASK}`,
             ),
         ]),
         chapter('mask_wall', 'The mask of the Wall', [
             fight(
                 'quirce',
                 'Win the mask of the Wall of the Holy Prohibitions',
-                `Find the Wall of the Holy Prohibitions, and win the fight there. ${ANY_MASK}`,
+                `Find the Wall of the Holy Prohibitions, and win the fight there. ${ON_THE_MAP} ${ANY_MASK}`,
             ),
         ]),
         chapter('throne', 'The throne', [

@@ -177,7 +177,7 @@ live parts are, and seen in the same play, but for guilt.
   shows everything.
 - **BLAS-46** Missions says where to go next, from the first room to the end of the game, by the fights and
   scenes the save records. Of trials that can be done in any order it says the first not done. A step names the
-  place and has its pin where the map has one; it never names who waits there.
+  place; neither it nor anything it opens names who waits there.
 - **BLAS-34** Reference reads like the game's manual: Backstory, The Story So Far, People, Bosses, How to
   Play (the pad's buttons, for both kinds of pad), then the enemies. The backstory and how to play are
   there from the start.

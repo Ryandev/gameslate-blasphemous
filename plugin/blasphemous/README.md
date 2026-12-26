@@ -164,7 +164,7 @@ what I've found" hides them until they're marked done.
   region each is found in when the map pins it.
 - **Children of Moonlight**: how many of the 38 are freed, and a list by region.
 - **Missions**: Main Quests says where to go next, from the way out of the Brotherhood to the end of the game, and
-  the places already behind you (`walkthrough.ts`; **unproved in play**). Its steps name places, never who waits there. Humiliations
+  the places already behind you (`walkthrough.ts`; **unproved in play**). Its steps name places, never who waits there, and have no "Show on map", which would name them. Humiliations
   and masks can be done in any order: it says the first one you haven't. Side Quests has the
   Children of Moonlight, and the seven bosses off the main way that the save records as beaten, each with where it is
   fought (**unproved in play**). An unbeaten boss isn't named unless spoilers are set to
