@@ -176,8 +176,11 @@ live parts are, and seen in the same play, but for guilt.
   names, each with where it is fought. A boss not beaten yet isn't named below the spoiler level that
   shows everything.
 - **BLAS-46** Missions says where to go next, from the first room to the end of the game, by the fights and
-  scenes the save records. Of trials that can be done in any order it says the first not done. A step names the
-  place; neither it nor anything it opens names who waits there.
+  scenes the save records. Of trials that can be done in any order (the three Humiliations, then the masks
+  of the Mother of Mothers and The Sleeping Canvases) it says the first not done; the Wall of the Holy Prohibitions comes
+  after, since a mask in the great lift opens it. A step names the place and what opens the way to it;
+  neither it nor anything it opens names who waits there. The end of the game is a "?" until the way to
+  it is open.
 - **BLAS-34** Reference reads like the game's manual: Backstory, The Story So Far, People, Bosses, How to
   Play (the pad's buttons, for both kinds of pad), then the enemies. The backstory and how to play are
   there from the start.

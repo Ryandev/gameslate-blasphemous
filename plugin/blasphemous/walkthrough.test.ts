@@ -1,4 +1,11 @@
-import { createEvaluationContext, findNextStep, type GameState } from '@gameslate/sdk';
+import {
+    createEvaluationContext,
+    evaluate,
+    findNextStep,
+    spoilerView,
+    walkthroughReach,
+    type GameState,
+} from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { need } from '../unity/need.js';
 import { BOSS_TEXT, LAST_BOSSES } from './manual-text.js';
@@ -55,11 +62,58 @@ describe('where to go next (BLAS-46)', () => {
         },
     );
 
-    it('leaves the Humiliations and the masks not done yet, whichever was done first', () => {
+    it('leaves the Humiliations not done yet, whichever was done first', () => {
         expect(nextAfter(...upTo(2), 'D02Z05S01_BOSSDEAD')).toBe('step_piety');
         expect(nextAfter(...upTo(3), 'D02Z05S01_BOSSDEAD')).toBe('step_anguish');
-        expect(nextAfter(...upTo(6), 'D09Z01S03_BOSSDEAD')).toBe('step_bejeweled');
-        expect(nextAfter(...upTo(7), 'D09Z01S03_BOSSDEAD')).toBe('step_blindbaby');
+    });
+
+    it('leaves whichever of the first two masks is not won, with the Wall’s or without', () => {
+        const [canvases, wall] = ['D05Z01S13_BOSSDEAD', 'D09Z01S03_BOSSDEAD'];
+        expect(nextAfter(...upTo(6), canvases)).toBe('step_bejeweled');
+        expect(nextAfter(...upTo(6), canvases, wall)).toBe('step_bejeweled');
+        expect(nextAfter(...upTo(7), wall)).toBe('step_blindbaby');
+    });
+
+    it('says that the Wall needs a mask in the lift, and only the other two that order is free', () => {
+        const textOf = (id: string) => need(STEPS.find(s => s.id === id), id).text;
+        expect(textOf('step_quirce')).toMatch(/Archcathedral Rooftops, and put a mask in the great lift/);
+        const free = STEPS.filter(s => /mask/.test(s.title) && /either order|any order/.test(s.text));
+        expect(free.map(s => s.id)).toEqual(['step_bejeweled', 'step_blindbaby']);
+        for (const { text } of free) expect(text).not.toMatch(/Wall|three masks/);
+    });
+
+    it('ticks the first place in a New Game Plus, which has no fight there, once past the witness', () => {
+        const now = saved(['DEOSGRACIAS_CUTSCENE_PLAYED']);
+        expect(nextOf(now)).toBe('step_piety');
+        const first = need(walkthrough.chapters[0], 'no first chapter').steps;
+        expect(first.map(s => evaluate(need(s.done, s.id), now))).toEqual(['met', 'met']);
+    });
+
+    it('is over with the climb done, though the game takes back the mark of the fights before it', () => {
+        expect(nextAfter(...upTo(10), 'D07Z01S03_ENDING_A')).toBeUndefined();
+        expect(nextAfter('D07Z01S03_ENDING_A')).toBe('step_elderbrother');
+        const now = saved(['D07Z01S03_ENDING_A']);
+        const throne = need(walkthrough.chapters.at(-1), 'no last chapter').steps;
+        expect(throne.map(s => evaluate(need(s.done, s.id), now))).toEqual(['met', 'met']);
+    });
+
+    it('holds the end back until the way to it is open, in the titles of its chapter and steps', () => {
+        const end = need(walkthrough.chapters.at(-1), 'no last chapter');
+        const viewsOf = (now: GameState) => {
+            const ctx = createEvaluationContext(pack.catalogue, now);
+            const reach = walkthroughReach(walkthrough, now, ctx);
+            const view = (found: ReturnType<typeof reach.step>, when: typeof end.revealWhen) =>
+                spoilerView('left', { found, safe: when && evaluate(when, now, ctx), kind: 'title' });
+            return [
+                view(reach.chapter(end.id), end.revealWhen),
+                ...end.steps.map(s => view(reach.step(s.id), s.revealWhen)),
+            ];
+        };
+        for (const n of [0, 1, 9]) expect(viewsOf(saved(upTo(n)))).toEqual(['masked', 'masked', 'masked']);
+        expect(viewsOf(saved(upTo(10)))).toEqual(['shown', 'shown', 'masked']);
+        expect(viewsOf(saved(upTo(11)))).toEqual(['shown', 'shown', 'shown']);
+        const before = walkthrough.chapters.slice(0, -1).flatMap(c => [c.title, ...c.steps.flatMap(s => [s.title, s.text])]);
+        expect(before.join(' ')).not.toMatch(/throne|two fights|\bash\b|Deambulatory/i);
     });
 
     it('doesn’t wait for the witness’s mark once something later is done', () => {
@@ -68,7 +122,7 @@ describe('where to go next (BLAS-46)', () => {
         expect(nextAfter(out, 'D01Z06S01_BOSSDEAD')).toBe('step_anguish');
     });
 
-    it('says nothing in the main menu, where no save is read', () => {
+    it('has no next step in the main menu, where no save is read', () => {
         expect(nextOf(saved(upTo(4), { mode: 0 }))).toBeUndefined();
     });
 
@@ -76,16 +130,30 @@ describe('where to go next (BLAS-46)', () => {
         expect(STEPS.filter(s => s.pinId !== undefined)).toEqual([]);
     });
 
+    it('says the region of each fight', () => {
+        const regionOf = (where: string) => where.replace(/^(The |Behind a door at the bottom of )/, '');
+        const fights = Object.entries(BOSS_TEXT).flatMap(([id, { where }]) => {
+            const found = STEPS.find(s => `boss_${s.id.slice('step_'.length)}` === id);
+            return found ? [{ said: `${found.title} ${found.text}`, region: regionOf(where) }] : [];
+        });
+        expect(fights).toHaveLength(9);
+        for (const { said, region } of fights) expect(said).toContain(region);
+    });
+
     it('names nobody who waits in a fight', () => {
-        const words = walkthrough.chapters
-            .flatMap(c => [c.title, ...c.steps.flatMap(s => [s.title, s.text])])
-            .join(' ');
+        const plain = (text: string) =>
+            text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/^the /, '');
+        const said = plain(
+            walkthrough.chapters
+                .flatMap(c => [c.title, ...c.steps.flatMap(s => [s.title, s.text])])
+                .join(' ')
+                .replaceAll('Convent of Our Lady of the Charred Visage', ''),
+        );
         const names = [...Object.values(BOSS_TEXT), ...LAST_BOSSES]
-            .map(({ title }) => title.split(/,| of the /)[0] ?? title)
-            /* the title of the head of the Church, whom the backstory names by his office */
-            .filter(name => name !== 'His Holiness Escribar');
-        expect(names).toContain('Ten Piedad');
-        const said = words.replaceAll('Convent of Our Lady of the Charred Visage', '');
-        for (const name of [...names, 'Escribar']) expect(said).not.toContain(name);
+            .map(({ title }) => plain(title.split(/,| of the /)[0] ?? title))
+            /* "His Holiness" is said: the Map names a region after him, in the list from the start */
+            .map(name => name.replace(/^his holiness /, ''));
+        expect(names).toEqual(expect.arrayContaining(['ten piedad', 'escribar', 'last son', 'melquiades']));
+        for (const name of [...names, 'charred visage']) expect(said).not.toContain(name);
     });
 });

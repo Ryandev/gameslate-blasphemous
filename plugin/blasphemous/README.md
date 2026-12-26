@@ -164,8 +164,9 @@ what I've found" hides them until they're marked done.
   region each is found in when the map pins it.
 - **Children of Moonlight**: how many of the 38 are freed, and a list by region.
 - **Missions**: Main Quests says where to go next, from the way out of the Brotherhood to the end of the game, and
-  the places already behind you (`walkthrough.ts`; **unproved in play**). Its steps name places, never who waits there, and have no "Show on map", which would name them. Humiliations
-  and masks can be done in any order: it says the first one you haven't. Side Quests has the
+  the places already behind you (`walkthrough.ts`; **unproved in play**). Its steps name places, never who waits there, and have no "Show on map", which would name them. The three
+  Humiliations can be done in any order, and so can the first two masks: it says the first one you haven't. The third
+  mask's place opens once one of them is in the great lift. The last steps stay "?" until you have climbed the rooftops. Side Quests has the
   Children of Moonlight, and the seven bosses off the main way that the save records as beaten, each with where it is
   fought (**unproved in play**). An unbeaten boss isn't named unless spoilers are set to
   show everything. Reference has the names of all.
@@ -185,6 +186,8 @@ what I've found" hides them until they're marked done.
   goes, and no enemy or boss's bar shows, until you are back on the map.
 - **Not tracked:** where you are, and what you've explored, when the game runs the map of an older set
   of chapters: this map is of the last one. The plugin's log says so.
+- **Not tracked:** any ending but the one with the thorn full grown: the save has no mark of the others, so
+  Missions' last step stays open after them.
 - **Not shown:** which corners behind a breakable wall you have opened: they stay drawn as rock, or under
   their cover on Drawn. The save says which walls are broken, but the app can't draw one part of a room
   differently without fog, or a gap, giving the place away before then. A thing in one is pinned once you
@@ -228,6 +231,10 @@ what I've found" hides them until they're marked done.
   both by it, without a picture. The game takes the flag back when you go in to them again, and they close
   until you win or have done the climb.
 - **Not shown:** health as the row of drops one of the penitences makes of it; the bar is right.
+- **Can be wrong:** a New Game Plus starts on The Holy Line, but Main Quests says to leave the Brotherhood until you have
+  met the witness there.
+- **Can be wrong:** in the main menu, or while the save can't be read, Main Quests says "Every step the game tracks is
+  done." It is the app's line for no next step; nothing is lost, and it goes once you are in your save.
 - **Can be wrong:** for a moment, the place of Wax Baroness and Forsaken Words, which melt away and come up elsewhere: the mark
   waits where one vanished, and moves as it comes up.
 - **Can be wrong:** the heads a Headless Chamberlain throws swing up to two tiles round their mark.
