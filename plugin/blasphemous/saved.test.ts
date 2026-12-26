@@ -141,6 +141,19 @@ describe('what the save records as done (BLAS-19)', () => {
         expect(sectionOf('boss_isidora')).toEqual(['side', 'Other bosses']);
     });
 
+    it('puts the Children of Moonlight above the bosses, most of them not named yet', () => {
+        expect(catalogue.missions.map(m => m.id)[0]).toBe('free_cherubs');
+    });
+
+    it('says where each boss is fought', () => {
+        const bosses = catalogue.missions.filter(m => m.id.startsWith('boss_'));
+        const entries = catalogue.reference.flatMap(s => s.entries);
+        expect(bosses.map(m => m.where)).toEqual(
+            bosses.map(({ id }) => entries.find(e => e.id === `ref_${id}`)?.where),
+        );
+        expect(bosses.every(m => m.where !== undefined)).toBe(true);
+    });
+
     it('shows the Children of Moonlight as a mission from the first one freed', () => {
         const mission = need(catalogue.missions.find(m => m.id === 'free_cherubs'), 'no mission');
         const reveal = need(mission.revealWhen, 'no reveal');

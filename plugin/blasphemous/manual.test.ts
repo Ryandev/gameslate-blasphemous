@@ -76,6 +76,12 @@ describe('Reference as the manual (BLAS-34)', () => {
             if (label !== 'Move') expect(detail, label).toMatch(/^(A|B|X|Y|[LR][BT]) · \w+$/);
     });
 
+    it('tells no bar by its colour: Inventory’s aren’t the game’s', () => {
+        const words = section('how_to_play').entries.flatMap(textOf).join(' ');
+        expect(words).toContain('fervour');
+        expect(words).not.toMatch(/\b(red|blue|green|yellow|gold)\b/i);
+    });
+
     it('fits each summary on two lines of a phone', () => {
         const long = MANUAL.flatMap(s => s.entries).filter(e => (e.summary ?? '').length > 110);
         expect(long.map(e => e.id)).toEqual([]);

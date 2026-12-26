@@ -1,6 +1,6 @@
 import type { PluginAssetsModule } from '@gameslate/sdk/plugin';
 import { blasphemousExtractor } from './blasphemous/extractor.js';
-import { GAME_ID } from './blasphemous/pack.js';
+import { GAME_ID } from './blasphemous/game-id.js';
 
 const assets: PluginAssetsModule = {
     id: 'blasphemous',

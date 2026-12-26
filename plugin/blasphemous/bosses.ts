@@ -1,4 +1,3 @@
-import type { Catalogue } from '@gameslate/sdk';
 import { need } from '../unity/need.js';
 import type { GameNames } from './names.js';
 
@@ -59,16 +58,6 @@ export const bossOfFlag = (flag: string): string | null => BY_FLAG.get(flag) ?? 
 /** Their names, by mission. */
 export const bossLabels = (names: Pick<GameNames, 'boss'>): Record<string, string> =>
     Object.fromEntries(BOSSES.map(({ id, term }) => [id, names.boss(term)]));
-
-export const BOSS_MISSIONS: Catalogue['missions'] = BOSSES.map(({ id, isMain }, i) => ({
-    id,
-    title: `Boss ${i + 1}`,
-    group: isMain ? ('main' as const) : ('side' as const),
-    section: isMain ? 'Bosses' : 'Other bosses',
-    done: { flag: id },
-    /* its name would say who waits */
-    revealWhen: { flag: id },
-}));
 
 /** Where a boss is fought: a room whose scene has something that stands in the fight's own ground. */
 export interface Arena {

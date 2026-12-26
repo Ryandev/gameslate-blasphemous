@@ -133,11 +133,11 @@ our own words and written anew; none of the game's code is here.
 - **Gates, ladders and levers the save remembers by their room** (`opened.ts`): 21 gates, 13 ladders to let down
   and 8 levers that set a platform moving. Each ticks itself once you leave its room, or rest at a Prie Dieu,
   since that is when the game writes it down (**unproved in play**).
-- **Bosses**: where fifteen of the sixteen in Missions are fought (`bosses.ts`). A pin names its boss once they
+- **Bosses**: where fifteen of the sixteen the save records one by one are fought (`bosses.ts`). A pin names its boss once they
   are beaten. The four Amanecidas' tombs and the hall of the fifth are there only once the horn that wakes
   them has been played for each (**unproved in play**).
 - **You**: an arrow follows you, points the way you face and opens your region's map.
-- **Enemies**: those alive in your room, each where it stands, with a bar under it once it is hurt
+- **Enemies**: those alive in your room, each where it stands, with a bar of its health under it
   (`foes.ts`; **unproved in play**). One is called "Enemy" until you have killed one of its kind, as in Reference;
   the few kinds the game doesn't count stay "Enemy".
   One further than a screen from you shows only where the game's own map does.
@@ -163,9 +163,12 @@ what I've found" hides them until they're marked done.
   its picture (**unproved in play**). Tap a count at the top for the list with the names, and the
   region each is found in when the map pins it.
 - **Children of Moonlight**: how many of the 38 are freed, and a list by region.
-- **Missions**: the bosses the save records as beaten, nine on the main way and seven others, and the
-  Children of Moonlight (the bosses **unproved in play**). An unbeaten boss isn't named unless spoilers are set to
-  show everything.
+- **Missions**: Main Quests says where to go next, from the way out of the Brotherhood to the end of the game, and
+  the places already behind you (`walkthrough.ts`; **unproved in play**). Its steps name places, never who waits there. Humiliations
+  and masks can be done in any order: it says the first one you haven't. Side Quests has the
+  Children of Moonlight, and the seven bosses off the main way that the save records as beaten, each with where it is
+  fought (**unproved in play**). An unbeaten boss isn't named unless spoilers are set to
+  show everything. Reference has the names of all.
 
 - **Reference** starts as the game's manual would: the backstory; the story so far; the people; the bosses; and
   how to play, with the pad's buttons. The backstory and how to play are there from the start. Each part

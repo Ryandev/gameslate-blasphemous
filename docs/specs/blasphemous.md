@@ -172,8 +172,12 @@ live parts are, and seen in the same play, but for guilt.
   is in when the map pins it. Pictures and names are built from the player's own files; none is in
   this repo.
 - **BLAS-19** Missions says which bosses are beaten and how many Children of Moonlight are freed, as
-  the save records them, under the game's own names. A boss not beaten yet isn't named below the
-  spoiler level that shows everything.
+  the save records them: those of the main way as steps of it (BLAS-46), the others under the game's own
+  names, each with where it is fought. A boss not beaten yet isn't named below the spoiler level that
+  shows everything.
+- **BLAS-46** Missions says where to go next, from the first room to the end of the game, by the fights and
+  scenes the save records. Of trials that can be done in any order it says the first not done. A step names the
+  place and has its pin where the map has one; it never names who waits there.
 - **BLAS-34** Reference reads like the game's manual: Backstory, The Story So Far, People, Bosses, How to
   Play (the pad's buttons, for both kinds of pad), then the enemies. The backstory and how to play are
   there from the start.

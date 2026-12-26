@@ -303,22 +303,22 @@ export const BOSS_TEXT = {
     boss_amanecida1: {
         title: 'Amanecida of the Golden Blades',
         summary: 'Fights with a golden axe.',
-        where: 'The Mountains of the Endless Dusk, above Jondo, once Jibrael has played in the Echoes of Salt',
+        where: 'The Mountains of the Endless Dusk, above Jondo, once the horn has been played in the Echoes of Salt',
     },
     boss_amanecida2: {
         title: 'Amanecida of the Bejeweled Arrow',
         summary: 'Fights with a golden bow.',
-        where: 'The Graveyard of the Peaks, once Jibrael has played in the convent',
+        where: 'The Graveyard of the Peaks, once the horn has been played in the convent',
     },
     boss_amanecida3: {
         title: 'Amanecida of the Chiselled Steel',
         summary: 'Fights with a curved golden sword.',
-        where: 'The Patio of the Silent Steps, once Jibrael has played on the rooftops',
+        where: 'The Patio of the Silent Steps, once the horn has been played on the rooftops',
     },
     boss_amanecida4: {
         title: 'Amanecida of the Molten Thorn',
         summary: 'Fights with a golden lance.',
-        where: 'The Wall of the Holy Prohibitions, once Jibrael has played there',
+        where: 'The Wall of the Holy Prohibitions, once the horn has been played there',
     },
     boss_laudes: {
         title: 'Laudes, the first of the Amanecidas',
@@ -387,7 +387,7 @@ export const HOW_TO: readonly HowTo[] = [
     {
         id: 'fervour',
         title: 'Fervour and prayers',
-        summary: 'Every blow you land fills the blue bar, and prayers use it up.',
+        summary: 'Every blow you land brings some fervour back, and prayers use it up.',
         notes: ['Some of the sword’s special moves use it too.'],
     },
     {

@@ -1,5 +1,5 @@
 import { themeFromSeeds, type GamePack, type PinCategory } from '@gameslate/sdk';
-import { BOSS_MISSIONS } from './bosses.js';
+import { BOSS_MISSIONS } from './boss-missions.js';
 import { CHERUB_COUNTER, CHERUB_MISSION, CHERUB_SET } from './cherubs.js';
 import { VITAL_COUNTERS, VITAL_LAYOUT } from './counters.js';
 import { COVERED_SET } from './covered.js';
@@ -12,11 +12,11 @@ import {
     CARRIED_SETS,
     ITEM_GUIDE,
 } from './items.js';
+import { GAME_ID } from './game-id.js';
 import { MANUAL } from './manual.js';
 import { LOGO_ICON_ID } from './logo.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
-
-export const GAME_ID = 'blasphemous';
+import { WALKTHROUGH } from './walkthrough.js';
 
 const pinCategories: PinCategory[] = [
     { id: PIN_CATEGORIES.prieDieus, label: 'Prie Dieus', shownByDefault: true, icon: 'start' },
@@ -47,7 +47,8 @@ export const pack: GamePack = {
         counters: [...VITAL_COUNTERS, ...CARRIED_COUNTERS, CHERUB_COUNTER],
         flagSets: [EXPLORED_SET, COVERED_SET],
         inventoryLayouts: [VITAL_LAYOUT, ...CARRIED_LAYOUTS],
-        missions: [...BOSS_MISSIONS, CHERUB_MISSION],
+        missions: [CHERUB_MISSION, ...BOSS_MISSIONS],
+        walkthrough: WALKTHROUGH,
         collectibles: [...CARRIED_SETS, CHERUB_SET],
         reference: [...MANUAL, ENEMY_GUIDE],
         chips: [],

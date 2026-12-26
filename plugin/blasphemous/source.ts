@@ -13,7 +13,7 @@ import { Finds, FOUND_QUERY, type Found } from './found.js';
 import { heldCounts, isKnownItem } from './items.js';
 import { LEVERS_QUERY, Opened, OPENED_QUERY, type OpenedNow } from './opened.js';
 import { LOCATION_ID } from './map.js';
-import { GAME_ID } from './pack.js';
+import { GAME_ID } from './game-id.js';
 import { metFlag, PEOPLE } from './people.js';
 import { STORY_MARKS } from './story.js';
 import { SHRINES } from './shrines.js';
