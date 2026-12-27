@@ -1,11 +1,12 @@
 import { themeFromSeeds, type Catalogue, type GamePack, type PinCategory } from '@gameslate/sdk';
+import { REACHED_SET } from './areas.js';
 import { BOSS_MISSIONS, BOSS_SECTION } from './boss-missions.js';
 import { CHIPS } from './chips.js';
 import { describeSave } from './facts.js';
 import { CHERUB_COUNTER, CHERUB_SET } from './cherubs.js';
 import { VITAL_COUNTERS, VITAL_LAYOUT } from './counters.js';
 import { COVERED_SET } from './covered.js';
-import { ENEMY_GUIDE } from './enemies.js';
+import { ENEMY_LIST } from './enemy-list.js';
 import { EXPLORED_SET } from './explored.js';
 import {
     CARRIED_COUNTERS,
@@ -15,7 +16,7 @@ import {
     ITEM_GUIDE,
 } from './items.js';
 import { GAME_ID } from './game-id.js';
-import { MANUAL } from './manual.js';
+import { MANUAL, MANUAL_PAGES } from './manual.js';
 import { LOGO_ICON_ID } from './logo.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
 import { QUEST_SECTIONS, QUESTS } from './quests.js';
@@ -37,13 +38,15 @@ const catalogue: Catalogue = {
     items: CARRIED_ITEMS,
     itemGuide: ITEM_GUIDE,
     counters: [...VITAL_COUNTERS, ...CARRIED_COUNTERS, CHERUB_COUNTER],
-    flagSets: [EXPLORED_SET, COVERED_SET],
+    flagSets: [EXPLORED_SET, COVERED_SET, REACHED_SET],
     inventoryLayouts: [VITAL_LAYOUT, ...CARRIED_LAYOUTS],
     missions: [...QUESTS, ...BOSS_MISSIONS],
     missionSections: [...QUEST_SECTIONS, BOSS_SECTION],
     walkthrough: WALKTHROUGH,
     collectibles: [...CARRIED_SETS, CHERUB_SET],
-    reference: [...MANUAL, ENEMY_GUIDE],
+    reference: [...MANUAL],
+    manual: MANUAL_PAGES,
+    actorNotes: ENEMY_LIST,
     chips: CHIPS,
     pinRules: [],
     pinCategories,

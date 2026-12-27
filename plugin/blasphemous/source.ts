@@ -1,7 +1,8 @@
 import type { EnemyActor, GameState, MonoFound, MonoQuery, Position3D } from '@gameslate/sdk';
 import type { GameMemory, GamePlugin } from '@gameslate/sdk/plugin';
 import { finished, Steady } from '../unity/steady.js';
-import type { MapCell } from './cell-map.js';
+import { REACHED_SET, reachedSet } from './areas.js';
+import { zoneOf, type MapCell } from './cell-map.js';
 import { BOSSES } from './bosses.js';
 import { CHERUB_COUNTER, CHERUBS } from './cherubs.js';
 import { COVERED_SET, coveredSet } from './covered.js';
@@ -198,7 +199,12 @@ function reader(memory: GameMemory): () => Omit<GameState, 'provenance'> {
             ...save,
             flagSets: {
                 ...covered(live?.explored ?? [], found ? withOpened(found, open) : null),
-                ...(live ? { [EXPLORED_SET]: exploredSet(live.explored) } : {}),
+                ...(live
+                    ? {
+                          [EXPLORED_SET]: exploredSet(live.explored),
+                          [REACHED_SET]: reachedSet(live.explored.map(c => zoneOf(c.room))),
+                      }
+                    : {}),
             },
             ...(now || counters ? { counters: { ...now, ...counters } } : {}),
         };

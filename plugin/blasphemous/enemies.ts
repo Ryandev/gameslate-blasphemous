@@ -1,4 +1,3 @@
-import { type Catalogue } from '@gameslate/sdk';
 import type { SpriteIcon } from './sprite-icons.js';
 
 /*
@@ -100,18 +99,3 @@ export const ENEMY_ICONS: readonly SpriteIcon[] = ENEMIES.map(e => ({
     scene: e.scene,
     ...(e.sheet === undefined ? {} : { sheet: e.sheet }),
 }));
-
-export const ENEMY_GUIDE: Catalogue['reference'][number] = {
-    id: 'enemies',
-    title: 'Enemies',
-    intro: 'Each is named once you have killed one.',
-    slots: { columns: 4 },
-    entries: ENEMIES.map(e => ({
-        id: enemyKey(e),
-        title: e.name,
-        icon: enemyKey(e),
-        revealWhen: { flag: enemyKey(e) },
-        /* in colour once killed, where spoilers show them all */
-        done: { flag: enemyKey(e) },
-    })),
-};

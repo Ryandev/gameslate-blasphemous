@@ -354,27 +354,10 @@ interface HowTo {
     readonly id: string;
     readonly title: string;
     readonly summary: string;
-    readonly rows?: ReadonlyArray<{ readonly label: string; readonly detail: string }>;
     readonly notes?: readonly string[];
 }
 
 export const HOW_TO: readonly HowTo[] = [
-    {
-        id: 'buttons',
-        title: 'The pad’s buttons',
-        summary: 'For an Xbox pad first, then a PlayStation one.',
-        rows: [
-            { label: 'Move', detail: 'Left stick' },
-            { label: 'Jump', detail: 'A · Cross' },
-            { label: 'Attack', detail: 'X · Square' },
-            { label: 'Dodge', detail: 'RT · R2' },
-            { label: 'Parry', detail: 'RB · R1' },
-            { label: 'Drink a Bile Flask', detail: 'LB · L1' },
-            { label: 'Say a prayer', detail: 'LT · L2' },
-            { label: 'Ranged attack, once learnt', detail: 'B · Circle' },
-            { label: 'Talk, kneel, open', detail: 'Y · Triangle' },
-        ],
-    },
     {
         id: 'parry',
         title: 'Parrying',
@@ -429,5 +412,93 @@ export const HOW_TO: readonly HowTo[] = [
         title: 'Starting again',
         summary: 'After an ending, the same save can go round again: what you carried comes along, and enemies hit harder.',
         notes: ['Some people, and some fights, are only there from the second time on.'],
+    },
+];
+
+/** What a button does, and which it is on each pad (the core's ids for them). */
+interface Button {
+    readonly label: string;
+    readonly detail: string;
+    readonly xbox: string;
+    readonly ps: string;
+}
+
+export const BUTTONS: readonly Button[] = [
+    { label: 'Jump', detail: 'Off the ground, and up through the thin ledges.', xbox: 'A', ps: 'Cross' },
+    { label: 'Attack', detail: 'Strikes with Mea Culpa, your sword.', xbox: 'X', ps: 'Square' },
+    { label: 'Dodge', detail: 'Slides you along the ground, out of a blow’s way.', xbox: 'RT', ps: 'R2' },
+    { label: 'Parry', detail: 'Press it just before a blow lands.', xbox: 'RB', ps: 'R1' },
+    { label: 'Drink a Bile Flask', detail: 'Heals you, but takes a moment.', xbox: 'LB', ps: 'L1' },
+    { label: 'Say a prayer', detail: 'The one you wear, for some of your fervour.', xbox: 'LT', ps: 'L2' },
+    { label: 'Ranged attack', detail: 'Once you have learnt it.', xbox: 'B', ps: 'Circle' },
+    { label: 'Talk, kneel, open', detail: 'Whatever is in front of you.', xbox: 'Y', ps: 'Triangle' },
+];
+
+/** What each relic does, by the game's id; told once it is found. The number is what Inventory calls it by. */
+export const RELIC_TEXT = {
+    RE01: { title: 'Relic 1: ground of blood', summary: 'Red spots that float in the air become ledges to stand on.' },
+    RE02: { title: 'Relic 2: the bell for secrets', summary: 'You hear a chime in a room with a hidden place.' },
+    RE03: { title: 'Relic 3: sure feet in mud', summary: 'You walk through mud as if it were firm ground.' },
+    RE04: { title: 'Relic 4: words of the dead', summary: 'You can listen to the bodies that lie about Cvstodia.' },
+    RE05: { title: 'Relic 5: a soft fall', summary: 'You can drop into a pit and live: you land in the room below.' },
+    RE07: { title: 'Relic 7: safe breath', summary: 'Poisonous fog does you no harm.' },
+    RE10: { title: 'Relic 10: roots that wake', summary: 'Sleeping roots grow as you come near, to climb or to cross by.' },
+} as const satisfies Record<string, { title: string; summary: string }>;
+
+/** What bars a way, and what it takes: a relic, or something in the words' own. */
+interface Barrier {
+    readonly id: string;
+    readonly title: string;
+    readonly summary: string;
+    readonly notes?: readonly string[];
+    readonly relic?: keyof typeof RELIC_TEXT;
+    readonly needsText?: string;
+}
+
+export const BARRIERS: readonly Barrier[] = [
+    {
+        id: 'blood',
+        title: 'Red spots in the air',
+        summary: 'Ledges, for whoever wears the right relic. It lies where you woke, in the Brotherhood, behind a locked door.',
+        notes: ['A trader in Mercy Dreams sells the key to that door.'],
+        relic: 'RE01',
+    },
+    {
+        id: 'fog',
+        title: 'Poisonous fog',
+        summary: 'It eats at your health while you stand in it. The relic against it is in Grievance Ascends.',
+        relic: 'RE07',
+    },
+    {
+        id: 'roots',
+        title: 'Roots on a wall',
+        summary: 'With the right relic they grow into something to climb, or a bridge.',
+        notes: ['It is the reward of an errand, for somebody in Grievance Ascends who asks for three gifts.'],
+        relic: 'RE10',
+    },
+    {
+        id: 'mud',
+        title: 'Deep mud',
+        summary: 'It slows you to a crawl. A pilgrim you meet on the road can lead you to the relic for it.',
+        relic: 'RE03',
+    },
+    {
+        id: 'pits',
+        title: 'Pits with no floor',
+        summary: 'A fall kills you, unless you wear the relic you get for freeing twenty Children of Moonlight.',
+        relic: 'RE05',
+    },
+    {
+        id: 'gates',
+        title: 'Gates, ladders and levers',
+        summary: 'Many are shortcuts that only open from the far side: go round once, and the way back is short.',
+        notes: ['Most have a pin on the Map once you have been near, and its card says how each opens.'],
+        needsText: 'Its own lever, or the other side',
+    },
+    {
+        id: 'walls',
+        title: 'Walls that break',
+        summary: 'Some hide a room or a thing to find. Hit whatever looks cracked or out of place.',
+        needsText: 'Your sword',
     },
 ];

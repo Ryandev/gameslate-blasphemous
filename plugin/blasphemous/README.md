@@ -41,7 +41,7 @@ panels:
     main: true
     side: true
     collectibles: true
-  reference: [backstory, story_so_far, people, bosses, how_to_play, enemies]
+  reference: [backstory, story_so_far, people, bosses, controls, how_to_play, relics_found, barriers, endings, enemies]
   timelines: false
   ai:
     stateFacts: true
@@ -60,7 +60,7 @@ panels:
    to `~/.local/bin/gameslate run -- %command%`. The first time, GameSlate asks "Read
    Blasphemous?": answer Allow, on the PC or a paired device. The maps and Reference's backstory work without it.
 3. **After an update that adds places to the Map**, build the maps again from the cog: the pins of Main Quests
-   are in the maps, so those built before have none.
+   and Reference's enemies are built with them, so until then neither is there.
 
 ## Builds & Asset Extraction
 
@@ -78,7 +78,8 @@ names (all but the enemies') are built on the player's PC from their own
   stops a part at 10 minutes of its own time.
 - **The logo** in the header, from the title screen.
 - **The items' pictures**, from the sheet the game's own inventory draws them from.
-- **The enemies' pictures**, a sprite of each standing, from the game's shared files.
+- **The enemies' pictures**, a sprite of each standing, from the game's shared files, and the regions each waits in, from
+  the points in the rooms' scenes that make one (`enemy-notes.ts`; **untested on the game's own files**).
 - **The people's and the bosses' pictures**, a sprite of each, from the same files or those of the room they
   are in (`portraits.ts`).
 - **The names** of regions, items and bosses, from the game's English text tables. The enemies' names
@@ -178,18 +179,20 @@ what I've found" hides them until they're marked done.
   errand opens once you have met its person, and ticks by the gift that ends it or by the marks their rooms ask for. An unbeaten boss isn't named unless spoilers are set to
   show everything. Reference has the names of all.
 
-- **Reference** starts as the game's manual would: the backstory; the story so far; the people; the bosses; and
-  how to play, with the pad's buttons. The backstory and how to play are there from the start. Each part
-  of the story opens when the save has the mark of it, each person once you have met them, each boss once
-  you have beaten them, with their pictures (`manual.ts`, `story.ts`; **unproved in play**). The endings
+- **Reference** is the game's manual, a page for each part (`manual.ts`, `manual-text.ts`; **unproved in play**):
+  **Story**, the backstory and then each part as your save reaches it; **Characters**, each once you have met them, and
+  **Bosses**, each once you have beaten them, with their pictures; **Controls**, an Xbox or a PlayStation pad with what
+  each button does; **How to play**; **Relics**, what each you have found does; **What opens the way**, what each kind of
+  barrier needs and whether you have it; and, once the rooftops' last guard is behind you, **How it ends**. The endings
   GameSlate can't tell stay "?" until you reveal them.
 - **Chat** knows the region you are in, by the map; your health, fervour and counts; how far the story has got, whom you
   have met and beaten; and what Main Quests says is next, with the way to it (`facts.ts`). It offers to be asked what the
   save makes useful: which Humiliation first, how to lose your guilt, the way to the next place, how to get stronger, and what
   to finish before the end (`chips.ts`). It is told of nobody you haven't met or beaten (**unproved in play**).
-- **The enemies** come last in Reference: the 51 kinds of enemy the game counts for its achievement for killing one of each,
-  with their pictures. One is named once the save says you have killed one (**unproved in play**), or with
-  spoilers set to show everything. The game shows no names for them: these are the words its own files use.
+- **Enemies** is a page of Reference too: the 51 kinds of enemy the game counts for its achievement for killing one of each,
+  with their pictures and the regions each waits in. Pick a region you have been to, to see those you know there. One is named once the save says you
+  have killed one (**unproved in play**), or with spoilers set to show everything. The game shows no names for them: these
+  are the words its own files use.
 
 ## Limitations
 
@@ -226,7 +229,10 @@ what I've found" hides them until they're marked done.
   Canvas until it comes off the wall, and Damned, both kinds of Wakeful Alcove and a turret of Mourning and Havoc until hurt.
 - **Not shown:** the bars of Tres Angustias, Isidora, four of the Amanecidas and the Last Son of the Miracle: their
   rooms are on no map, so there is nowhere to draw them.
-- **Not shown:** in Reference, where an enemy is found, its health, and the few enemies the game doesn't count.
+- **Not shown:** in Reference, an enemy's health, the few enemies the game doesn't count, and the region of a kind that no room
+  makes by itself, such as one another enemy throws: its card says none, and picking a region leaves it out.
+- **Not shown:** in Reference, a relic by its own name (it is "Relic 1", as in Inventory), and a picture of the game's screen
+  with its parts explained.
 - **Not shown:** the errands of Tirso and Nacimiento, and which bones or remains you have handed over: no mark of
   the save's is proved to say how far they are. Reference tells of them once you have met them, and Tirso's herbs
   are best brought before each boss.
@@ -237,7 +243,7 @@ what I've found" hides them until they're marked done.
   two gates or drops three ladders, one of them is pinned.
 - **Not shown:** the small lifts inside the prison's riddle rooms.
 - **Not shown:** where Isidora is fought: no door on the map leads straight to that room.
-- **Not shown:** in How to Play, the buttons for the map, the inventory and the pause menu, and for letting go of
+- **Not shown:** in Controls, the buttons for the map, the inventory and the pause menu, and for letting go of
   a ledge: the game's own pad settings and the players' guides don't agree on them. A keyboard's keys aren't there either.
 - **Not shown:** on the Outline, a hidden place's walls and floors, even once you've found it or with
   spoilers set to show everything. The app has no way yet to hold ground back without drawing fog where

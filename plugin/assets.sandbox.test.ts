@@ -44,6 +44,7 @@ const OUTPUTS = [
     ...[...ENEMIES.filter(e => e.scene === null), ...ENEMIES.filter(e => e.scene !== null)].map(
         e => `image:${enemyKey(e)}`,
     ),
+    'notes:enemies',
     /* each picture brings the place again, so that the app looks for it (BLAS-27) */
     'location:cvstodia',
     'image:d31z01',

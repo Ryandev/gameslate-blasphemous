@@ -4,6 +4,7 @@ import { isUnityArchive } from '../unity/bundle.js';
 import { UnityGame } from '../unity/game-files.js';
 import { DATA_FILE, gameFileIn, readCellMap, zoneOf } from './cell-map.js';
 import { ENEMY_ICONS } from './enemies.js';
+import { buildEnemyNotes } from './enemy-notes.js';
 import { PORTRAITS } from './portraits.js';
 import { buildSpriteIcons } from './sprite-icons.js';
 import { buildLists } from './lists.js';
@@ -116,7 +117,7 @@ export function blasphemousExtractor(): AssetExtractor {
                     { id: MAP, label: 'The map of Cvstodia', locations: [LOCATION_ID] },
                     { id: LOGO, label: 'The title logo' },
                     { id: ITEMS, label: 'What you can carry, and the bosses’ names' },
-                    { id: ENEMIES, label: 'The enemies’ pictures' },
+                    { id: ENEMIES, label: 'The enemies’ pictures, and where they are' },
                     { id: PEOPLE, label: 'The people’s and the bosses’ pictures' },
                     ...listPictures(open(file).game),
                 ],
@@ -129,7 +130,11 @@ export function blasphemousExtractor(): AssetExtractor {
             const source = open(file);
             if (id === MAP) return buildMap(source);
             if (id === ITEMS) return buildLists(source.game, source.world);
-            if (id === ENEMIES) return buildSpriteIcons(source.game, ENEMY_ICONS);
+            if (id === ENEMIES)
+                return [
+                    ...buildSpriteIcons(source.game, ENEMY_ICONS, 'actor'),
+                    buildEnemyNotes(source.game),
+                ];
             if (id === PEOPLE) return buildSpriteIcons(source.game, PORTRAITS);
             if (id === LOGO) return buildLogo(source.game);
             guard(id.startsWith(PICTURE), () => `there is no asset "${id}"`);

@@ -1,19 +1,26 @@
-import type { Condition, ReferenceEntry, ReferenceSection } from '@gameslate/sdk';
+import type { Condition, Manual, ReferenceEntry, ReferenceSection } from '@gameslate/sdk';
 import { need } from '../unity/need.js';
 import { BOSSES } from './bosses.js';
 import {
     BACKSTORY,
+    BARRIERS,
     BOSS_TEXT,
+    BUTTONS,
     HOW_TO,
     LAST_BOSSES,
     PEOPLE_TEXT,
+    RELIC_TEXT,
     STORY_TEXT,
     type BossText,
     type ManualText,
 } from './manual-text.js';
+import { ENEMY_LIST } from './enemy-list.js';
+import { foundFlag } from './found-flag.js';
+import { itemIcon } from './items.js';
+import { LOGO_ICON_ID } from './logo.js';
 import { metFlag, PEOPLE } from './people.js';
 import { portraitOf } from './portraits.js';
-import { STORY } from './story.js';
+import { PAST_THE_LAST_GUARD, STORY } from './story.js';
 
 /*
  * Reference as the game's manual would read (manual-text.ts has the words): each part of the
@@ -37,13 +44,17 @@ export const STORY_REACH: ReadonlyArray<readonly [keyof typeof STORY_TEXT, Condi
     ['masks', { any: ['bejeweled', 'blindbaby', 'quirce'].map(BEATEN) }],
     ['legion', BEATEN('crisanta')],
     ['throne', LAST],
-    ['climb', { flag: STORY.climb.id }],
-    ['sink', NOTHING_SAYS('sink')],
-    ['wills', NOTHING_SAYS('wills')],
     ['miriam', { flag: metFlag('miriam') }],
     ['visage', { flag: metFlag('fourth_visage') }],
     ['dawn', { flag: metFlag('jibrael') }],
     ['laudes', BEATEN('laudes')],
+];
+
+/** The endings, of which the save has a mark for one. */
+const ENDINGS: ReadonlyArray<readonly [keyof typeof STORY_TEXT, Condition]> = [
+    ['climb', { flag: STORY.climb.id }],
+    ['sink', NOTHING_SAYS('sink')],
+    ['wills', NOTHING_SAYS('wills')],
 ];
 
 /* the people the save keeps no mark of talking to, by the point of the story they come in at */
@@ -87,6 +98,11 @@ const bossEntry = (id: string, { title, summary, where }: BossText, when: Condit
     done: when,
 });
 
+const PADS = [
+    { pad: 'xbox', title: 'Xbox pad' },
+    { pad: 'ps', title: 'PlayStation pad' },
+] as const;
+
 export const MANUAL: readonly ReferenceSection[] = [
     {
         id: 'backstory',
@@ -97,7 +113,7 @@ export const MANUAL: readonly ReferenceSection[] = [
         id: 'story_so_far',
         title: 'The Story So Far',
         badge: '',
-        intro: 'Each part opens once your save has reached it. GameSlate can’t tell when you have seen some of the endings: those are yours to reveal.',
+        intro: 'Each part opens once your save has reached it.',
         entries: STORY_REACH.map(([id, when]) => told(`part_${id}`, STORY_TEXT[id], when)),
     },
     {
@@ -126,14 +142,80 @@ export const MANUAL: readonly ReferenceSection[] = [
         ],
     },
     {
+        id: 'controls',
+        title: 'Controls',
+        badge: '',
+        intro: 'The left stick walks. These are the buttons as the game sets them.',
+        /* an entry with a pad of its own is a set the page switches to */
+        entries: PADS.map(({ pad, title }) => ({
+            id: `pad_${pad}`,
+            title,
+            pad,
+            rows: BUTTONS.map(({ label, detail, [pad]: button }) => ({ label, detail, buttons: [button] })),
+        })),
+    },
+    {
         id: 'how_to_play',
         title: 'How to Play',
-        entries: HOW_TO.map(({ id, title, summary, rows, notes }) => ({
+        badge: '',
+        entries: HOW_TO.map(({ id, title, summary, notes }) => ({
             id: `how_${id}`,
             title,
             summary,
-            ...(rows ? { rows: rows.map(row => ({ ...row })) } : {}),
             ...(notes ? { notes: [...notes] } : {}),
         })),
     },
+    {
+        id: 'relics_found',
+        title: 'Relics',
+        badge: '',
+        intro: 'What each relic you have found does, while you wear it. You can wear three.',
+        entries: Object.entries(RELIC_TEXT).map(([id, text]) => ({
+            id: `relic_${id.toLowerCase()}`,
+            ...text,
+            icon: itemIcon(id),
+            when: { has: id },
+            done: { has: id },
+            /* it names the item, so it is held back just as the item's name is */
+            revealWhen: { flag: foundFlag(id) },
+        })),
+    },
+    {
+        id: 'barriers',
+        title: 'What opens the way',
+        badge: '',
+        intro: 'A relic works only while you wear it. Once you have found the one a way needs, it says so here.',
+        entries: BARRIERS.map(({ id, title, summary, notes, relic, needsText }) => ({
+            id: `way_${id}`,
+            title,
+            summary,
+            ...(notes ? { notes: [...notes] } : {}),
+            ...(relic ? { needs: [relic] } : {}),
+            ...(needsText ? { needsText } : {}),
+        })),
+    },
+    {
+        id: 'endings',
+        title: 'How It Ends',
+        badge: '',
+        intro: 'GameSlate can tell only one of the endings from your save. The others are yours to reveal.',
+        entries: ENDINGS.map(([id, when]) => told(`part_${id}`, STORY_TEXT[id], when)),
+    },
 ];
+
+/** Reference as the game's manual, page by page, in the order of the other games' (BLAS-34). */
+export const MANUAL_PAGES: Manual = {
+    logo: LOGO_ICON_ID,
+    sections: [
+        { id: 'story', title: 'Story', kind: 'story', ref: 'backstory', soFar: 'story_so_far' },
+        { id: 'characters', title: 'Characters', kind: 'people', ref: 'people' },
+        { id: 'controls', title: 'Controls', kind: 'controls', ref: 'controls' },
+        /* folded cards: this kind must name a pad, and draws none when no row here has a button */
+        { id: 'how_to_play', title: 'How to play', kind: 'controls', pad: 'xbox', ref: 'how_to_play' },
+        { id: 'relics', title: 'Relics', kind: 'items', ref: 'relics_found' },
+        { id: 'enemies', title: 'Enemies', kind: 'bestiary', ref: ENEMY_LIST.reference.id },
+        { id: 'bosses', title: 'Bosses', kind: 'items', ref: 'bosses' },
+        { id: 'ways', title: 'What opens the way', kind: 'obstacles', ref: 'barriers' },
+        { id: 'endings', title: 'How it ends', kind: 'items', ref: 'endings', revealWhen: PAST_THE_LAST_GUARD },
+    ],
+};

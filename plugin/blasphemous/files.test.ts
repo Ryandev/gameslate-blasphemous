@@ -1,6 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { guard, isValidAssetOutput, type AssetOutput, type InputFile } from '@gameslate/sdk';
+import {
+    actorFilterEntryProblems,
+    ActorNotesFileSchema,
+    guard,
+    isValidAssetOutput,
+    type AssetOutput,
+    type InputFile,
+} from '@gameslate/sdk';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { componentsOf, UnityGame } from '../unity/game-files.js';
 import { need } from '../unity/need.js';
@@ -11,7 +18,10 @@ import { Scene } from '../unity/scene.js';
 import { CLASS, type SerializedFile } from '../unity/serialized-file.js';
 import { readSpriteRenderer } from '../unity/sprite-renderer.js';
 import { Sprites } from '../unity/sprite.js';
-import { ENEMIES } from './enemies.js';
+import { AREAS } from './areas.js';
+import { ENEMIES, findEnemy } from './enemies.js';
+import { ENEMY_LIST } from './enemy-list.js';
+import { enemyNotes, readEnemyZones, scriptsOfSpawn, startOf } from './enemy-notes.js';
 import { ARENAS, BOSSES } from './bosses.js';
 import { GATES } from './gates.js';
 import { CHERUBS } from './cherubs.js';
@@ -497,6 +507,25 @@ describe.runIf(DATA)("the player's files", () => {
         expect([...early]).toEqual([]);
     }, FILES_TIMEOUT_MS);
 
+    it('put each enemy in regions the list offers, all but those nothing makes by itself (BLAS-55)', () => {
+        const zones = readEnemyZones(game);
+        const offered = new Set(AREAS.map(a => a.zone));
+        expect([...zones.values()].flatMap(z => [...z]).filter(z => !offered.has(z))).toEqual([]);
+        const without = ENEMIES.filter(e => !zones.has(e.id)).map(e => e.id);
+        expect(without).toEqual(['EN06', 'EN10', 'EN28', 'EV05', 'EV27'].filter(id => findEnemy(id)));
+        const file = ActorNotesFileSchema.parse(enemyNotes(zones));
+        expect(actorFilterEntryProblems(ENEMY_LIST.reference.filters, file)).toEqual([]);
+    }, FILES_TIMEOUT_MS);
+
+    it('call each region what the list does (BLAS-55)', () => {
+        const names = readNames(game);
+        expect(AREAS.map(a => names.zone(a.zone).toLowerCase())).toEqual(
+            AREAS.map(a => a.name.toLowerCase()),
+        );
+        const zones = new Set(readCellMap(game).map(c => zoneOf(c.room)));
+        expect([...zones].sort()).toEqual(AREAS.map(a => a.zone).sort());
+    }, FILES_TIMEOUT_MS);
+
     it('draw each enemy by its own sheet of sprites (BLAS-28)', () => {
         /* its prefab's sprite and its picture are poses of one thing, so named alike */
         const kindOf = (sprite: string) => sprite.split('_')[0];
@@ -554,9 +583,6 @@ const LIVING_NOT_ENEMIES = [
     'TargetedProjectile',
 ];
 
-/* where a spawn point's own fields name the prefab it makes */
-const PREFAB_AT = 56;
-
 /* the kinds no controller walks that can show */
 const FLOATERS = { ...DRAWN, ...POSES };
 /* the chained seraph (EV27), whose own object hangs inside the one that is made */
@@ -568,28 +594,11 @@ function enemyOf(
     file: SerializedFile,
     spawn: number,
 ): { kind: string; isWalked: boolean } | null {
-    const r = game.fields({ file, id: spawn });
-    r.skip(PREFAB_AT);
-    const ref = r.ref();
-    if (ref.id === 0) return null;
-    const prefab = game.follow(file, ref);
-    const parts = componentsOf(prefab.file.reader(prefab.id))
-        .map(part => game.follow(prefab.file, part))
-        .filter(part => part.file.classOf(part.id) === CLASS.monoBehaviour)
-        .map(part => ({ part, script: game.scriptName(part.file, part.id) ?? '' }));
+    const parts = scriptsOfSpawn(game, file, spawn);
+    if (parts === null) return null;
     const isWalked = parts.some(p => p.script.endsWith('.PlatformCharacterController'));
     const ids = parts.map(p => startOf(game.fields(p.part))).filter(id => id && ID.test(id));
     return { kind: ids[0] ?? NESTED, isWalked };
-}
-
-/* the next field as a string; null where it is something else, in a script that is no enemy's */
-function startOf(r: ByteReader): string | null {
-    try {
-        return r.string();
-    } catch {
-        /* Recovered: not an enemy, so it has no id to check. */
-        return null;
-    }
 }
 
 /* an enemy's own fields start with its id */

@@ -203,9 +203,14 @@ live parts are, and seen in the same play, but for guilt.
   the game never takes back, or by the marks the rooms ask for; no step rests on a thing that is given away. The
   Children of Moonlight and the bones have a row each, by their count. A boss off the main way says what its fight
   needs first. An errand the save can't tell the end of has no row, and the section says where those are.
-- **BLAS-34** Reference reads like the game's manual: Backstory, The Story So Far, People, Bosses, How to
-  Play (the pad's buttons, for both kinds of pad), then the enemies. The backstory and how to play are
-  there from the start.
+- **BLAS-34** Reference is the game's manual, page by page, as the other games' are: Story (the backstory, then the
+  story so far), Characters, Controls, How to play, Relics, Enemies, Bosses, What opens the way, How it ends. The backstory,
+  the buttons, how to play and what opens the way are there from the start; the endings' page waits until the last guard
+  is behind the player.
+- **BLAS-53** Controls draws the pad with what each button does, an Xbox pad or a PlayStation one, whichever is picked:
+  both have every button, at the same place.
+- **BLAS-54** Relics says what each relic does, one only once it is held. What opens the way says what each kind of
+  barrier needs, a relic by GameSlate's name for it once it is found and "?" before, and which are open to the player now.
 - **BLAS-35** Each part of the story, person and boss opens by the save's own mark of having got there, met
   them or beaten them, and not before; no heading, count or text that is always there names one. An
   ending the save has no mark of is left for the player to reveal. In the main menu none is open.
@@ -214,5 +219,7 @@ live parts are, and seen in the same play, but for guilt.
 - **BLAS-28** Reference lists the enemies the game itself counts, each with its picture, built from the
   player's own files. Below the spoiler level that shows everything one is named, and pictured, only
   once the save says the player has killed one of its kind.
+- **BLAS-55** Each says which regions it waits in, by the points in the rooms' own scenes that make one, and the
+  list can be cut down to one region, of those the game's own map shows some of. One that nothing makes by itself says no region, rather than a guess.
 - **BLAS-20** In the main menu, or when the save can't be read, none of this is said to be missing:
   it is not known.

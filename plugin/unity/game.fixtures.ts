@@ -94,7 +94,7 @@ function rendererHead(gameObject: number, look: { material?: number; on?: boolea
 }
 type Order = readonly [layer: number, order: number];
 /* the resources' file, as every scene numbers it */
-const RESOURCES = 2;
+export const RESOURCES = 2;
 
 export interface FakeSprite {
     readonly order?: Order;
@@ -146,6 +146,11 @@ export class FakeGame {
         const id = this.add(this.resources, thing, 0).gameObject;
         this.resourceNames.push({ name, id });
         return this;
+    }
+
+    /** A prefab among the resources that no name loads: its object's id there. */
+    prefab(components: readonly Component[]): number {
+        return this.add(this.resources, { components }, 0).gameObject;
     }
 
     /** What `Resources.Load(name)` gives: a ScriptableObject. */

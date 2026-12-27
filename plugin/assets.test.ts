@@ -13,6 +13,6 @@ it('takes none of the app’s words into the map builder, which a change of one 
     });
     const files = Object.keys(metafile.inputs).map(f => path.basename(f));
     expect(files).toContain('extractor.ts');
-    const words = ['pack.ts', 'manual-text.ts', 'manual.ts', 'walkthrough.ts', 'boss-missions.ts'];
+    const words = ['pack.ts', 'manual-text.ts', 'manual.ts', 'walkthrough.ts', 'boss-missions.ts', 'enemy-list.ts'];
     expect(files.filter(f => words.includes(f))).toEqual([]);
 });

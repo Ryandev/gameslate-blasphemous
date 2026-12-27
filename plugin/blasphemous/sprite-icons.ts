@@ -27,7 +27,12 @@ function fileWith(game: UnityGame, scenes: ReadonlyMap<string, number>, { scene 
     return game.file(`sharedassets${level}.assets`);
 }
 
-export function buildSpriteIcons(game: UnityGame, icons: readonly SpriteIcon[]): AssetOutput[] {
+/** `purpose`: 'actor' for those the list of enemies draws. */
+export function buildSpriteIcons(
+    game: UnityGame,
+    icons: readonly SpriteIcon[],
+    purpose: 'icon' | 'actor' = 'icon',
+): AssetOutput[] {
     const sprites = new Sprites(game);
     const scenes = roomScenes(game);
     const byFile = new Map<SerializedFile, SpriteIcon[]>();
@@ -45,7 +50,7 @@ export function buildSpriteIcons(game: UnityGame, icons: readonly SpriteIcon[]):
             guard(picture !== undefined, () => `no sprite ${sprite}`);
             guard(another === undefined, () => `more than one sprite ${sprite}`);
             const { width, height, pixels } = trimmed(sprites.read(picture));
-            return { kind: 'image', id: icon, purpose: 'icon', width, height, pixels, encoding: ICON };
+            return { kind: 'image', id: icon, purpose, width, height, pixels, encoding: ICON };
         });
     });
 }

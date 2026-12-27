@@ -285,6 +285,6 @@ export const QUEST_SECTIONS: NonNullable<Catalogue['missionSections']> = [
     { section: SPREAD_SECTION, note: 'Count up as you find them, wherever you are.' },
     {
         section: PEOPLE_SECTION,
-        note: 'Each opens once you have met them. A few people’s errands leave no mark in the save, so they aren’t here: see People in Reference.',
+        note: 'Each opens once you have met them. A few people’s errands leave no mark in the save, so they aren’t here: see Characters in Reference.',
     },
 ];

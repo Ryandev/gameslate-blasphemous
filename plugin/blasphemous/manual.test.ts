@@ -1,6 +1,9 @@
 import {
     createEvaluationContext,
     evaluate,
+    manualProblems,
+    manualReachProblems,
+    padProblems,
     referenceFound,
     spoilerView,
     type GameState,
@@ -11,6 +14,7 @@ import { describe, expect, it } from 'vitest';
 import { UnityGame } from '../unity/game-files.js';
 import { need } from '../unity/need.js';
 import { BOSSES } from './bosses.js';
+import { CARRIED, itemIcon, itemIds } from './items.js';
 import { pack } from './pack.js';
 import { PEOPLE } from './people.js';
 import { PORTRAITS } from './portraits.js';
@@ -21,7 +25,7 @@ import { fakePortraits } from './world.fixtures.js';
 
 const section = (id: string): ReferenceSection =>
     need(pack.catalogue.reference.find(s => s.id === id), () => `no section ${id}`);
-const MANUAL = ['backstory', 'story_so_far', 'people', 'bosses', 'how_to_play'].map(section);
+const MANUAL = pack.catalogue.reference;
 const textOf = (e: ReferenceEntry) => [
     e.title,
     e.summary ?? '',
@@ -57,27 +61,71 @@ const shown = (id: string, flags: readonly string[], over: Partial<FakeState> = 
 };
 
 describe('Reference as the manual (BLAS-34)', () => {
-    it('has the manual’s parts in a manual’s order, then the enemies', () => {
-        expect(pack.catalogue.reference.map(s => s.id)).toEqual([
-            ...MANUAL.map(s => s.id),
-            'enemies',
+    it('has the pages of the other games’ manuals, in their order', () => {
+        const pages = need(pack.catalogue.manual, 'no manual').sections;
+        expect(pages.map(p => p.title)).toEqual([
+            'Story',
+            'Characters',
+            'Controls',
+            'How to play',
+            'Relics',
+            'Enemies',
+            'Bosses',
+            'What opens the way',
+            'How it ends',
         ]);
+        expect(manualProblems(pack.catalogue)).toEqual([]);
+        expect(manualReachProblems(pack.catalogue)).toEqual([]);
+    });
+
+    it('has no page on how it ends before the last guard is behind the player', () => {
+        const page = need(pack.catalogue.manual?.sections.find(p => p.id === 'endings'), 'no page');
+        const isListed = (flags: readonly string[]) =>
+            evaluate(need(page.revealWhen, 'always there'), saved(flags));
+        expect(isListed(['D09Z01S03_BOSSDEAD'])).toBe('unmet');
+        expect(isListed(['D06Z01S25_BOSSDEAD'])).toBe('met');
     });
 
     it('tells the backstory and how to play from the start', () => {
-        for (const id of ['backstory', 'how_to_play'])
+        for (const id of ['backstory', 'controls', 'how_to_play', 'barriers'])
             expect(shown(id, [])).toEqual(section(id).entries.map(e => e.id));
     });
 
-    it('gives the buttons of both pads in every row', () => {
-        const rows = need(section('how_to_play').entries[0]?.rows, 'no buttons');
-        expect(rows.length).toBeGreaterThan(5);
-        for (const { label, detail } of rows)
-            if (label !== 'Move') expect(detail, label).toMatch(/^(A|B|X|Y|[LR][BT]) · \w+$/);
+    it('has every button on both pads, at the same place on each (BLAS-53)', () => {
+        const sets = section('controls').entries;
+        expect(sets.map(e => e.pad)).toEqual(['xbox', 'ps']);
+        /* the same place by the two makers' names for it */
+        const SAME: Readonly<Record<string, string>> = {
+            A: 'Cross', B: 'Circle', X: 'Square', Y: 'Triangle', LB: 'L1', RB: 'R1', LT: 'L2', RT: 'R2',
+        };
+        const [xbox = [], ps] = sets.map(e => (e.rows ?? []).flatMap(r => r.buttons ?? []));
+        expect([...xbox].sort()).toEqual(Object.keys(SAME).sort());
+        expect(ps).toEqual(xbox.map(b => SAME[b]));
+        expect(padProblems(pack.catalogue.reference)).toEqual([]);
+    });
+
+    it('shows a relic only once it is held, and says which way each opens (BLAS-54)', () => {
+        const relics = section('relics_found').entries;
+        const there = (held: readonly string[]) => {
+            const now = saved([], { held: [...held] });
+            const ctx = createEvaluationContext(pack.catalogue, now);
+            return relics.filter(e => evaluate(need(e.when, e.id), now, ctx) === 'met').map(e => e.id);
+        };
+        expect(there([])).toEqual([]);
+        expect(there(['RE07'])).toEqual(['relic_re07']);
+        const kept = CARRIED.filter(k => k.kind === 'Relic').flatMap(itemIds);
+        expect(relics.map(e => e.icon)).toEqual(kept.map(itemIcon));
+        /* by the name the other pages have for it */
+        const labels = kept.map(id => pack.catalogue.items.find(i => i.id === id)?.label);
+        expect(relics.map(e => e.title.split(':')[0])).toEqual(labels);
+        const needed = section('barriers').entries.flatMap(e => e.needs ?? []);
+        expect([...needed].sort()).toEqual(kept.filter(id => id !== 'RE02' && id !== 'RE04'));
     });
 
     it('tells no bar by its colour: Inventory’s aren’t the game’s', () => {
-        const words = section('how_to_play').entries.flatMap(textOf).join(' ');
+        const words = [...section('controls').entries, ...section('how_to_play').entries]
+            .flatMap(textOf)
+            .join(' ');
         expect(words).toContain('fervour');
         expect(words).not.toMatch(/\b(red|blue|green|yellow|gold)\b/i);
     });
@@ -107,7 +155,7 @@ const PLAYED: ReadonlyArray<readonly [flag: string, ...opens: string[]]> = [
     ['SANTOS_FIRSTCONVERSATION_DONE', 'part_dawn', 'person_jibrael'],
     ['SANTOS_LAUDES_DEFEATED', 'part_laudes', 'ref_boss_laudes'],
 ];
-const GATED = ['story_so_far', 'people', 'bosses'];
+const GATED = ['story_so_far', 'people', 'bosses', 'endings'];
 const START = ['part_awakening', 'person_penitent'];
 
 describe('the story, the people and the bosses (BLAS-35)', () => {
@@ -143,10 +191,8 @@ describe('the story, the people and the bosses (BLAS-35)', () => {
 
     it('leave an ending the save has no mark of to the player', () => {
         const all = PLAYED.map(([flag]) => flag);
-        const open = shown('story_so_far', all);
-        expect(open).not.toContain('part_sink');
-        expect(open).not.toContain('part_wills');
-        const everything = section('story_so_far').entries.map(e => viewOf('all', e, saved([])));
+        expect(shown('endings', all)).toEqual(['part_climb']);
+        const everything = section('endings').entries.map(e => viewOf('all', e, saved([])));
         expect(new Set(everything)).toEqual(new Set(['shown']));
     });
 
