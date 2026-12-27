@@ -179,7 +179,7 @@ export const WALKTHROUGH: Walkthrough = {
                 { any: [PEAKS, ...PAST_THE_MASKS] },
             ),
         ]),
-        chapter('rooftops', 'The Archcathedral Rooftops', [
+        chapter('rooftops', 'Up over the rooftops', [
             fight(
                 'crisanta',
                 'Climb the Archcathedral Rooftops',

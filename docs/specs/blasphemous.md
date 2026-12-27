@@ -189,6 +189,14 @@ live parts are, and seen in the same play, but for guilt.
   until his scene is played, and stands beside himself after. The places of the end are "?" until the last guard is out of the way. A step's pin is there even where no open way leads to it yet, since Missions has said to go.
 - **BLAS-48** A step shows what it is about, by the pictures built from the player's files: the Holy Wound or the
   mask to be won, the gift, or the Penitent One. One that is about nobody but who waits there shows its place alone.
+- **BLAS-49** The chat has the player in the region they stand in, by the game's name for it, as the Map opens it; where
+  the place can't be read it says so and names none.
+- **BLAS-50** The chat is told what the save says is behind the player (the story, the people met, the bosses beaten,
+  the Humiliations and the fights for a mask) and what Main Quests says is next, with the way to it. It is told of nobody not met
+  or not beaten, nothing of the end before it is near, and nothing at all in the main menu. No line of it is one the
+  app would drop for naming something unseen.
+- **BLAS-51** The chat offers questions by what the save says: the Humiliations while none is done, guilt while there is
+  any, the end once the way to it is open. None names what is held back.
 - **BLAS-34** Reference reads like the game's manual: Backstory, The Story So Far, People, Bosses, How to
   Play (the pad's buttons, for both kinds of pad), then the enemies. The backstory and how to play are
   there from the start.

@@ -173,6 +173,8 @@ interface PartSpec {
     readonly id: string;
     readonly name: string;
     readonly rooms: readonly Room[];
+    /** where a player on it is, broadest first; none for the whole map, which nobody is on */
+    readonly levels?: string[];
     /** the zones it is the map of, for finding the player's; the whole map is no zone's */
     readonly zones: readonly string[];
     readonly pins: readonly MapLandmark[];
@@ -180,7 +182,7 @@ interface PartSpec {
     readonly placeNames?: PlaceName[];
 }
 
-function mapPart({ id, name, rooms, zones, pins, ground, placeNames }: PartSpec): MapPart {
+function mapPart({ id, name, levels, rooms, zones, pins, ground, placeNames }: PartSpec): MapPart {
     const fit = fitTo(rooms.flatMap(r => r.slots.map(s => s.to)));
     const isWhole = zones.length === 0;
     return {
@@ -189,6 +191,7 @@ function mapPart({ id, name, rooms, zones, pins, ground, placeNames }: PartSpec)
         layer: {
             id,
             name,
+            ...(levels ? { levels } : {}),
             priority: isWhole ? 0 : 1,
             rooms: zones.map(zoneNumber),
             svg: `maps/${id}.svg`,
@@ -228,6 +231,7 @@ export function buildWorldMap(world: World): WorldMap {
         mapPart({
             id: regionMapId(region),
             name: region.name,
+            levels: [WORLD_NAME, region.name],
             rooms: region.rooms,
             zones: [region.zone],
             pins: regionPins(region, world, ground),

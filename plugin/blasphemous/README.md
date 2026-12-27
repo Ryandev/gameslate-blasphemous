@@ -44,8 +44,8 @@ panels:
   reference: [backstory, story_so_far, people, bosses, how_to_play, enemies]
   timelines: false
   ai:
-    stateFacts: false
-    chips: false
+    stateFacts: true
+    chips: true
     curatedHints: false
     wayfindNudges: false
 ---
@@ -181,7 +181,11 @@ what I've found" hides them until they're marked done.
   of the story opens when the save has the mark of it, each person once you have met them, each boss once
   you have beaten them, with their pictures (`manual.ts`, `story.ts`; **unproved in play**). The endings
   GameSlate can't tell stay "?" until you reveal them.
-- **The enemies** come last in it: the 51 kinds of enemy the game counts for its achievement for killing one of each,
+- **Chat** knows the region you are in, by the map; your health, fervour and counts; how far the story has got, whom you
+  have met and beaten; and what Main Quests says is next, with the way to it (`facts.ts`). It offers to be asked what the
+  save makes useful: which Humiliation first, how to lose your guilt, the way to the next place, how to get stronger, and what
+  to finish before the end (`chips.ts`). It is told of nobody you haven't met or beaten (**unproved in play**).
+- **The enemies** come last in Reference: the 51 kinds of enemy the game counts for its achievement for killing one of each,
   with their pictures. One is named once the save says you have killed one (**unproved in play**), or with
   spoilers set to show everything. The game shows no names for them: these are the words its own files use.
 
@@ -221,7 +225,7 @@ what I've found" hides them until they're marked done.
 - **Not shown:** the bars of Tres Angustias, Isidora, four of the Amanecidas and the Last Son of the Miracle: their
   rooms are on no map, so there is nowhere to draw them.
 - **Not shown:** in Reference, where an enemy is found, its health, and the few enemies the game doesn't count.
-- **Not shown:** quests other than bosses and the Children of Moonlight, and the AI's hints; what is
+- **Not shown:** quests other than bosses and the Children of Moonlight; what is
   equipped, the bile vessels given up for flasks, and boss keys.
 - **Not shown:** that a wall can be broken; levers that can be switched back; gates that open and shut for a
   fight; and one gate in the sewers that stands past the edge of the game's own map. Where one lever opens
@@ -241,6 +245,8 @@ what I've found" hides them until they're marked done.
   both by it, without a picture. The game takes the flag back when you go in to them again, and they close
   until you win or have done the climb.
 - **Not shown:** health as the row of drops one of the penitences makes of it; the bar is right.
+- **Can be wrong:** what the chat says of an item: it is told only GameSlate's number for each, since the names are in the
+  lists built on your PC, and is asked not to guess.
 - **Can be wrong:** the pins of the last two steps stand in the middle of the top of their rooms, not at a thing in them.
 - **Can be wrong:** a New Game Plus starts on The Holy Line, but Main Quests says to leave the Brotherhood until you have
   met the witness there.

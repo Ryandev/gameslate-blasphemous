@@ -1,5 +1,7 @@
-import { themeFromSeeds, type GamePack, type PinCategory } from '@gameslate/sdk';
+import { themeFromSeeds, type Catalogue, type GamePack, type PinCategory } from '@gameslate/sdk';
 import { BOSS_MISSIONS } from './boss-missions.js';
+import { CHIPS } from './chips.js';
+import { describeSave } from './facts.js';
 import { CHERUB_COUNTER, CHERUB_MISSION, CHERUB_SET } from './cherubs.js';
 import { VITAL_COUNTERS, VITAL_LAYOUT } from './counters.js';
 import { COVERED_SET } from './covered.js';
@@ -30,6 +32,21 @@ const pinCategories: PinCategory[] = [
     { id: PIN_CATEGORIES.exits, label: 'Ways out', shownByDefault: true, icon: 'exit' },
 ];
 
+const catalogue: Catalogue = {
+    items: CARRIED_ITEMS,
+    itemGuide: ITEM_GUIDE,
+    counters: [...VITAL_COUNTERS, ...CARRIED_COUNTERS, CHERUB_COUNTER],
+    flagSets: [EXPLORED_SET, COVERED_SET],
+    inventoryLayouts: [VITAL_LAYOUT, ...CARRIED_LAYOUTS],
+    missions: [CHERUB_MISSION, ...BOSS_MISSIONS],
+    walkthrough: WALKTHROUGH,
+    collectibles: [...CARRIED_SETS, CHERUB_SET],
+    reference: [...MANUAL, ENEMY_GUIDE],
+    chips: CHIPS,
+    pinRules: [],
+    pinCategories,
+};
+
 export const pack: GamePack = {
     id: GAME_ID,
     title: 'Blasphemous',
@@ -41,18 +58,6 @@ export const pack: GamePack = {
         ...themeFromSeeds({ base: '#111516', accent: '#ffd488', page: ['#baad75', '#8a8563'] }),
         logo: LOGO_ICON_ID,
     },
-    catalogue: {
-        items: CARRIED_ITEMS,
-        itemGuide: ITEM_GUIDE,
-        counters: [...VITAL_COUNTERS, ...CARRIED_COUNTERS, CHERUB_COUNTER],
-        flagSets: [EXPLORED_SET, COVERED_SET],
-        inventoryLayouts: [VITAL_LAYOUT, ...CARRIED_LAYOUTS],
-        missions: [CHERUB_MISSION, ...BOSS_MISSIONS],
-        walkthrough: WALKTHROUGH,
-        collectibles: [...CARRIED_SETS, CHERUB_SET],
-        reference: [...MANUAL, ENEMY_GUIDE],
-        chips: [],
-        pinRules: [],
-        pinCategories,
-    },
+    catalogue,
+    describeState: state => describeSave(state, catalogue),
 };

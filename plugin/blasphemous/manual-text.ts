@@ -45,7 +45,7 @@ export const STORY_TEXT = {
         notes: ['Your pilgrimage starts on the road outside.'],
     },
     witness: {
-        title: 'Three Humiliations',
+        title: 'What the witness asks',
         summary: 'Three trials lie ahead, in whatever order you like. Each is worth one Holy Wound.',
         notes: [
             'Without all three Wounds, the great church called the Mother of Mothers stays shut, and so does the way to its relic, the Cradle of Affliction.',
@@ -93,10 +93,10 @@ export const STORY_TEXT = {
         ],
     },
     climb: {
-        title: 'The ending with the thorn full grown',
+        title: 'The next Father',
         summary: 'The Penitent One takes Escribar’s place, by dying on his throne.',
         notes: [
-            'Cvstodia has its next Father, and nothing about the Miracle has changed.',
+            'This is the ending with the thorn full grown: Cvstodia has its next Father, and nothing about the Miracle has changed.',
             'But somebody comes for Mea Culpa: Crisanta.',
         ],
     },
