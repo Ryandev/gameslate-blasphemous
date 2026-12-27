@@ -204,7 +204,7 @@ live parts are, and seen in the same play, but for guilt.
   Children of Moonlight and the bones have a row each, by their count; the first is done once its last gift is fetched. A row
   already open says it failed when the save's marks say its end can't be had any more. An errand the save can't tell the end of has no row, and the section says where those are.
 - **BLAS-56** A boss off the main way has a row that says its region, where it is fought, what its fight needs first and
-  "Show on map", from when the game's own map shows some of that region. It has no name until the save says the boss is beaten,
+  "Show on map" (a tomb's once it has risen), from when the game's own map shows some of that region. It has no name until the save says the boss is beaten,
   and the build's labels give it none; before the region is reached it stays "?".
 - **BLAS-34** Reference is the game's manual, page by page, as the other games' are: Story (the backstory, then the
   story so far), Characters, Controls, How to play, Relics, Enemies, Bosses, What opens the way, How it ends. The backstory,

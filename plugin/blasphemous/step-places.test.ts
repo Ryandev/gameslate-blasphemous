@@ -34,7 +34,7 @@ import { readWorld } from './world.js';
  * two screens high.
  */
 const [ROAD, FIRST_FIGHTS, CLIMB] = ['D01Z01S07', 'D07Z01S02', 'D07Z01S03'];
-const TOMB = 'D02Z01S08';
+const [TOMB, HER_ROOM] = ['D02Z01S08', 'D04Z03S02'];
 const [OFF_MAP, DOOR_TO_IT] = ['D03BZ01S01', 'D03Z03S15'];
 const MAIN = ARENAS.filter(a => a.boss.isMain);
 const LIFT = 'D09Z01S06';
@@ -47,6 +47,7 @@ const cells: FakeCell[] = [
     { column: 40, row: 10, room: CLIMB, world: [5000, 11, 20, 11] },
     { column: 42, row: 10, room: CLIMB, world: [5040, 11, 20, 11] },
     { column: 50, row: 9, room: TOMB, world: [6000, 0, 20, 11] },
+    { column: 60, row: 9, room: HER_ROOM, world: [7000, 0, 20, 11] },
 ];
 /* whatever the pack looks for in a room has to be in it: the fight first, then the rest beside it */
 const objectsIn = (room: string) => [
@@ -60,6 +61,7 @@ const logicOf = (room: string, i: number): FakeThing[] => [
 const rooms: Record<string, Room> = {
     [CLIMB]: [[], objectsIn(CLIMB).map((name, n): FakeThing => ({ at: [5003 + n * 3, 2], name }))],
     [TOMB]: [[], [{ at: [6004, 3], name: 'ACT_Offering' }]],
+    [HER_ROOM]: [[], [{ at: [7004, 3], name: 'FourthVisage' }]],
     [OFF_MAP]: [[], [{ at: [3, 0], name: 'BossFight' }, { at: [0, 0], components: [door('Up', DOOR_TO_IT, 'Down')] }]],
 };
 onMap.forEach((room, i) => (rooms[room] = [[], logicOf(room, i)]));
@@ -198,22 +200,34 @@ describe('each step on the Map (BLAS-47)', () => {
         expect(whole.filter(p => p.revealWhen !== undefined)).toEqual([]);
     });
 
-    it('has the tomb once the bead before it is found, or its room is, and ticks it by the prayer', () => {
-        const tomb = need(regional.find(p => p.id === 'scene_tomb'), 'no tomb');
-        expect(tomb.world).toEqual([50 * 20 + 4, 0, 102]);
-        const then = (flags: string[], revealed: string[] = []) => {
+    describe('a hidden place an errand leads to', () => {
+        const pinOf = (id: string) => need(regional.find(p => p.id === id), id);
+        const [tomb, face] = [pinOf('scene_tomb'), pinOf('fourth_visage_D04Z03S02')];
+        const then = (pin: MapLandmark, flags: string[], revealed: string[] = [], mode = 1) => {
             const game = new FakeGame();
             const at = cells.filter(c => revealed.includes(c.room));
             const shown = at.map(c => ({ ...c, hasPrieDieu: false, world: { x: c.world[0], y: c.world[1], w: 20, h: 11 }, revealed: true }));
-            game.play({ room: 'D31Z01S01', at: [1, 1], cells: shown, flags: Object.fromEntries(flags.map(f => [f, true])) });
+            game.play({ room: 'D31Z01S01', at: [1, 1], cells: shown, mode, flags: Object.fromEntries(flags.map(f => [f, true])) });
             const session = need(source.createSession(game.memory), 'no session');
             const now = GameStateSchema.parse(need(Array.from({ length: 12 }, () => session.poll()).at(-1), 'nothing sent'));
-            return [evaluate(need(tomb.hiddenWhen, 'always there'), now), evaluate(need(tomb.collectedBy, 'never done'), now)];
+            return [evaluate(need(pin.hiddenWhen, 'always there'), now), pin.collectedBy && evaluate(pin.collectedBy, now)];
         };
-        expect(then([])).toEqual(['met', 'unmet']);
-        expect(then(['RB10_OWNED'])).toEqual(['unmet', 'unmet']);
-        expect(then([], [TOMB])).toEqual(['unmet', 'unmet']);
-        expect(then(['RB10_OWNED', 'PR04_OWNED'])).toEqual(['unmet', 'met']);
+
+        it('is the tomb, once the bead before it is found or its room is, and ticked by the prayer', () => {
+            expect(tomb.world).toEqual([50 * 20 + 4, 0, 102]);
+            expect(then(tomb, [])).toEqual(['met', 'unmet']);
+            expect(then(tomb, ['RB10_OWNED'])).toEqual(['unmet', 'unmet']);
+            expect(then(tomb, [], [TOMB])).toEqual(['unmet', 'unmet']);
+            expect(then(tomb, ['RB10_OWNED', 'PR04_OWNED'])).toEqual(['unmet', 'met']);
+        });
+
+        it('is the golden face, once the key to her door is given or her room is found', () => {
+            expect(then(face, [])[0]).toBe('met');
+            expect(then(face, ['ESDRAS_KEY_REWARD'])[0]).toBe('unmet');
+            expect(then(face, [], [HER_ROOM])[0]).toBe('unmet');
+            /* the main menu's marks are nobody's */
+            expect(then(face, ['ESDRAS_KEY_REWARD'], [], 0)[0]).toBe('met');
+        });
     });
 
     it('has the witness as somebody from the start, and himself beside that once his scene is played', () => {

@@ -8,6 +8,7 @@ import { foundFlag } from './found-flag.js';
 import type { ItemKind } from './names.js';
 import { metFlag, standOf } from './people.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
+import { QUEST } from './quest-marks.js';
 import type { RoomThing } from './rooms.js';
 import { arenaOf } from './bosses.js';
 import { gateOf } from './gates.js';
@@ -232,14 +233,21 @@ function spread(room: Room, all: readonly RoomThing[]): (thing: RoomThing) => Ro
     };
 }
 
+/* the hidden places an errand leads to (quests.ts), and what the player has by then */
+const SENT_BY: ReadonlyMap<string, string> = new Map([
+    [SCENES.tomb, 'RB10'],
+    [standOf('fourth_visage_D04Z03S02').id, QUEST.key.id],
+]);
+
 /* A pin in a hidden place says that there is one, whatever its label: it isn't there until the
  * place is known to have been found. */
 function hiddenUntilFound(room: Room, thing: RoomThing, ground: RoomGround): Partial<MapLandmark> {
     /* Missions sends the player there, and says so: a place it can't show is no help */
     if (isStepPin(thing.id)) return {};
     const { slot } = slotNearest(room.slots, thing.at);
-    /* Missions sends the player there too, but only once the bead before it is found */
-    if (thing.id === SCENES.tomb) return { hiddenWhen: { all: [isPlaceCovered(slot.cell), isThingCovered('RB10')] } };
+    /* an errand sends the player there too, but only once they have what comes before it */
+    const before = SENT_BY.get(thing.id);
+    if (before !== undefined) return { hiddenWhen: { all: [isPlaceCovered(slot.cell), isThingCovered(before)] } };
     const isPerson = thing.kind === 'person';
     /* somebody who comes and goes is on the map only while the save says they are there, and a fight
      * only once it can come about */

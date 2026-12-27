@@ -192,7 +192,7 @@ const BOSS_NAMES = Object.fromEntries(
 
 /* the zones the steps of the walkthrough are in, for a world made of their rooms */
 const STORY_ZONES = Object.fromEntries(
-    ['D01_Z01', 'D02_Z01', 'D02_Z03', 'D03_Z03', 'D04_Z02', 'D05_Z02', 'D06_Z01', 'D07_Z01', 'D08_Z01', 'D09_Z01', 'D17_Z01'].map(
+    ['D01_Z01', 'D02_Z01', 'D02_Z03', 'D03_Z03', 'D04_Z02', 'D04_Z03', 'D05_Z02', 'D06_Z01', 'D07_Z01', 'D08_Z01', 'D09_Z01', 'D17_Z01'].map(
         zone => [`Map/${zone}`, `Made-up zone ${zone}`],
     ),
 );

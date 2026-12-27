@@ -29,16 +29,17 @@ import { Vitals, VITALS_QUERY, type VitalsNow } from './vitals.js';
 
 /* A hidden place is held back until it is known to have been found: said even while nothing can be
  * read, which is no reason to show one. */
-const covered = (explored: readonly MapCell[], found: Pick<Found, 'pins' | 'stands' | 'beaten'> | null) => ({
-    [COVERED_SET]: coveredSet(explored, found ? [...found.pins, ...found.stands, ...found.beaten] : []),
+const covered = (explored: readonly MapCell[], found: Pick<Found, 'pins' | 'stands' | 'beaten' | 'story'> | null) => ({
+    [COVERED_SET]: coveredSet(explored, found ? [...found.pins, ...found.stands, ...found.beaten, ...found.story] : []),
 });
 
 /* a gate opened is one found, for a pin that is held back until then */
-const withOpened = ({ pins, stands, beaten, isPlaying }: Found, opened: OpenedNow | null) => ({
+const withOpened = ({ pins, stands, beaten, story, isPlaying }: Found, opened: OpenedNow | null) => ({
     pins: [...pins, ...[...(opened ?? [])].flatMap(([id, is]) => (is ? [id] : []))],
     stands,
     /* the menu's flags are nobody's, or the last game's */
     beaten: isPlaying ? beaten : [],
+    story: isPlaying ? story : [],
 });
 
 const NOTHING_READ = {

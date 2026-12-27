@@ -243,7 +243,8 @@ what I've found" hides them until they're marked done.
   fight; and one gate in the sewers that stands past the edge of the game's own map. Where one lever opens
   two gates or drops three ladders, one of them is pinned.
 - **Not shown:** the small lifts inside the prison's riddle rooms.
-- **Not shown:** where Isidora is fought: no door on the map leads straight to that room.
+- **Not shown:** where Isidora is fought: no door on the map leads straight to that room. A tomb the horn hasn't raised yet has no
+  pin either, so its boss's row has no "Show on map" until then.
 - **Not shown:** in Controls, the buttons for the map, the inventory and the pause menu, and for letting go of
   a ledge: the game's own pad settings and the players' guides don't agree on them. A keyboard's keys aren't there either.
 - **Not shown:** on the Outline, a hidden place's walls and floors, even once you've found it or with

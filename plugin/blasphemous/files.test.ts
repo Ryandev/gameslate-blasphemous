@@ -312,6 +312,9 @@ describe.runIf(DATA)("the player's files", () => {
         const regional = layers.filter(l => l.id !== WHOLE_MAP_ID).flatMap(l => l.landmarks);
         /* an errand's, which waits for the bead before it */
         expect(regional.filter(p => p.id === SCENES.tomb).map(p => p.hiddenWhen !== undefined)).toEqual([true]);
+        /* an errand's pin in a hidden place has to be there by the time its row leads to it */
+        const kept = regional.filter(p => JSON.stringify(p.hiddenWhen)?.startsWith('{"all"')).map(p => p.id);
+        expect(kept.sort()).toEqual(['fourth_visage_D04Z03S02', SCENES.tomb]);
         expect(['PR04', 'GEMINO_OFFERING_DONE'].filter(name => !hasName(textOf(TOMB.room), name))).toEqual([]);
         for (const [step, id] of Object.entries(STEP_PINS)) {
             expect(regional.filter(p => p.id === id).map(p => p.hiddenWhen), step).toEqual([undefined]);
