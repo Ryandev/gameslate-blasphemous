@@ -46,9 +46,9 @@ export function startOf(r: ByteReader): string | null {
     }
 }
 
-/** The kinds of the list no point makes by itself, so that no region is known: one hung inside another's prefab,
- * or that a room's own script brings. files.test.ts holds them. */
-export const NOWHERE_BY_ITSELF: ReadonlySet<string> = new Set(['EN10', 'EN28', 'EV05', 'EV27']);
+/** The kinds of the list no point makes by itself, so that no region is known: another enemy
+ * calls or throws it, or a room's own script brings it. files.test.ts holds them. */
+export const NOWHERE_BY_ITSELF: ReadonlySet<string> = new Set(['EN08', 'EN10', 'EV05', 'EV27']);
 
 /* an entry has 8 lines at most: with this many regions on each, all 28 fit */
 const REGIONS_A_LINE = 4;

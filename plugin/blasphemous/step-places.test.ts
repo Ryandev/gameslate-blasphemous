@@ -59,7 +59,7 @@ const logicOf = (room: string, i: number): FakeThing[] => [
 ];
 const rooms: Record<string, Room> = {
     [CLIMB]: [[], objectsIn(CLIMB).map((name, n): FakeThing => ({ at: [5003 + n * 3, 2], name }))],
-    [TOMB]: [[], []],
+    [TOMB]: [[], [{ at: [6004, 3], name: 'ACT_Offering' }]],
     [OFF_MAP]: [[], [{ at: [3, 0], name: 'BossFight' }, { at: [0, 0], components: [door('Up', DOOR_TO_IT, 'Down')] }]],
 };
 onMap.forEach((room, i) => (rooms[room] = [[], logicOf(room, i)]));
@@ -200,7 +200,7 @@ describe('each step on the Map (BLAS-47)', () => {
 
     it('has the tomb once the bead before it is found, or its room is, and ticks it by the prayer', () => {
         const tomb = need(regional.find(p => p.id === 'scene_tomb'), 'no tomb');
-        expect(tomb.world).toEqual([50 * 20 + 10, 0, 104.5]);
+        expect(tomb.world).toEqual([50 * 20 + 4, 0, 102]);
         const then = (flags: string[], revealed: string[] = []) => {
             const game = new FakeGame();
             const at = cells.filter(c => revealed.includes(c.room));

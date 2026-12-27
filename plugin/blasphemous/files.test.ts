@@ -35,7 +35,7 @@ import { DRAWN, POSES } from './sight.js';
 import { readNames } from './names.js';
 import { PORTRAITS } from './portraits.js';
 import { buildSpriteIcons } from './sprite-icons.js';
-import { SCENES, STEP_PINS } from './step-places.js';
+import { SCENES, STEP_PINS, TOMB } from './step-places.js';
 import { SAVE_MARKS } from './quest-marks.js';
 import { fitTo, VIEW } from './frame.js';
 import { drawMap } from './map-picture.js';
@@ -312,6 +312,7 @@ describe.runIf(DATA)("the player's files", () => {
         const regional = layers.filter(l => l.id !== WHOLE_MAP_ID).flatMap(l => l.landmarks);
         /* an errand's, which waits for the bead before it */
         expect(regional.filter(p => p.id === SCENES.tomb).map(p => p.hiddenWhen !== undefined)).toEqual([true]);
+        expect(['PR04', 'GEMINO_OFFERING_DONE'].filter(name => !hasName(textOf(TOMB.room), name))).toEqual([]);
         for (const [step, id] of Object.entries(STEP_PINS)) {
             expect(regional.filter(p => p.id === id).map(p => p.hiddenWhen), step).toEqual([undefined]);
             expect(whole.filter(p => p.goal?.pinId === id), step).toHaveLength(1);
