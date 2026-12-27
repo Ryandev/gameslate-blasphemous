@@ -18,8 +18,10 @@ const MET = 'SANTOS_FIRSTCONVERSATION_DONE';
 
 describe('who is where (BLAS-30)', () => {
     it.each<[string, string, Save, string[]]>([
-        ['deogracias', 'at first', save([]), ['D01Z01S07', 'D08Z01S01', ...LATE]],
-        ['deogracias', 'with a wound', save([], ['QI39']), ['D03Z03S17', 'D08Z01S01', ...LATE]],
+        /* in his first room he is only "somebody" until his scene there is played (BLAS-47) */
+        ['deogracias', 'at first', save([]), ['D08Z01S01', ...LATE]],
+        ['deogracias', 'once met', save(['DEOSGRACIAS_CUTSCENE_PLAYED']), ['D01Z01S07', 'D08Z01S01', ...LATE]],
+        ['deogracias', 'with a wound', save(['DEOSGRACIAS_CUTSCENE_PLAYED'], ['QI39']), ['D03Z03S17', 'D08Z01S01', ...LATE]],
         ['deogracias', 'with a wound told of', save(['DEOSGRACIAS_CONTRITION_DONE'], ['QI39']), ['D08Z01S01', ...LATE]],
         ['deogracias', 'with all three', save(BEATEN, ['QI38']), ['D01Z05S19', ...LATE]],
         ['deogracias', 'in New Game Plus', save([...BEATEN, MET], ['QI40'], true), ['D02Z03S02', 'D01Z01S01', ...LATE]],

@@ -9,7 +9,9 @@ import {
 import { describe, expect, it } from 'vitest';
 import { need } from '../unity/need.js';
 import { BOSS_TEXT, LAST_BOSSES } from './manual-text.js';
+import { CARRIED, itemIds } from './items.js';
 import { pack } from './pack.js';
+import { PORTRAITS } from './portraits.js';
 import { FakeGame, type FakeState } from './running.fixtures.js';
 import { source } from './source.js';
 
@@ -126,8 +128,57 @@ describe('where to go next (BLAS-46)', () => {
         expect(nextOf(saved(upTo(4), { mode: 0 }))).toBeUndefined();
     });
 
-    it('has no pin, whose name the app’s way to it would tell', () => {
-        expect(STEPS.filter(s => s.pinId !== undefined)).toEqual([]);
+    it('goes neither back nor on for a mark that is missing: the witness’s, or the first fight’s in a New Game Plus', () => {
+        for (const missing of ['DEOSGRACIAS_CUTSCENE_PLAYED', 'D17Z01_BOSSDEAD'])
+            WAY.forEach(([, next], i) => {
+                if (i < 2) return;
+                expect(nextAfter(...upTo(i + 1).filter(f => f !== missing)), `${missing}, step ${i}`).toBe(next);
+            });
+    });
+
+    it('goes by nothing the player carries: each thing is given away or used up in the end', () => {
+        const carried = STEPS.filter(s => /"(has|item|counter)"/.test(JSON.stringify(s.done)));
+        expect(carried).toEqual([]);
+        const all = CARRIED.flatMap(itemIds);
+        WAY.forEach(([, next], i) => expect(nextOf(saved(upTo(i + 1), { held: all }))).toBe(next));
+    });
+
+    it('says in each step’s first sentence where its way starts', () => {
+        const starts: Readonly<Record<string, string>> = {
+            step_elderbrother: 'You wake in the Brotherhood of the Silent Sorrow',
+            step_witness: 'From the door of the Brotherhood of the Silent Sorrow',
+            step_piety: 'From The Holy Line',
+            step_anguish: 'From the Desecrated Cistern',
+            step_burntface: 'From the Wasteland of the Buried Churches',
+            step_esdras: 'From the Wasteland of the Buried Churches',
+            step_bejeweled: 'From the Bridge of the Three Calvaries',
+            step_blindbaby: 'From the Mother of Mothers',
+            step_quirce: 'From the Mother of Mothers',
+            step_crisanta: 'From the foot of the Archcathedral Rooftops',
+            step_last: 'From the top of the Archcathedral Rooftops',
+            step_climb: 'From the last fight',
+        };
+        expect(STEPS.map(s => s.id)).toEqual(Object.keys(starts));
+        for (const { id, text } of STEPS) expect(text.startsWith(need(starts[id], id)), id).toBe(true);
+    });
+
+    it('has a done for every step', () => {
+        expect(STEPS.filter(s => s.done === undefined)).toEqual([]);
+    });
+
+    it('shows what each step is about, never who waits there (BLAS-48)', () => {
+        const pictures = new Set([...PORTRAITS.map(p => p.icon), ...CARRIED.flatMap(itemIds)]);
+        const shown = STEPS.map(s => [s.id, (s.shows ?? []).map(p => ('item' in p ? p.item : 'icon' in p ? p.icon : p.actor))] as const);
+        for (const [id, all] of shown)
+            for (const picture of all) {
+                expect(pictures.has(picture), `${id}: ${picture}`).toBe(true);
+                expect(picture).not.toMatch(/boss|deogracias/);
+            }
+        /* these three are about nobody but who waits: their place alone */
+        expect(shown.filter(([, all]) => all.length === 0).map(([id]) => id)).toEqual(['step_esdras', 'step_crisanta', 'step_last']);
+        const wounds = ['step_piety', 'step_anguish', 'step_burntface'].map(id => shown.find(([s]) => s === id)?.[1]);
+        /* as the places Deogracias tells of each (people.ts) */
+        expect(wounds).toEqual([['QI38'], ['QI39'], ['QI40']]);
     });
 
     it('says the region of each fight', () => {

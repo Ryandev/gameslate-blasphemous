@@ -6,6 +6,7 @@ import { ARENAS } from './bosses.js';
 import { GATES } from './gates.js';
 import { ITEM_KINDS, type ItemKind } from './names.js';
 import { STANDS } from './people.js';
+import { WITNESS } from './step-places.js';
 import { SHRINES } from './shrines.js';
 
 /*
@@ -34,7 +35,7 @@ export interface RoomShape {
 
 export type RoomThing =
     | {
-          readonly kind: 'prieDieu' | 'cherub' | 'person' | 'shrine' | 'gate' | 'arena';
+          readonly kind: 'prieDieu' | 'cherub' | 'person' | 'shrine' | 'gate' | 'arena' | 'scene';
           readonly id: string;
           readonly at: Point;
       }
@@ -160,6 +161,7 @@ const NAMED = [
     ...ARENAS.map(({ id, room, object }) => ({ kind: 'arena' as const, id, room, object })),
     ...STANDS.map(({ id, room, object }) => ({ kind: 'person' as const, id, room, object })),
     ...SHRINES.map(({ id, room, object }) => ({ kind: 'shrine' as const, id, room, object })),
+    { kind: 'scene' as const, ...WITNESS },
 ];
 
 function readNamed(scene: Scene, room: string): RoomThing[] {

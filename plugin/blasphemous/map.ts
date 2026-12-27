@@ -10,13 +10,15 @@ import { need } from '../unity/need.js';
 import type { Point } from '../unity/scene.js';
 import { CELL_HEIGHT, CELL_WIDTH, type Rect } from './cell-map.js';
 import { isPlaceCovered } from './covered.js';
+import { LOCATION_ID } from './game-id.js';
 import { cellId, isExplored } from './explored.js';
 import { type Fit, fitTo, VIEW } from './frame.js';
-import { regionPins, toWorld } from './pins.js';
+import { goalPin, regionPins, toWorld } from './pins.js';
 import { groundOf, type RoomGround } from './room-ground.js';
 import type { RoomShape, ShapeKind } from './rooms.js';
 import { corners, cutTo, facing, grown, widened } from './shapes.js';
 import { onMap, type Slot } from './slots.js';
+import { isStepPin } from './step-places.js';
 import type { Region, Room, World } from './world.js';
 
 /*
@@ -25,7 +27,6 @@ import type { Region, Room, World } from './world.js';
  * would be a few pixels. Every map is drawn in the grid's units (slots.ts), so they line up.
  */
 
-export const LOCATION_ID = 'cvstodia';
 const WORLD_NAME = 'Cvstodia';
 export const WHOLE_MAP_ID = 'whole-map';
 const HYSTERESIS_MS = 200;
@@ -242,8 +243,11 @@ export function buildWorldMap(world: World): WorldMap {
         rooms: world.regions.flatMap(r => r.rooms),
         zones: [],
         /* it is for finding a region by its name: even the prie-dieus alone covered the names on
-         * a phone */
-        pins: [],
+         * a phone, so it has only the place Next is at */
+        pins: regions
+            .flatMap(r => r.layer.landmarks)
+            .filter(p => isStepPin(p.id))
+            .map(p => goalPin(p, LOCATION_ID)),
         /* a name on bare paper would say that a region is hidden there */
         placeNames: bySize.filter(r => r.rooms.some(isAnyOpen)).map(placeName),
         ground,

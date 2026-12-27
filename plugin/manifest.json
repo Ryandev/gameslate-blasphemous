@@ -3,7 +3,7 @@
   "name": "Blasphemous",
   "version": "0.2.1",
   "sdkApi": 5,
-  "minSdk": "0.34.0",
+  "minSdk": "0.48.0",
   "credits": [],
   "games": [
     {

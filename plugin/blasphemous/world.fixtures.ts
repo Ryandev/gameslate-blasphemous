@@ -188,6 +188,13 @@ const BOSS_NAMES = Object.fromEntries(
     BOSSES.map(({ term }) => [`Bosses/${term}_NAME`, `Made-up ${term}`]),
 );
 
+/* the zones the steps of the walkthrough are in, for a world made of their rooms */
+const STORY_ZONES = Object.fromEntries(
+    ['D01_Z01', 'D02_Z03', 'D03_Z03', 'D04_Z02', 'D05_Z02', 'D06_Z01', 'D07_Z01', 'D08_Z01', 'D09_Z01', 'D17_Z01'].map(
+        zone => [`Map/${zone}`, `Made-up zone ${zone}`],
+    ),
+);
+
 /** The side of a made-up item's picture; they stand in a row on one sheet, each of one colour. */
 export const PICTURE = 2;
 /** The nth item's picture is all this byte. */
@@ -260,7 +267,7 @@ export function fakeWorld(
             script('MapData', new ByteWriter().i32(0, map.length).bytes(map.done())),
         )
         .resource('i2languages', languages({ 'Map/D31_Z01': 'Windmill', 'Map/D32_Z04': 'Abbey', 'Map/D33_Z01': 'Crypt', 'Map/D01_Z05': 'Mine',
-        'Map/D01_Z04': 'Sewer', 'Map/D03_Z01': 'Ridge', ...BOSS_NAMES }))
+        'Map/D01_Z04': 'Sewer', 'Map/D03_Z01': 'Ridge', ...STORY_ZONES, ...BOSS_NAMES }))
         .resource('inventory/languages', languages({ ...ITEM_NAMES, ...CARRIED_NAMES }))
         .scene('Assets/#Design/Scenes/UI/Landing.unity');
     addItems(game, ownId);

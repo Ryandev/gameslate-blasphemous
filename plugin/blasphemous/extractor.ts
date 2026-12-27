@@ -10,7 +10,8 @@ import { buildLists } from './lists.js';
 import { LOGO_ICON_ID, readLogo } from './logo.js';
 import { readNames } from './names.js';
 import { drawMap } from './map-picture.js';
-import { buildWorldMap, LOCATION_ID, regionMapId, WHOLE_MAP_ID, type WorldMap } from './map.js';
+import { LOCATION_ID } from './game-id.js';
+import { buildWorldMap, regionMapId, WHOLE_MAP_ID, type WorldMap } from './map.js';
 import { readWorld, type World } from './world.js';
 
 /** What is built from the player's own `data.unity3d`: the map, its rooms as the game draws them,

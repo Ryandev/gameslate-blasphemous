@@ -78,7 +78,9 @@ const PEOPLE_SPECS: Readonly<Record<string, PersonSpec>> = {
         met: null,
         object: 'Deosgracias',
         stands: [
-            { room: 'D01Z01S07', here: s => !WOUNDS.some(w => s.holds(w)) },
+            /* until his first scene is played the way through the game has a pin there, that says only that
+             * somebody waits */
+            { room: 'D01Z01S07', here: s => s.has('DEOSGRACIAS_CUTSCENE_PLAYED') && !WOUNDS.some(w => s.holds(w)) },
             { room: 'D01Z05S19', here: carrying('QI38', 'DEOSGRACIAS_ATTRITION_DONE') },
             { room: 'D03Z03S17', here: carrying('QI39', 'DEOSGRACIAS_CONTRITION_DONE') },
             { room: 'D02Z03S02', here: carrying('QI40', 'DEOSGRACIAS_COMPUNCTION_DONE') },

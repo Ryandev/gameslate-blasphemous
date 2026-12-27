@@ -25,9 +25,11 @@ import { DRAWN, POSES } from './sight.js';
 import { readNames } from './names.js';
 import { PORTRAITS } from './portraits.js';
 import { buildSpriteIcons } from './sprite-icons.js';
+import { STEP_PINS } from './step-places.js';
 import { STORY_MARKS } from './story.js';
 import { fitTo, VIEW } from './frame.js';
 import { drawMap } from './map-picture.js';
+import { buildWorldMap, WHOLE_MAP_ID } from './map.js';
 import { regionPins } from './pins.js';
 import { groundOf } from './room-ground.js';
 import { readContents, roomScenes } from './rooms.js';
@@ -292,6 +294,16 @@ describe.runIf(DATA)("the player's files", () => {
                 ![room, `${zoneOf(room)}S01`].some(asks => hasName(textOf(asks), opens)),
         );
         expect(shut.map(a => a.id)).toEqual([]);
+    }, FILES_TIMEOUT_MS);
+
+    it('have the place of every step of the walkthrough on its region’s map, once, and on the whole one (BLAS-47)', () => {
+        const layers = buildWorldMap(world).location.map?.layers ?? [];
+        const whole = layers.find(l => l.id === WHOLE_MAP_ID)?.landmarks ?? [];
+        const regional = layers.filter(l => l.id !== WHOLE_MAP_ID).flatMap(l => l.landmarks);
+        for (const [step, id] of Object.entries(STEP_PINS)) {
+            expect(regional.filter(p => p.id === id).map(p => p.hiddenWhen), step).toEqual([undefined]);
+            expect(whole.filter(p => p.goal?.pinId === id), step).toHaveLength(1);
+        }
     }, FILES_TIMEOUT_MS);
 
     it('set each boss’s flag where that boss is fought', () => {

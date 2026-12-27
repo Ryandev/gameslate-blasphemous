@@ -20,9 +20,9 @@ import { WALKTHROUGH } from './walkthrough.js';
 
 const pinCategories: PinCategory[] = [
     { id: PIN_CATEGORIES.prieDieus, label: 'Prie Dieus', shownByDefault: true, icon: 'start' },
-    { id: PIN_CATEGORIES.people, label: 'People', shownByDefault: true, icon: 'npc' },
+    { id: PIN_CATEGORIES.people, label: 'People', shownByDefault: true, icon: 'npc', doneWord: 'Found' },
     { id: PIN_CATEGORIES.shrines, label: 'Shrines', shownByDefault: true, icon: 'powerup', doneWord: 'Activated' },
-    { id: PIN_CATEGORIES.bosses, label: 'Bosses', shownByDefault: true, icon: 'enemy' },
+    { id: PIN_CATEGORIES.bosses, label: 'Bosses', shownByDefault: true, icon: 'enemy', doneWord: 'Beaten' },
     { id: PIN_CATEGORIES.gates, label: 'Gates and lifts', shownByDefault: true, icon: 'door', doneWord: 'Opened' },
     { id: PIN_CATEGORIES.items, label: 'Items', shownByDefault: true, icon: 'item', doneWord: 'Collected' },
     { id: PIN_CATEGORIES.cherubs, label: 'Children of Moonlight', shownByDefault: true, icon: 'bonus', doneWord: 'Found' },

@@ -7,6 +7,7 @@ import { pinAtDoors, type BehindDoor } from './off-map.js';
 import { readContents, readCovers, readShapes, roomScenes, type RoomContents, type RoomShape } from './rooms.js';
 import type { Point } from '../unity/scene.js';
 import { slotsByRoom, type Slot } from './slots.js';
+import { scenesAtTheTop } from './step-places.js';
 import { Ways } from './ways.js';
 
 /** A room as the map needs it. */
@@ -48,7 +49,10 @@ export function readWorld(game: UnityGame): World {
     const scenes = roomScenes(game);
     const level = (scene: string) => need(scenes.get(scene), () => `the game has no ${scene}`);
     const contents = new Map(
-        [...slots.keys()].map(room => [room, readContents(game, level(`${room}_LOGIC`), room)]),
+        [...slots].map(([room, own]) => {
+            const { things, doors } = readContents(game, level(`${room}_LOGIC`), room);
+            return [room, { things: [...things, ...scenesAtTheTop(room, own)], doors }];
+        }),
     );
     /* every room the map leaves out, whether or not a door leads there: what is in one is pinned
      * or listed in `unplaced`, never lost */

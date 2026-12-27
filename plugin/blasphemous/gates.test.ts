@@ -89,12 +89,13 @@ describe('a gate (BLAS-32)', () => {
 
 describe('where a boss is fought (BLAS-33)', () => {
     const arena = pin('arena_boss_piety');
-    it('has a pin that names the boss only once they are beaten', () => {
-        expect(arena).toMatchObject({ category: 'bosses', label: 'Made-up PIETY', world: [130, 0, 101] });
-        expect(answer(arena.revealWhen, {})).toBe('unmet');
-        expect(answer(arena.revealWhen, { flags: { D17Z01_BOSSDEAD: true } })).toBe('unmet');
+    it('has a pin that says a boss is there, and names them only once they are beaten', () => {
+        expect(arena).toMatchObject({ category: 'bosses', label: 'Boss', holds: 'Made-up PIETY.', world: [130, 0, 101] });
+        expect(arena.revealWhen).toBeUndefined();
+        expect(answer(arena.holdsRevealWhen, {})).toBe('unmet');
+        expect(answer(arena.holdsRevealWhen, { flags: { D17Z01_BOSSDEAD: true } })).toBe('unmet');
         const beaten = { flags: { D01Z06S01_BOSSDEAD: true } };
-        expect(answer(arena.revealWhen, beaten)).toBe('met');
+        expect(answer(arena.holdsRevealWhen, beaten)).toBe('met');
         expect(answer(arena.collectedBy, beaten)).toBe('met');
     });
 
@@ -109,7 +110,7 @@ describe('where a boss is fought (BLAS-33)', () => {
     });
 
     it('says nothing of them beside the name', () => {
-        expect(arena.context).toBe('Where this boss is fought.');
+        expect(arena.context).toBe('Where a boss is fought.');
     });
 });
 

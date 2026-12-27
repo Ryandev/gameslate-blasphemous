@@ -95,8 +95,8 @@ room's scene and the save's flags settle them: a gate reads open once opened."
   room or rests at a Prie Dieu, not at the moment, so until then it reads as not opened yet. In a room the
   save remembers without it, neither is said, nor of any before the game has first written such a thing down. One that can be switched back, or that opens and shuts for a
   fight, has no pin; where one lever opens two, one is pinned.
-- **BLAS-33** The Map pins the places where bosses are fought. Until the save says a boss is beaten, their
-  pin doesn't name them; then it does, and ticks itself. The five whom Jibrael's horn wakes have no pin until
+- **BLAS-33** The Map pins the places where bosses are fought, each as "Boss". Until the save says a boss is
+  beaten, their pin doesn't name them; then its card does, and it ticks itself. The five whom Jibrael's horn wakes have no pin until
   the save says that one's place has opened. A fight no place can be proved for has none.
 
 ## Hidden places
@@ -180,7 +180,13 @@ live parts are, and seen in the same play, but for guilt.
   of the Mother of Mothers and The Sleeping Canvases) it says the first not done; the Wall of the Holy Prohibitions comes
   after, since a mask in the great lift opens it. A step names the place and what opens the way to it;
   neither it nor anything it opens names who waits there. The end of the game is a "?" until the way to
-  it is open.
+  it is open. Each step's first sentence says where its way starts.
+- **BLAS-47** Every step has a place on the Map: a pin on its region's map, and one on the whole map that is
+  there only while the step is Next. At no spoiler level but the one that shows everything does either, or the
+  way to it, name a boss not beaten yet, and at the default level neither is a "?". The witness is "somebody"
+  until his scene is played. A step's pin is there even where no open way leads to it yet, since Missions has said to go.
+- **BLAS-48** A step shows what it is about, by the pictures built from the player's files: the Holy Wound or the
+  mask to be won, the gift, or the Penitent One. One that is about nobody but who waits there shows its place alone.
 - **BLAS-34** Reference reads like the game's manual: Backstory, The Story So Far, People, Bosses, How to
   Play (the pad's buttons, for both kinds of pad), then the enemies. The backstory and how to play are
   there from the start.

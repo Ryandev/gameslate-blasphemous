@@ -25,7 +25,7 @@ map:
   pins:
     exits: true
     collectiblesOrItems: true
-    objectives: false
+    objectives: true
     pointsOfInterest: true
     autoHideCollected: true
     customNotes: true
@@ -99,7 +99,8 @@ our own words and written anew; none of the game's code is here.
 
 ## Map
 
-- **Whole map** shows all of Cvstodia with each region's name, and no pins.
+- **Whole map** shows all of Cvstodia with each region's name, and one pin: where Main Quests says to go next
+  (**unproved in play**).
 - **Each region** is a map of its own: floors and walls, one-way platforms and ladders, from the
   shapes the game collides with. Walls and floors are pale stone, platforms you can jump up through
   orange, ladders light blue.
@@ -121,7 +122,7 @@ our own words and written anew; none of the game's code is here.
   things pinned at the door that leads to it.
 - **People**: twenty of them, from Tirso in Albero on, each pinned where their room has them and
   named once you have talked to them (or, for the five the game keeps no mark of talking to, once you
-  have been there). Many come and go: their pin is there only while the save says they are, by what the
+  have been there). Deogracias is "Somebody waits here" on The Holy Line until his scene there is played. Many come and go: their pin is there only while the save says they are, by what the
   room itself asks of it (`people.ts`), so none of those shows while the game isn't running
   (**unproved in play**).
 - **Shrines**: the Lady of the Six Sorrows, the fonts for fervour and for flasks, the Mea Culpa altars,
@@ -133,7 +134,7 @@ our own words and written anew; none of the game's code is here.
 - **Gates, ladders and levers the save remembers by their room** (`opened.ts`): 21 gates, 13 ladders to let down
   and 8 levers that set a platform moving. Each ticks itself once you leave its room, or rest at a Prie Dieu,
   since that is when the game writes it down (**unproved in play**).
-- **Bosses**: where fifteen of the sixteen the save records one by one are fought (`bosses.ts`). A pin names its boss once they
+- **Bosses**: where fifteen of the sixteen the save records one by one are fought (`bosses.ts`), each as "Boss". Tap one for its name once they
   are beaten. The four Amanecidas' tombs and the hall of the fifth are there only once the horn that wakes
   them has been played for each (**unproved in play**).
 - **You**: an arrow follows you, points the way you face and opens your region's map.
@@ -164,7 +165,8 @@ what I've found" hides them until they're marked done.
   region each is found in when the map pins it.
 - **Children of Moonlight**: how many of the 38 are freed, and a list by region.
 - **Missions**: Main Quests says where to go next, from the way out of the Brotherhood to the end of the game, and
-  the places already behind you (`walkthrough.ts`; **unproved in play**). Its steps name places, never who waits there, and have no "Show on map", which would name them. The three
+  the places already behind you (`walkthrough.ts`; **unproved in play**). Each step says where its way starts, and has "Show on map" and a picture of what it is about
+  (`step-places.ts`; **unproved in play**). It names places, never who waits there. The three
   Humiliations can be done in any order, and so can the first two masks: it says the first one you haven't. The third
   mask's place opens once one of them is in the great lift. The last steps stay "?" until you have climbed the rooftops. Side Quests has the
   Children of Moonlight, and the seven bosses off the main way that the save records as beaten, each with where it is
@@ -188,6 +190,8 @@ what I've found" hides them until they're marked done.
   of chapters: this map is of the last one. The plugin's log says so.
 - **Not tracked:** any ending but the one with the thorn full grown: the save has no mark of the others, so
   Missions' last step stays open after them.
+- **Not shown:** the way from one region to the next as a line: Main Quests says it in words, and its pin is where
+  the step ends.
 - **Not shown:** which corners behind a breakable wall you have opened: they stay drawn as rock, or under
   their cover on Drawn. The save says which walls are broken, but the app can't draw one part of a room
   differently without fog, or a gap, giving the place away before then. A thing in one is pinned once you
@@ -227,10 +231,12 @@ what I've found" hides them until they're marked done.
 - **Not shown:** pins in hidden places, with spoilers set to show everything, until you've been there.
 - **Not shown:** an item's name when you tap its picture; its list has it. The app takes the names of items
   from the plugin only, and the game's aren't in this repo.
-- **Not shown:** the last two bosses in Missions and on the Map: the save has one flag between them. Reference opens
+- **Not shown:** the last two bosses by name in Missions and on the Map, where one "Boss" pin stands for both: the save
+  has one flag between them. Reference opens
   both by it, without a picture. The game takes the flag back when you go in to them again, and they close
   until you win or have done the climb.
 - **Not shown:** health as the row of drops one of the penitences makes of it; the bar is right.
+- **Can be wrong:** the pins of the last two steps stand in the middle of the top of their rooms, not at a thing in them.
 - **Can be wrong:** a New Game Plus starts on The Holy Line, but Main Quests says to leave the Brotherhood until you have
   met the witness there.
 - **Can be wrong:** in the main menu, or while the save can't be read, Main Quests says "Every step the game tracks is

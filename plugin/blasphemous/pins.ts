@@ -1,4 +1,5 @@
 import { guard, type Condition, type MapLandmark } from '@gameslate/sdk';
+import { need } from '../unity/need.js';
 import type { Point } from '../unity/scene.js';
 import { CELL_WIDTH, isMapRoom, zoneOf } from './cell-map.js';
 import { isExplored, type Place } from './explored.js';
@@ -12,6 +13,8 @@ import { arenaOf } from './bosses.js';
 import { gateOf } from './gates.js';
 import { shrineOf } from './shrines.js';
 import { groundOf, type RoomGround } from './room-ground.js';
+import { isStepPin, SCENES } from './step-places.js';
+import { STORY } from './story.js';
 import { placeOnMap, slotNearest } from './slots.js';
 import type { Region, Room, World } from './world.js';
 
@@ -19,6 +22,8 @@ import type { Region, Room, World } from './world.js';
 export const toWorld = ([x, y]: Point): [number, number, number] => [x, 0, y];
 
 const BEHIND_DOOR = 'Through a door here, in a room the map doesn’t show.';
+
+const BOSS_LABEL = 'Boss';
 
 type Names = Pick<World, 'itemName' | 'bossName'>;
 
@@ -81,21 +86,56 @@ function gatePin(id: string, { world }: PinSpec): MapLandmark {
     };
 }
 
-/* its name would say who waits: until then it only says that somebody does */
+/* Its name would say who waits: the pin only says that somebody does, and keeps the name in a line of its
+ * own until they are beaten. */
 function arenaPin(id: string, { world, names }: PinSpec): MapLandmark {
     const { boss } = arenaOf(id);
     return {
         id,
         world,
         kind: 'poi',
-        label: names.bossName(boss.term),
+        label: BOSS_LABEL,
         category: PIN_CATEGORIES.bosses,
-        context: 'Where this boss is fought.',
+        context: 'Where a boss is fought.',
+        holds: `${names.bossName(boss.term)}.`,
+        holdsRevealWhen: { flag: boss.id },
         tint: 'red',
         collectedBy: { flag: boss.id },
-        revealWhen: { flag: boss.id },
     };
 }
+
+/* the places the story goes through that are no boss of the save's */
+const SCENE_PINS: Readonly<Record<string, Omit<MapLandmark, 'id' | 'world'>>> = {
+    [SCENES.witness]: {
+        label: 'Somebody waits here',
+        kind: 'npc',
+        category: PIN_CATEGORIES.people,
+        context: 'On the road out of the first place.',
+        tint: 'green',
+        collectedBy: { flag: STORY.witness.id },
+    },
+    [SCENES.last]: {
+        label: BOSS_LABEL,
+        kind: 'poi',
+        category: PIN_CATEGORIES.bosses,
+        context: 'Two fights, one right after the other.',
+        contextRevealWhen: { flag: 'boss_crisanta' },
+        tint: 'red',
+        /* the game takes back the mark of the fights before a rematch */
+        collectedBy: { any: [{ flag: STORY.last.id }, { flag: STORY.climb.id }] },
+    },
+    [SCENES.climb]: {
+        label: 'The way up',
+        kind: 'poi',
+        category: PIN_CATEGORIES.exits,
+        context: 'To the top of this room.',
+    },
+};
+const scenePin = (id: string, { world }: PinSpec): MapLandmark => ({
+    id,
+    world,
+    ...need(SCENE_PINS[id], () => `no scene is ${id}`),
+});
 
 function pinOf(thing: RoomThing, spec: PinSpec): MapLandmark {
     const { world, names } = spec;
@@ -109,6 +149,8 @@ function pinOf(thing: RoomThing, spec: PinSpec): MapLandmark {
             return gatePin(thing.id, spec);
         case 'arena':
             return arenaPin(thing.id, spec);
+        case 'scene':
+            return scenePin(thing.id, spec);
         case 'prieDieu':
             return {
                 ...base,
@@ -184,6 +226,8 @@ function spread(room: Room, all: readonly RoomThing[]): (thing: RoomThing) => Ro
 /* A pin in a hidden place says that there is one, whatever its label: it isn't there until the
  * place is known to have been found. */
 function hiddenUntilFound(room: Room, thing: RoomThing, ground: RoomGround): Partial<MapLandmark> {
+    /* Missions sends the player there, and says so: a place it can't show is no help */
+    if (isStepPin(thing.id)) return {};
     const { slot } = slotNearest(room.slots, thing.at);
     const isPerson = thing.kind === 'person';
     /* somebody who comes and goes is on the map only while the save says they are there, and a fight
@@ -219,6 +263,15 @@ function thingPins(room: Room, names: Names, ground: RoomGround): MapLandmark[] 
             return { ...pin, context: `${pin.context ?? ''} ${BEHIND_DOOR}`.trim() };
         }),
     ];
+}
+
+/**
+ * A step's pin again for the whole map, which has no other: there only while the step is Next (`goal`),
+ * at every spoiler level, so it has neither what would tick it off nor a name to keep back.
+ */
+export function goalPin(pin: MapLandmark, locationId: string): MapLandmark {
+    const { id, context: _said, contextRevealWhen: _saidWhen, holds: _who, holdsRevealWhen: _whoWhen, collectedBy: _done, ...rest } = pin;
+    return { ...rest, id: `goal_${id}`, goal: { locationId, pinId: id } };
 }
 
 /* several doors side by side into one place (a pit's trapdoors) are one way out */
