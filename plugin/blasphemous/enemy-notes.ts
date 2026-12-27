@@ -1,4 +1,4 @@
-import { actorLabelToSlug, type ActorNotesFile, type AssetOutput } from '@gameslate/sdk';
+import { actorLabelToSlug, guard, type ActorNotesFile, type AssetOutput } from '@gameslate/sdk';
 import type { ByteReader } from '../unity/byte-reader.js';
 import { componentsOf, type FoundObject, type UnityGame } from '../unity/game-files.js';
 import { need } from '../unity/need.js';
@@ -45,6 +45,10 @@ export function startOf(r: ByteReader): string | null {
         return null;
     }
 }
+
+/** The kinds of the list no point makes by itself, so that no region is known: one hung inside another's prefab,
+ * or that a room's own script brings. files.test.ts holds them. */
+export const NOWHERE_BY_ITSELF: ReadonlySet<string> = new Set(['EN10', 'EN28', 'EV05', 'EV27']);
 
 /* an entry has 8 lines at most: with this many regions on each, all 28 fit */
 const REGIONS_A_LINE = 4;
@@ -101,8 +105,10 @@ export function enemyNotes(zones: ReadonlyMap<string, ReadonlySet<string>>): Act
     };
 }
 
-export const buildEnemyNotes = (game: UnityGame): AssetOutput => ({
-    kind: 'notes',
-    id: ENEMY_NOTES,
-    json: JSON.stringify(enemyNotes(readEnemyZones(game))),
-});
+export function buildEnemyNotes(game: UnityGame): AssetOutput {
+    const zones = readEnemyZones(game);
+    /* a spawn point read wrong looks like one that makes nothing: the list would say no region, as if it were so */
+    const lost = ENEMIES.filter(({ id }) => !zones.has(id) && !NOWHERE_BY_ITSELF.has(id)).map(e => e.id);
+    guard(lost.length === 0, () => `no room makes ${lost.join(', ')}: the game's spawn points aren't as GameSlate reads them`);
+    return { kind: 'notes', id: ENEMY_NOTES, json: JSON.stringify(enemyNotes(zones)) };
+}

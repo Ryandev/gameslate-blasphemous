@@ -5,13 +5,15 @@ import { foundFlag } from './found-flag.js';
 import { LOCATION_ID } from './game-id.js';
 import { metFlag, standOf } from './people.js';
 import { QUEST, type Gift } from './quest-marks.js';
+import { SCENES } from './step-places.js';
+import { PAST_THE_LAST_GUARD, STORY } from './story.js';
 
 /*
  * Side Quests: what the people of Cvstodia want, and what is spread all over it. A row opens once its
  * person is met, and ticks by the gift that ends it (the game marks a relic, a prayer or a bead as found for good)
  * or by the mark their own room asks for. No step rests on a quest item, whose mark goes with it when it is given.
  * Somebody whose errand leaves neither has no row; Reference has them. What is where, and which id is which gift, was
- * checked at a wiki (blasphemous.wiki.gg); the words are ours. None names somebody whom another row or Reference may still
+ * checked at public sources; the words are ours, in an order of our own. None names somebody whom another row or Reference may still
  * hold back.
  */
 
@@ -49,6 +51,14 @@ const CLEOFAS_THANKS = has('PR11');
 const SHE_IS_AT_PEACE = any(flag(QUEST.healed.id), flag(QUEST.killed.id));
 const ON_THE_LEDGE = any(flag(QUEST.ledge.id), flag(QUEST.ledgeToo.id));
 
+/* the door to the face, opened: she has been met behind it, or there is the key for it */
+const DOOR_OPENS = any(flag(QUEST.key.id), met('fourth_visage'), has('HE201'));
+/* either eye can be won before the face that lost it is found */
+const EYES_KNOWN = any(met('fourth_visage'), beaten('isidora'), beaten('sierpes'), has('HE201'));
+/* the guard counts as beaten too when he lets the player by; only then is he in the chapel afterwards */
+const KEY_LOST = both(beaten('esdras'), not(any(flag(STORY.chapel.id), DOOR_OPENS)));
+
+const freed = (gte: number): Condition => ({ counter: CHERUB_COUNTER.id, gte });
 const FIRST_GIFT = 20;
 const BONES = 44;
 
@@ -65,10 +75,10 @@ const FOR_PEOPLE: readonly Quest[] = [
     {
         id: 'quest_viridiana',
         title: 'Viridiana’s prayer',
-        where: 'In the room before each of five boss fights, then in the Deambulatory of His Holiness',
-        needsText: 'Three fights with her at your side; or fewer, and she waits for you in the last region',
+        where: 'In the room before each of five boss fights, then in the last region',
+        needsText: 'Say yes to her three times. If it was fewer, look for her in the last region',
         reward: 'A prayer that puts two turning shields round you',
-        detail: 'Her help costs her years of her life each time, even if she never has to heal you. A third fight kills her: she gives you the prayer first.',
+        detail: 'Each yes makes her older, whether you needed her or not. Three is the most she can bear, so choose your fights.',
         done: has('PR08'),
         revealWhen: met('viridiana'),
         pins: [
@@ -77,16 +87,17 @@ const FOR_PEOPLE: readonly Quest[] = [
             person('viridiana_D02Z03S09', not(beaten('burntface'))),
             person('viridiana_D04Z02S21', not(beaten('bejeweled'))),
             person('viridiana_D05Z02S06', not(beaten('blindbaby'))),
-            person('viridiana_D07Z01S01'),
+            /* the last region is named to nobody before its door is open */
+            person('viridiana_D07Z01S01', PAST_THE_LAST_GUARD),
         ],
     },
     {
         id: 'quest_lvdovico',
         title: 'Lvdovico’s forgotten dead',
         where: 'The hatch in the wall of Albero’s church',
-        needsText: 'What remains of Tentudía, in three parts: in the Wasteland of the Buried Churches, under the way to Mercy Dreams; in Where Olive Trees Wither, in the room below the way to the graveyard; and in the Graveyard of the Peaks, at the top right',
-        reward: 'Tears for the first two, and a prayer for the third: a pillar of light round you',
-        detail: 'The first needs the relic that makes blood bear your weight. The last needs that one and the relic that grows roots from walls.',
+        needsText: 'Three remains of one woman, Tentudía. Where Olive Trees Wither has one, below the way to the graveyard; the graveyard itself another, high up in the east; and the Wasteland of the Buried Churches the third, under the road to Mercy Dreams',
+        reward: 'A prayer that stands a pillar of light round you, once he has all three. Before that, some Tears each time',
+        detail: 'Two of them need relics: in the wasteland the one that makes blood bear your weight, and in the graveyard that one and the one that grows roots from walls.',
         done: has('PR03'),
         revealWhen: met('lvdovico'),
         pins: [person('lvdovico_D01Z02S03')],
@@ -97,14 +108,14 @@ const FOR_PEOPLE: readonly Quest[] = [
         where: 'Where Olive Trees Wither',
         needsText: 'The thimble he gives you, filled with hot oil from the cup past the boss of the convent on the peaks',
         reward: 'A rosary bead, then a prayer',
-        detail: 'Hurry: once another boss falls, he can’t be saved. You still get the bead, but the tomb stays shut until you have the relic for deadly falls.',
+        detail: 'Go before you fight the next boss: after it he is past saving. Too late? The bead and the flowers are still there, but you need the relic for deadly falls to get into the tomb.',
         done: has('PR04'),
         revealWhen: met('gemino'),
         steps: [
-            { id: 'oil', label: 'Bring him the oil, leave, and come back for a bead at the foot of the tree', done: any(has('RB10'), has('PR04')) },
-            { id: 'tomb', label: 'Take the dried flowers he leaves to the tomb behind the end wall of the cave to the west', done: has('PR04') },
+            { id: 'oil', label: 'Bring him the oil. The next time you pass, there is a bead by his tree', done: any(has('RB10'), has('PR04')) },
+            { id: 'tomb', label: 'Lay his dried flowers in a tomb: west of the tree is a cave, and its last wall breaks', done: has('PR04') },
         ],
-        pins: [person('gemino_D02Z01S01', not(has('RB10')))],
+        pins: [person('gemino_D02Z01S01', not(has('RB10'))), to(SCENES.tomb, has('RB10'))],
     },
     {
         id: 'quest_redento',
@@ -119,7 +130,7 @@ const FOR_PEOPLE: readonly Quest[] = [
             { id: 'wall', label: 'Brotherhood of the Silent Sorrow: break the wall in front of him', done: redentoPast(1) },
             { id: 'trunk', label: 'Wasteland of the Buried Churches: cut down the tree, for a bridge', done: redentoPast(2) },
             { id: 'patio', label: 'Patio of the Silent Steps: kill what bars his way', done: redentoPast(3) },
-            { id: 'statue', label: 'Mother of Mothers: wear his three beads at the statue, and go in behind it for the relic', done: RELIC_OF_THE_STATUE },
+            { id: 'statue', label: 'Mother of Mothers: the relic is in a room behind the statue, which opens only while you wear all three of his beads', done: RELIC_OF_THE_STATUE },
         ],
         pins: [
             person('redento_D04Z02S20', flag(QUEST.redento5.id)),
@@ -133,7 +144,7 @@ const FOR_PEOPLE: readonly Quest[] = [
         id: 'quest_altasgracias',
         title: 'The egg of black hair',
         where: 'Grievance Ascends, then the Mountains of the Endless Dusk, then Albero',
-        needsText: 'Three gifts: a bride’s ribbon, sold in the shop of the Graveyard of the Peaks for 800 Tears; melted gold coins, high in Grievance Ascends; and a black veil, behind a gate with a lever in the Desecrated Cistern',
+        needsText: 'Three gifts: a black veil, from behind a lever’s gate in the Desecrated Cistern; melted gold coins, from high up in Grievance Ascends itself; and a bride’s ribbon, 800 Tears in the shop of the Graveyard of the Peaks',
         reward: 'A relic that grows roots out of walls, for you to climb',
         detail: 'Afterwards, look in the empty shell for a rosary bead. The coins need the relic that makes blood bear your weight.',
         done: EGG_GONE,
@@ -141,7 +152,7 @@ const FOR_PEOPLE: readonly Quest[] = [
         revealWhen: flag('story_offering'),
         steps: [
             { id: 'gift', label: 'Leave the first gift on a plate', done: any(flag('story_offering'), EGG_GONE) },
-            { id: 'egg', label: 'Leave the other two and take the egg. Put it in the tree struck by lightning, before the way down to Jondo, and come back once it has hatched. Then take it to the fountain in Albero', done: EGG_GONE },
+            { id: 'egg', label: 'With all three on their plates the egg is yours. It hatches in the split tree above the way down to Jondo, while you are elsewhere; what comes out belongs in Albero’s fountain', done: EGG_GONE },
         ],
         pins: [person('altasgracias_D03Z03S10', not(any({ has: 'QI13' }, { has: 'QI14' })))],
     },
@@ -151,7 +162,7 @@ const FOR_PEOPLE: readonly Quest[] = [
         where: 'Mother of Mothers, then the Archcathedral Rooftops, then Albero',
         needsText: 'Three Marks of Refuge, each from a soldier in a closed fight on the Archcathedral Rooftops; or your sword',
         reward: 'A prayer that keeps you from all harm for eight seconds',
-        detail: 'Before you talk to her guard on the rooftops, take word of him to the church in Albero: it has a cord for him, and without it he jumps. If you use the sword, he is first in a locked cell of the Wall of the Holy Prohibitions, and needs the cord there and the three Marks after. If he does jump, look for his body far down in the Patio of the Silent Steps: it has the prayer.',
+        detail: 'Her guard ends up on the edge of the rooftops, and jumps if you talk to him without a cord. The church in Albero gives you one, once it has heard about him from you. Used the sword? Then he is in a locked cell of the Wall of the Holy Prohibitions first: he needs the cord there, and the three Marks after it. And if he did jump, his body has the prayer, far down in the Patio of the Silent Steps.',
         done: CLEOFAS_THANKS,
         revealWhen: met('socorro'),
         steps: [
@@ -170,7 +181,7 @@ const FOR_PEOPLE: readonly Quest[] = [
         id: 'quest_jailed_ghost',
         title: 'Knots for your rosary',
         where: 'Low down in the Brotherhood of the Silent Sorrow: go in from the western end of the Mountains of the Endless Dusk',
-        needsText: 'Six Knots of Rosary Rope: from Albero, Jondo, The Holy Line, Grievance Ascends, the Graveyard of the Peaks and the Mother of Mothers',
+        needsText: 'Six Knots of Rosary Rope: one each in The Holy Line, Albero, the Graveyard of the Peaks, Jondo, Grievance Ascends and the Mother of Mothers',
         reward: 'Room for one more rosary bead with each knot, up to eight',
         done: flag(QUEST.knots.id),
         revealWhen: met('jailed_ghost'),
@@ -179,13 +190,13 @@ const FOR_PEOPLE: readonly Quest[] = [
     {
         id: 'quest_diosdado',
         title: 'The noise in the library',
-        where: 'Library of the Negated Words, at the top of the shaft down to The Sleeping Canvases',
+        where: 'Library of the Negated Words, over the way down to The Sleeping Canvases',
         reward: 'A rosary bead that makes you walk faster',
         done: has('RB203'),
         revealWhen: met('diosdado'),
         steps: [
-            { id: 'quiet', label: 'Strike the ghost that bangs on the wall, and go into the room it opens', done: any(flag(QUEST.quiet.id), has('RB203')) },
-            { id: 'bead', label: 'Come out again: the keeper waits outside with the bead', done: has('RB203') },
+            { id: 'quiet', label: 'Hit whoever is knocking there: a wall gives way. Look inside', done: any(flag(QUEST.quiet.id), has('RB203')) },
+            { id: 'bead', label: 'Leave again: he has come to the door with your bead', done: has('RB203') },
         ],
         pins: [person('diosdado_D05Z01S11', flag(QUEST.quiet.id))],
     },
@@ -210,19 +221,22 @@ const FOR_PEOPLE: readonly Quest[] = [
         where: 'A hidden door in the Library of the Negated Words, which its keeper opens for a wooden key',
         needsText: 'Both eyes: one under the Ossuary in Albero, whose keeper opens the way for thirty bones; one in Mourning and Havoc, past the Echoes of Salt',
         reward: 'The sword heart that leads to another ending',
-        detail: 'The key is from the guard of the bridge to the Mother of Mothers, if he let you by without a fight. Wear the heart when you fight the last guard of the Archcathedral Rooftops: once that fight is won it is too late.',
+        detail: 'The guard of the bridge to the Mother of Mothers has the key, and gives it only if you never fought him: he lets you by if you carry the scapular from The Resting Place of the Sister. Beat him instead, and the door stays shut for this pilgrimage. Wear the heart when you fight the last guard of the Archcathedral Rooftops: once that fight is won it is too late.',
         done: has('HE201'),
-        /* either eye can be won before the face that lost it is found */
-        revealWhen: any(met('fourth_visage'), beaten('isidora'), beaten('sierpes'), has('HE201')),
+        /* only of a row already open: the app shows one that failed, whatever holds it back */
+        failed: both(EYES_KNOWN, any(KEY_LOST, beaten('crisanta'))),
+        revealWhen: EYES_KNOWN,
         steps: [
             { id: 'bones', label: 'Win the eye under the Ossuary', done: any(beaten('isidora'), has('HE201')) },
             { id: 'sea', label: 'Win the eye in Mourning and Havoc', done: any(beaten('sierpes'), has('HE201')) },
+            { id: 'key', label: 'Get past the bridge’s guard without a fight. Later he has the key for you, in the chapel of the Brotherhood of the Silent Sorrow', done: DOOR_OPENS },
             { id: 'face', label: 'Bring both to the golden face behind the hidden door', done: has('HE201') },
         ],
         pins: [
             person('undertaker_D01BZ06S01', not(beaten('isidora'))),
             fight('sierpes', not(beaten('sierpes'))),
-            person('fourth_visage_D04Z03S02'),
+            person('esdras_D17Z01S15', both(flag(STORY.chapel.id), not(DOOR_OPENS))),
+            person('fourth_visage_D04Z03S02', DOOR_OPENS),
         ],
     },
     {
@@ -255,17 +269,17 @@ const SPREAD: readonly Quest[] = [
             { count: FIRST_GIFT, text: 'A relic that saves you from a deadly fall' },
             { count: CHERUB_COUNTER.max, text: 'A prayer that calls seven of them to shoot for you' },
         ],
-        detail: 'Both gifts are behind the painting in The Sleeping Canvases.',
-        done: { counter: CHERUB_COUNTER.id, gte: CHERUB_COUNTER.max },
+        detail: 'Both gifts are behind the painting in The Sleeping Canvases. This stays open until you have fetched the second.',
+        done: has('PR05'),
         /* the first one freed names them */
-        revealWhen: { counter: CHERUB_COUNTER.id, gte: 1 },
+        revealWhen: any(freed(1), has('PR05')),
         progress: { counter: CHERUB_COUNTER.id, target: CHERUB_COUNTER.max },
-        pins: [person('jocinero_D05Z02S10', both({ counter: CHERUB_COUNTER.id, gte: FIRST_GIFT }, not(has('RE05'))))],
+        pins: [person('jocinero_D05Z02S10', any(both(freed(FIRST_GIFT), not(has('RE05'))), both(freed(CHERUB_COUNTER.max), not(has('PR05')))))],
     },
     {
         id: 'find_bones',
         title: 'Bones for the Ossuary',
-        where: 'All over Cvstodia: the Map has them. The Ossuary is under Albero, behind the wall on the right of the lowest floor of its hospice',
+        where: 'All over Cvstodia: the Map has them. For the Ossuary, go to the bottom of Albero’s hospice and hit the right-hand wall',
         reward: 'Tears as they add up; thirty handed over also open the way to a fight',
         detail: 'GameSlate counts the bones you have found, not those you have handed over.',
         done: { counter: 'bones', gte: BONES },

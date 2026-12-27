@@ -201,8 +201,11 @@ live parts are, and seen in the same play, but for guilt.
   needs and gives, its steps, and "Show on map" to where to go now. A row stays kept back until its person is met, or a part of
   the errand is done; what it says when it opens names nobody still kept back. It ticks by the gift that ends it, which
   the game never takes back, or by the marks the rooms ask for; no step rests on a thing that is given away. The
-  Children of Moonlight and the bones have a row each, by their count. A boss off the main way says what its fight
-  needs first. An errand the save can't tell the end of has no row, and the section says where those are.
+  Children of Moonlight and the bones have a row each, by their count; the first is done once its last gift is fetched. A row
+  already open says it failed when the save's marks say its end can't be had any more. An errand the save can't tell the end of has no row, and the section says where those are.
+- **BLAS-56** A boss off the main way has a row that says its region, where it is fought, what its fight needs first and
+  "Show on map", from when the game's own map shows some of that region. It has no name until the save says the boss is beaten,
+  and the build's labels give it none; before the region is reached it stays "?".
 - **BLAS-34** Reference is the game's manual, page by page, as the other games' are: Story (the backstory, then the
   story so far), Characters, Controls, How to play, Relics, Enemies, Bosses, What opens the way, How it ends. The backstory,
   the buttons, how to play and what opens the way are there from the start; the endings' page waits until the last guard
@@ -220,6 +223,7 @@ live parts are, and seen in the same play, but for guilt.
   player's own files. Below the spoiler level that shows everything one is named, and pictured, only
   once the save says the player has killed one of its kind.
 - **BLAS-55** Each says which regions it waits in, by the points in the rooms' own scenes that make one, and the
-  list can be cut down to one region, of those the game's own map shows some of. One that nothing makes by itself says no region, rather than a guess.
+  list can be cut down to one region, of those the game's own map shows some of. One that nothing makes by itself says no region, rather than a guess. A layout the builder
+  doesn't know, in which another kind has none, builds no list.
 - **BLAS-20** In the main menu, or when the save can't be read, none of this is said to be missing:
   it is not known.

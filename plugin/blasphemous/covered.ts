@@ -1,6 +1,6 @@
 import type { Condition } from '@gameslate/sdk';
 import { need } from '../unity/need.js';
-import { ARENAS } from './bosses.js';
+import { ARENAS, BOSSES } from './bosses.js';
 import { CHERUBS } from './cherubs.js';
 import { bitOf, PLACES, setBits, type Place } from './explored.js';
 import { GATES } from './gates.js';
@@ -11,7 +11,7 @@ import { SHRINES } from './shrines.js';
 /*
  * What the map keeps to itself: a bit for every place of the game's map the player isn't known to
  * have been to, for every thing they aren't known to have found, and for every place where nobody is
- * known to be standing. It is set while neither can be
+ * known to be standing; and for every boss not known to be beaten, whom Missions then doesn't name. It is set while neither can be
  * read, unlike what is explored (explored.ts), so that a hidden place never shows for want of a
  * record: the map holds one back until its bit is clear.
  */
@@ -19,7 +19,7 @@ import { SHRINES } from './shrines.js';
 export const COVERED_SET = 'covered';
 
 const THINGS: ReadonlyMap<string, number> = new Map(
-    [...CARRIED.flatMap(itemIds), ...CHERUBS, ...STANDS.map(s => s.id), ...SHRINES.map(s => s.id), ...GATES.map(g => g.id), ...ARENAS.map(a => a.id)].map(
+    [...CARRIED.flatMap(itemIds), ...CHERUBS, ...STANDS.map(s => s.id), ...SHRINES.map(s => s.id), ...GATES.map(g => g.id), ...ARENAS.map(a => a.id), ...BOSSES.map(b => b.id)].map(
         (id, i) => [id, PLACES + i],
     ),
 );

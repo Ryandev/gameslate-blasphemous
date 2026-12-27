@@ -175,9 +175,10 @@ what I've found" hides them until they're marked done.
   fight counts as passed (**unproved in play**). The last steps stay "?" until you have climbed the rooftops.
 - **Side Quests** (`quests.ts`, `boss-missions.ts`; **unproved in play**): the Children of Moonlight and the bones, by their count;
   eleven errands people have for you, each with where, what it needs and gives, its steps, and "Show on map" to where to go now;
-  and the seven bosses off the main way that the save records as beaten, each with where it is fought and what opens the fight. An
-  errand opens once you have met its person, and ticks by the gift that ends it or by the marks their rooms ask for. An unbeaten boss isn't named unless spoilers are set to
-  show everything. Reference has the names of all.
+  and the seven bosses off the main way that the save records as beaten, each with where it is fought and what opens the fight, from when you have been in
+  its region. An errand opens once you have met its person, and ticks by the gift that ends it or by the marks their rooms ask for. One that can't be ended any more says Failed.
+  An unbeaten boss is "A boss in" its region, whatever the spoilers are set to; with them set to show everything, Reference has the
+  names of all.
 
 - **Reference** is the game's manual, a page for each part (`manual.ts`, `manual-text.ts`; **unproved in play**):
   **Story**, the backstory and then each part as your save reaches it; **Characters**, each once you have met them, and
@@ -258,6 +259,10 @@ what I've found" hides them until they're marked done.
 - **Not shown:** health as the row of drops one of the penitences makes of it; the bar is right.
 - **Can be wrong:** what the chat says of an item: it is told only GameSlate's number for each, since the names are in the
   lists built on your PC, and is asked not to guess.
+- **Can be wrong:** the card of an enemy you have killed names every region its kind waits in, also those you haven't been
+  to: the app can't hold back one line of a card.
+- **Can be wrong:** "Two golden eyes" says Failed when the bridge's guard is marked beaten without the mark he leaves when he
+  lets you by. Both marks were read in the game's scenes, neither way seen in play.
 - **Can be wrong:** in a second pilgrimage, an errand whose gift you carried over is ticked from the start.
 - **Can be wrong:** the egg of black hair's pin leads back to its plates for as long as the egg is in the tree, hatching.
 - **Can be wrong:** the pins of the last two steps stand in the middle of the top of their rooms, not at a thing in them.

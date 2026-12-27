@@ -131,6 +131,14 @@ const SCENE_PINS: Readonly<Record<string, Omit<MapLandmark, 'id' | 'world'>>> = 
         context: 'To the top of this room.',
         revealWhen: PAST_THE_LAST_GUARD,
     },
+    [SCENES.tomb]: {
+        label: 'A tomb',
+        kind: 'poi',
+        category: PIN_CATEGORIES.items,
+        context: 'Dried flowers belong on it.',
+        tint: 'green',
+        collectedBy: { flag: foundFlag('PR04') },
+    },
 };
 const scenePin = (id: string, { world }: PinSpec): MapLandmark => ({
     id,
@@ -230,6 +238,8 @@ function hiddenUntilFound(room: Room, thing: RoomThing, ground: RoomGround): Par
     /* Missions sends the player there, and says so: a place it can't show is no help */
     if (isStepPin(thing.id)) return {};
     const { slot } = slotNearest(room.slots, thing.at);
+    /* Missions sends the player there too, but only once the bead before it is found */
+    if (thing.id === SCENES.tomb) return { hiddenWhen: { all: [isPlaceCovered(slot.cell), isThingCovered('RB10')] } };
     const isPerson = thing.kind === 'person';
     /* somebody who comes and goes is on the map only while the save says they are there, and a fight
      * only once it can come about */

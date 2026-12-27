@@ -1,4 +1,5 @@
 import {
+    applyMissionLabels,
     createEvaluationContext,
     evaluate,
     GameStateSchema,
@@ -8,7 +9,7 @@ import {
 } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { need } from '../unity/need.js';
-import { BOSSES } from './bosses.js';
+import { bossLabels, BOSSES } from './bosses.js';
 import { CARRIED, itemIds } from './items.js';
 import { pack } from './pack.js';
 import { FakeGame, type FakeState } from './running.fixtures.js';
@@ -131,8 +132,10 @@ const SHOWS_TOO: Readonly<Record<string, readonly string[]>> = {
 };
 
 describe('what the save records as done (BLAS-19)', () => {
-    const done = (now: GameState) =>
-        catalogue.missions.filter(m => evaluate(m.done, now) === 'met').map(m => m.id);
+    /* the rows on the page: of the two for a boss off the main way, one */
+    const listed = (now: GameState) =>
+        catalogue.missions.filter(m => m.when === undefined || evaluate(m.when, now) === 'met');
+    const done = (now: GameState) => listed(now).filter(m => evaluate(m.done, now) === 'met').map(m => m.id);
 
     it('has every boss under test', () => {
         expect(BOSSES.map(b => b.id)).toEqual(Object.keys(FLAG_OF));
@@ -172,10 +175,10 @@ describe('what the save records as done (BLAS-19)', () => {
         const now = saved({ flags: { [flag]: true } });
         /* the last of the horn's fights ends that errand too */
         expect(done(now)).toEqual(id === 'boss_laudes' ? ['quest_jibrael', id] : [id]);
-        const left = catalogue.missions.filter(m => evaluate(m.done, now) !== 'met');
+        const left = listed(now).filter(m => evaluate(m.done, now) !== 'met');
         expect(left.map(m => evaluate(m.done, now))).toEqual(left.map(() => 'unmet'));
         /* only a beaten boss may be named */
-        const named = catalogue.missions.filter(
+        const named = listed(now).filter(
             m => !m.revealWhen || evaluate(m.revealWhen, now) === 'met',
         );
         expect(named.map(m => m.id)).toEqual([...(SHOWS_TOO[id] ?? []), id]);
@@ -196,7 +199,10 @@ describe('what the save records as done (BLAS-19)', () => {
                 true,
             ]),
         );
-        expect(done(saved({ flags: all }))).toEqual(['free_cherubs']);
+        /* the last gift is still to be fetched */
+        expect(cardOf(saved({ flags: all }), 'cherubs')).toBe('38/38');
+        expect(done(saved({ flags: all }))).toEqual([]);
+        expect(done(saved({ flags: { ...all, PR05_OWNED: true } }))).toEqual(['free_cherubs']);
     });
 });
 
@@ -205,6 +211,50 @@ it('says which enemies were killed, read from the save’s own flags (BLAS-28)',
     const killed = Object.entries(now.flags).filter(([id, is]) => id.startsWith('enemy_') && is);
     expect(killed.map(([id]) => id)).toEqual(['enemy_en01', 'enemy_ev29']);
     expect(now.flags.enemy_en02).toBe(false);
+});
+
+describe('a boss off the main way (BLAS-56)', () => {
+    /* the region each is in, written out again */
+    const REGION_OF: Readonly<Record<string, readonly [room: string, title: string]>> = {
+        boss_isidora: ['D01Z02S01', 'A boss in Albero'],
+        boss_sierpes: ['D20Z02S01', 'A boss in Mourning and Havoc'],
+        boss_amanecida1: ['D03Z01S01', 'A boss in the Mountains of the Endless Dusk'],
+        boss_amanecida2: ['D02Z02S01', 'A boss in the Graveyard of the Peaks'],
+        boss_amanecida3: ['D04Z01S01', 'A boss in the Patio of the Silent Steps'],
+        boss_amanecida4: ['D09Z01S01', 'A boss in the Wall of the Holy Prohibitions'],
+        boss_laudes: ['D08Z03S01', 'A boss in the Hall of the Dawning'],
+    };
+    const cellOf = (at: string) => ({ column: 8, row: 3, room: at, hasPrieDieu: false, world: { ...world, x: 900 }, revealed: true });
+    const rowsOf = (id: string, now: GameState) =>
+        catalogue.missions
+            .filter(m => m.id.endsWith(id) && evaluate(need(m.when, 'always there'), now) === 'met')
+            .map(m => [m.id, evaluate(need(m.revealWhen, 'never held back'), now)]);
+
+    it('has every one under test', () => {
+        expect(BOSSES.filter(b => !b.isMain).map(b => b.id)).toEqual(Object.keys(REGION_OF));
+    });
+
+    it.each(Object.entries(REGION_OF))('%s has a row with no name once its region is reached, and its own once beaten', (id, [at, title]) => {
+        const flags = { [need(FLAG_OF[id], id)]: true };
+        expect(rowsOf(id, saved({}))).toEqual([[`fight_${id}`, 'unmet']]);
+        const reached = { cells: [...state({}).cells, cellOf(at)] };
+        expect(rowsOf(id, saved(reached))).toEqual([[`fight_${id}`, 'met']]);
+        expect(rowsOf(id, saved({ ...reached, flags }))).toEqual([[id, 'met']]);
+        expect(rowsOf(id, saved({ flags }))).toEqual([[id, 'met']]);
+        const row = need(catalogue.missions.find(m => m.id === `fight_${id}`), 'no row');
+        expect([row.title, row.pins?.length]).toEqual([title, 1]);
+    });
+
+    it('keeps its row with no name in the main menu, whatever the menu holds', () => {
+        const now = saved({ mode: 0, flags: { D20Z02S08_BOSSDEAD: true } });
+        expect(rowsOf('boss_sierpes', now)).toEqual([['fight_boss_sierpes', 'unmet']]);
+    });
+
+    it('gets no name from the build before it is beaten', () => {
+        const labels = bossLabels({ boss: term => `Made-up ${term}` });
+        const built = applyMissionLabels(catalogue, labels).missions.filter(m => m.id.startsWith('fight_'));
+        expect(built.map(m => m.title)).toEqual(Object.values(REGION_OF).map(([, title]) => title));
+    });
 });
 
 describe('what the save can’t say (BLAS-20)', () => {

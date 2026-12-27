@@ -26,6 +26,8 @@ export const QUEST = {
     ledge: mark('ledge', 'CLEOFAS_BURYING', 'D06Z01S18'),
     ledgeToo: mark('ledge_too', 'CLEOFAS_CORRUPTED_PATH', 'D06Z01S18'),
     joined: mark('joined', 'CLEOFAS_JOINED_ORDER', 'D01BZ04S01'),
+    /** the bridge's guard, let by without a fight, has given the wooden key */
+    key: mark('key', 'ESDRAS_KEY_REWARD', 'D17Z01S15'),
     knots: mark('knots', 'JAILED_QUEST_COMPLETED', 'D17Z01S09'),
     /* the horn was played there, and a tomb rose */
     horn1: mark('horn_1', 'SANTOS_AMANECIDA_LOCATION1_ACTIVATED', 'D20Z01S05'),
@@ -37,7 +39,7 @@ export const QUEST = {
 export const QUEST_MARKS: readonly StoryMark[] = Object.values(QUEST);
 /* What ends an errand: a relic, a prayer, a bead or a heart the game never takes back, so one not found is
  * known to be missing. */
-export const GIFTS = ['RE03', 'RE05', 'RE10', 'PR03', 'PR04', 'PR08', 'PR11', 'PR201', 'RB10', 'RB203', 'HE201'] as const;
+export const GIFTS = ['RE03', 'RE05', 'RE10', 'PR03', 'PR04', 'PR05', 'PR08', 'PR11', 'PR201', 'RB10', 'RB203', 'HE201'] as const;
 export type Gift = (typeof GIFTS)[number];
 /** Every mark sent as a flag of its own. */
 export const SAVE_MARKS: readonly StoryMark[] = [...STORY_MARKS, ...QUEST_MARKS];

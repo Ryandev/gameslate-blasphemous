@@ -8,7 +8,7 @@ import { expect, it } from 'vitest';
 import assets from './assets.js';
 import { ENEMIES, enemyKey } from './blasphemous/enemies.js';
 import { CARRIED_ITEMS } from './blasphemous/items.js';
-import { fakeWorld } from './blasphemous/world.fixtures.js';
+import { withEnemies } from './blasphemous/world.fixtures.js';
 import { ByteWriter, fakeSerializedFile, inputOf } from './unity/archive.fixtures.js';
 
 /* Building the bundle and starting the sandbox ran past vitest's 5 s default under load in
@@ -28,7 +28,7 @@ const archive = () => {
     const logo = new ByteWriter().string('PressAnybutton').i32(0, 0, 1, 1, 4, 4, 1, 0);
     logo.bytes(new Uint8Array(40)).i32(4).bytes([9, 9, 9, 255]);
     const file = fakeSerializedFile([{ id: 1, classId: 28, data: logo.done() }]);
-    const input = fakeWorld().file('sharedassets0.assets', file).build();
+    const input = withEnemies().file('sharedassets0.assets', file).build();
     return input.read(0, input.size);
 };
 const OUTPUTS = [

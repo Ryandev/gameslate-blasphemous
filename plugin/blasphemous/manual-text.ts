@@ -28,7 +28,7 @@ export const BACKSTORY = {
     },
     penitent: {
         title: 'Who you play',
-        summary: 'You are the last of the Brotherhood of the Silent Sorrow, whose members swear never to speak.',
+        summary: 'The Brotherhood of the Silent Sorrow took a vow never to speak. You are the only one of them left.',
         notes: ['The Brotherhood had set itself against the head of Cvstodia’s Church.'],
     },
 } as const satisfies Record<string, ManualText>;
@@ -102,14 +102,14 @@ export const STORY_TEXT = {
     },
     sink: {
         title: 'The ending without it',
-        summary: 'The climb fails: you never get out of the ash.',
-        notes: ['Only the helmet is found. You weren’t the first penitent to try, by a long way.'],
+        summary: 'Many penitents have tried this mountain, and it kept them all. It keeps you too.',
+        notes: [],
     },
     wills: {
         title: 'The ending of the fourth wound',
-        summary: 'With Crisanta beside you, you face the High Wills, who made the Miracle, and end them.',
+        summary: 'It costs you your life, which was the Miracle’s to give.',
         notes: [
-            'The Miracle ends with them. So do you: it was what woke you at the start.',
+            'But there is no Miracle any more: you and Crisanta have killed the High Wills, who made it.',
         ],
     },
     visage: {
@@ -389,7 +389,7 @@ export const HOW_TO: readonly HowTo[] = [
         summary: 'Dying leaves a piece of your guilt where you fell.',
         notes: [
             'Until you pick it up, you hold less fervour and earn fewer Tears.',
-            'Can’t get back to it? A confessor statue takes all your guilt away, for a price.',
+            'Confessor statues charge Tears, and clear all of it at once, wherever you left it.',
         ],
     },
     {

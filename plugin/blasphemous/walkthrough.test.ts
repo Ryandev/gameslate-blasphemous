@@ -182,8 +182,8 @@ describe('where to go next (BLAS-46)', () => {
         const textOf = (id: string) => need(STEPS.find(s => s.id === id), id).text;
         expect(textOf('step_bejeweled')).toContain('the mask is past it');
         expect(textOf('step_blindbaby')).toContain('a lift goes up to the mask');
-        expect(textOf('step_quirce')).toContain('lies past the fight');
-        expect(textOf('step_peaks')).toContain('west for the mask');
+        expect(textOf('step_quirce')).toContain('is not where you fight but in the room above');
+        expect(textOf('step_peaks')).toContain('the mask is in the building to the west');
         /* the step that asks for all three says so again */
         expect(textOf('step_crisanta')).toContain('Short of one?');
     });

@@ -19,9 +19,9 @@ import { CLASS, type SerializedFile } from '../unity/serialized-file.js';
 import { readSpriteRenderer } from '../unity/sprite-renderer.js';
 import { Sprites } from '../unity/sprite.js';
 import { AREAS } from './areas.js';
-import { ENEMIES, findEnemy } from './enemies.js';
+import { ENEMIES } from './enemies.js';
 import { ENEMY_LIST } from './enemy-list.js';
-import { enemyNotes, readEnemyZones, scriptsOfSpawn, startOf } from './enemy-notes.js';
+import { enemyNotes, NOWHERE_BY_ITSELF, readEnemyZones, scriptsOfSpawn, startOf } from './enemy-notes.js';
 import { ARENAS, BOSSES } from './bosses.js';
 import { GATES } from './gates.js';
 import { CHERUBS } from './cherubs.js';
@@ -35,7 +35,7 @@ import { DRAWN, POSES } from './sight.js';
 import { readNames } from './names.js';
 import { PORTRAITS } from './portraits.js';
 import { buildSpriteIcons } from './sprite-icons.js';
-import { STEP_PINS } from './step-places.js';
+import { SCENES, STEP_PINS } from './step-places.js';
 import { SAVE_MARKS } from './quest-marks.js';
 import { fitTo, VIEW } from './frame.js';
 import { drawMap } from './map-picture.js';
@@ -310,6 +310,8 @@ describe.runIf(DATA)("the player's files", () => {
         const layers = buildWorldMap(world).location.map?.layers ?? [];
         const whole = layers.find(l => l.id === WHOLE_MAP_ID)?.landmarks ?? [];
         const regional = layers.filter(l => l.id !== WHOLE_MAP_ID).flatMap(l => l.landmarks);
+        /* an errand's, which waits for the bead before it */
+        expect(regional.filter(p => p.id === SCENES.tomb).map(p => p.hiddenWhen !== undefined)).toEqual([true]);
         for (const [step, id] of Object.entries(STEP_PINS)) {
             expect(regional.filter(p => p.id === id).map(p => p.hiddenWhen), step).toEqual([undefined]);
             expect(whole.filter(p => p.goal?.pinId === id), step).toHaveLength(1);
@@ -512,7 +514,7 @@ describe.runIf(DATA)("the player's files", () => {
         const offered = new Set(AREAS.map(a => a.zone));
         expect([...zones.values()].flatMap(z => [...z]).filter(z => !offered.has(z))).toEqual([]);
         const without = ENEMIES.filter(e => !zones.has(e.id)).map(e => e.id);
-        expect(without).toEqual(['EN06', 'EN10', 'EN28', 'EV05', 'EV27'].filter(id => findEnemy(id)));
+        expect(without).toEqual([...NOWHERE_BY_ITSELF]);
         const file = ActorNotesFileSchema.parse(enemyNotes(zones));
         expect(actorFilterEntryProblems(ENEMY_LIST.reference.filters, file)).toEqual([]);
     }, FILES_TIMEOUT_MS);

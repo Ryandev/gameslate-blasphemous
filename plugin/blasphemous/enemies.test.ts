@@ -5,19 +5,18 @@ import {
     type ActorFacts,
 } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
-import { ByteWriter } from '../unity/archive.fixtures.js';
 import { UnityGame } from '../unity/game-files.js';
-import { FakeGame, RESOURCES, script, type FakeThing } from '../unity/game.fixtures.js';
+import { FakeGame, type FakeThing } from '../unity/game.fixtures.js';
 import { need } from '../unity/need.js';
 import { spriteOn, textureOf } from '../unity/sprite.fixtures.js';
 import { areaId, AREAS } from './areas.js';
 import { ENEMIES, ENEMY_ICONS, enemyKey, enemyOfFlag } from './enemies.js';
-import { buildEnemyNotes, enemyNotes, readEnemyZones, SPAWN } from './enemy-notes.js';
+import { buildEnemyNotes, enemyNotes, NOWHERE_BY_ITSELF, readEnemyZones } from './enemy-notes.js';
 import { buildSpriteIcons } from './sprite-icons.js';
 import { pack } from './pack.js';
 import { FakeGame as RunningFake } from './running.fixtures.js';
 import { source, stateOf } from './source.js';
-import { CELLS, enemyShade, fakeWorld, WEIR, type FakeCell } from './world.fixtures.js';
+import { CELLS, enemyShade, fakeWorld, spawnPoints, WEIR, withEnemies, type FakeCell } from './world.fixtures.js';
 
 const listed = need(pack.catalogue.actorNotes?.reference, 'no list of enemies');
 const NOWHERE = new Map<string, Set<string>>();
@@ -91,28 +90,11 @@ const HOLLOW: readonly FakeCell[] = [
     { column: 1, row: 1, room: LINE, world: [0, 0, 20, 11] },
     { column: 2, row: 1, room: ALBERO, world: [100, 0, 20, 11] },
 ];
-const BEFORE_PREFAB = 14;
 
 /* a game whose rooms have points that make these: an enemy's id, or null for a point that makes none */
 function gameWith(rooms: Readonly<Record<string, ReadonlyArray<string | null>>>): UnityGame {
     const game = new FakeGame();
-    const prefabs = new Map<string, number>();
-    const prefabOf = (kind: string) => {
-        const held = prefabs.get(kind);
-        if (held !== undefined) return held;
-        /* what an enemy's prefab has beside its own script: one with no text, one with another's */
-        const id = game.prefab([
-            script('Gameplay.Walker', new ByteWriter().i32(-1)),
-            script('Gameplay.Label', new ByteWriter().string('EN')),
-            script('Gameplay.Enemies.Enemy', new ByteWriter().string(kind)),
-        ]);
-        prefabs.set(kind, id);
-        return id;
-    };
-    const point = (kind: string | null): FakeThing => {
-        const fields = new ByteWriter().i32(...Array<number>(BEFORE_PREFAB).fill(0));
-        return { at: [1, 1], components: [script(SPAWN, fields.ref(kind === null ? 0 : RESOURCES, kind === null ? 0 : prefabOf(kind)))] };
-    };
+    const point = spawnPoints(game);
     const scenes = Object.fromEntries(
         Object.entries(rooms).map(([room, kinds]): [string, [FakeThing[], FakeThing[]]] => [
             room,
@@ -183,7 +165,17 @@ describe('the enemies by region (BLAS-55)', () => {
     });
 
     it('are written where the app looks for them', () => {
-        const notes = buildEnemyNotes(new UnityGame(fakeWorld(CELLS).build()));
+        const notes = buildEnemyNotes(new UnityGame(withEnemies().build()));
         expect(`notes/${notes.id}.json`).toBe(pack.catalogue.actorNotes?.file);
+    });
+
+    it('are not written with a region missing that the game has, but for those nothing makes by itself', () => {
+        const without = (...lost: string[]) => () =>
+            buildEnemyNotes(new UnityGame(withEnemies(ENEMIES.map(e => e.id).filter(id => !lost.includes(id))).build()));
+        expect(without(...NOWHERE_BY_ITSELF)).not.toThrow();
+        expect(without('EN03')).toThrow('no room makes EN03:');
+        /* what a changed layout looks like: no point makes anything */
+        expect(without(...ENEMIES.map(e => e.id))).toThrow(/^no room makes EN01, EN02, /);
+        expect([...NOWHERE_BY_ITSELF].filter(id => !ENEMIES.some(e => e.id === id))).toEqual([]);
     });
 });

@@ -14,6 +14,7 @@ import { PEOPLE, STANDS } from './people.js';
 import { GIFTS } from './quest-marks.js';
 import { PEOPLE_SECTION, QUESTS, SPREAD_SECTION } from './quests.js';
 import { FakeGame, type FakeState } from './running.fixtures.js';
+import { SCENES } from './step-places.js';
 import { source } from './source.js';
 
 type Told = Pick<FakeState, 'held' | 'mode'>;
@@ -52,7 +53,9 @@ const COURSES: Readonly<Record<string, readonly Stage[]>> = {
         at([], 'viridiana_D02Z03S09', 'D03Z04S01_BOSSDEAD'),
         at([], 'viridiana_D04Z02S21', 'D02Z05S01_BOSSDEAD'),
         at([], 'viridiana_D05Z02S06', 'D04Z04S01_BOSSDEAD'),
-        at([], 'viridiana_D07Z01S01', 'D05Z01S13_BOSSDEAD'),
+        /* where she waits next is a region nobody has been told of yet */
+        at([], null, 'D05Z01S13_BOSSDEAD'),
+        at([], 'viridiana_D07Z01S01', 'D06Z01S25_BOSSDEAD'),
         at([], 'viridiana_D07Z01S01', OWNED('PR08')),
     ],
     quest_lvdovico: [
@@ -61,8 +64,8 @@ const COURSES: Readonly<Record<string, readonly Stage[]>> = {
     ],
     quest_gemino: [
         at([], 'gemino_D02Z01S01', 'GEMINO_FIRST_CONVERSATION_DONE'),
-        at(['oil'], null, OWNED('RB10')),
-        at(['oil', 'tomb'], null, OWNED('PR04')),
+        at(['oil'], 'scene_tomb', OWNED('RB10')),
+        at(['oil', 'tomb'], 'scene_tomb', OWNED('PR04')),
     ],
     quest_redento: [
         at([], 'redento_D03Z01S03', 'REDENTO_FIRSTCONVERSATION_DONE'),
@@ -98,10 +101,11 @@ const COURSES: Readonly<Record<string, readonly Stage[]>> = {
         at(['first', 'rest'], 'miriam_D04Z04S01', 'MIRIAM__QUEST_COMPLETED'),
     ],
     quest_eyes: [
-        at([], 'undertaker_D01BZ06S01', 'ABNEGATION_FIRST_CONVERSATION'),
-        at(['bones'], 'arena_boss_sierpes', 'D01BZ08S01_BOSSDEAD'),
-        at(['bones', 'sea'], 'fourth_visage_D04Z03S02', 'D20Z02S08_BOSSDEAD'),
-        at(['bones', 'sea', 'face'], 'fourth_visage_D04Z03S02', OWNED('HE201')),
+        /* met behind the door, which is open then */
+        at(['key'], 'undertaker_D01BZ06S01', 'ABNEGATION_FIRST_CONVERSATION'),
+        at(['bones', 'key'], 'arena_boss_sierpes', 'D01BZ08S01_BOSSDEAD'),
+        at(['bones', 'sea', 'key'], 'fourth_visage_D04Z03S02', 'D20Z02S08_BOSSDEAD'),
+        at(['bones', 'sea', 'key', 'face'], 'fourth_visage_D04Z03S02', OWNED('HE201')),
     ],
     quest_jibrael: [
         at([], 'jibrael_D20Z01S05', 'SANTOS_FIRSTCONVERSATION_DONE'),
@@ -173,6 +177,40 @@ describe('what the people want (BLAS-52)', () => {
         expect(pinOf('quest_socorro', saved([...killed, 'CLEOFAS_CORRUPTED_PATH']))).toBe('cleofas_D06Z01S18');
     });
 
+    describe('the golden eyes, whose door may stay shut', () => {
+        const FOUGHT = 'D08Z01S01_BOSSDEAD';
+        const fails = (...flags: string[]) => {
+            const now = saved(['D01BZ08S01_BOSSDEAD', ...flags]);
+            return evaluate(need(questOf('quest_eyes').failed, 'never fails'), now, ctxOf(now));
+        };
+
+        it('fail once the bridge’s guard is beaten in a fight, and not when he let the player by', () => {
+            expect(fails()).toBe('unmet');
+            expect(fails(FOUGHT)).toBe('met');
+            /* he counts as beaten then too: these are the marks the peaceful way sets */
+            expect(fails(FOUGHT, 'ESDRAS_CHAPEL')).toBe('unmet');
+            expect(fails(FOUGHT, 'ESDRAS_KEY_REWARD')).toBe('unmet');
+            expect(fails(FOUGHT, 'ABNEGATION_FIRST_CONVERSATION')).toBe('unmet');
+        });
+
+        it('fail once the last guard is beaten', () => {
+            expect(fails(FOUGHT, 'ESDRAS_CHAPEL', 'D06Z01S25_BOSSDEAD')).toBe('met');
+        });
+
+        it('are not told of by failing: the app shows a row that failed, whatever holds it back', () => {
+            const now = saved([FOUGHT, 'D06Z01S25_BOSSDEAD']);
+            expect(isKnown('quest_eyes', now)).toBe('unmet');
+            expect(evaluate(need(questOf('quest_eyes').failed, 'never fails'), now, ctxOf(now))).toBe('unmet');
+        });
+
+        it('lead to him for the key, and to the door only once it opens', () => {
+            const won = ['D01BZ08S01_BOSSDEAD', 'D20Z02S08_BOSSDEAD'];
+            expect(pinOf('quest_eyes', saved(won))).toBeNull();
+            expect(pinOf('quest_eyes', saved([...won, FOUGHT, 'ESDRAS_CHAPEL']))).toBe('esdras_D17Z01S15');
+            expect(pinOf('quest_eyes', saved([...won, FOUGHT, 'ESDRAS_CHAPEL', 'ESDRAS_KEY_REWARD']))).toBe('fourth_visage_D04Z03S02');
+        });
+    });
+
     it('opens the eyes’ row by either of them, before the face that lost them is found', () => {
         for (const flag of ['D01BZ08S01_BOSSDEAD', 'D20Z02S08_BOSSDEAD']) expect(isKnown('quest_eyes', saved([flag]))).toBe('met');
     });
@@ -201,6 +239,13 @@ describe('what is spread over Cvstodia (BLAS-52)', () => {
         expect(pinOf('free_cherubs', saved(cherubs(19)))).toBeNull();
         expect(pinOf('free_cherubs', saved(cherubs(20)))).toBe('jocinero_D05Z02S10');
         expect(pinOf('free_cherubs', saved([...cherubs(20), OWNED('RE05')]))).toBeNull();
+    });
+
+    it('is done by the last gift fetched, not by the last Child freed, and leads to it', () => {
+        const all = saved([...cherubs(38), OWNED('RE05')]);
+        expect([isDone('free_cherubs', all), pinOf('free_cherubs', all)]).toEqual(['unmet', 'jocinero_D05Z02S10']);
+        const fetched = saved([...cherubs(38), OWNED('RE05'), OWNED('PR05')]);
+        expect([isDone('free_cherubs', fetched), pinOf('free_cherubs', fetched)]).toEqual(['met', null]);
     });
 
     it('counts the bones, and opens at the first or once their keeper is met', () => {
@@ -243,15 +288,22 @@ describe('the words of Side Quests (BLAS-52)', () => {
     });
 
     it('say of each boss off the main way what its fight needs, but of the one that needs nothing', () => {
-        const bosses = pack.catalogue.missions.filter(m => m.group === 'side' && m.id.startsWith('boss_'));
+        const bosses = pack.catalogue.missions.filter(m => m.id.startsWith('fight_'));
         expect(bosses).toHaveLength(7);
-        expect(bosses.filter(m => m.needsText === undefined).map(m => m.id)).toEqual(['boss_sierpes']);
-        const isidora = need(bosses.find(m => m.id === 'boss_isidora'), 'no row');
+        expect(bosses.filter(m => m.needsText === undefined).map(m => m.id)).toEqual(['fight_boss_sierpes']);
+        const isidora = need(bosses.find(m => m.id === 'fight_boss_isidora'), 'no row');
         expect(isidora.pins?.map(p => p.pinId)).toEqual(['undertaker_D01BZ06S01']);
     });
 
+    it('tell of nothing at the end before the way there is open', () => {
+        const words = wordsOf(questOf('quest_viridiana')).join('\n');
+        expect(words).not.toContain('Deambulatory');
+        expect(words).toContain('the last region');
+        expect(words).not.toMatch(/kill|dies|death/);
+    });
+
     it('point at places the Map has', () => {
-        const places = new Set([...STANDS, ...ARENAS].map(p => p.id));
+        const places = new Set([...[...STANDS, ...ARENAS].map(p => p.id), SCENES.tomb]);
         /* no door on the map leads to where Isidora is fought */
         places.delete('arena_boss_isidora');
         const pins = pack.catalogue.missions.flatMap(m => m.pins ?? []);

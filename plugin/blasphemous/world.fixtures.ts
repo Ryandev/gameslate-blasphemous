@@ -1,9 +1,11 @@
 import { ByteWriter, fakeSerializedFile, type FakeObject } from '../unity/archive.fixtures.js';
-import { box, FakeGame, polygon, script, type FakeThing } from '../unity/game.fixtures.js';
+import { box, FakeGame, polygon, RESOURCES, script, type FakeThing } from '../unity/game.fixtures.js';
 import { languages } from '../unity/localization.fixtures.js';
 import { spriteOn, textureOf } from '../unity/sprite.fixtures.js';
+import { need } from '../unity/need.js';
 import { BOSSES } from './bosses.js';
-import { ENEMY_ICONS } from './enemies.js';
+import { ENEMIES, ENEMY_ICONS } from './enemies.js';
+import { SPAWN } from './enemy-notes.js';
 import { GATES } from './gates.js';
 import { PORTRAITS } from './portraits.js';
 import type { SpriteIcon } from './sprite-icons.js';
@@ -111,7 +113,7 @@ export function door(name: string, toRoom: string, toDoor: string) {
 }
 
 type RoomScenes = Readonly<
-    Record<string, readonly [layout: FakeThing[], logic: FakeThing[], deco?: FakeThing[]]>
+    Record<string, readonly [layout: readonly FakeThing[], logic: readonly FakeThing[], deco?: readonly FakeThing[]]>
 >;
 
 export const ROOMS: RoomScenes = {
@@ -190,7 +192,7 @@ const BOSS_NAMES = Object.fromEntries(
 
 /* the zones the steps of the walkthrough are in, for a world made of their rooms */
 const STORY_ZONES = Object.fromEntries(
-    ['D01_Z01', 'D02_Z03', 'D03_Z03', 'D04_Z02', 'D05_Z02', 'D06_Z01', 'D07_Z01', 'D08_Z01', 'D09_Z01', 'D17_Z01'].map(
+    ['D01_Z01', 'D02_Z01', 'D02_Z03', 'D03_Z03', 'D04_Z02', 'D05_Z02', 'D06_Z01', 'D07_Z01', 'D08_Z01', 'D09_Z01', 'D17_Z01'].map(
         zone => [`Map/${zone}`, `Made-up zone ${zone}`],
     ),
 );
@@ -278,6 +280,37 @@ export function fakeWorld(
     }
     addIcons(game, ENEMY_ICONS);
     return game;
+}
+
+const BEFORE_PREFAB = 14;
+
+/** Points in a room that each make one of these in `game`: an enemy's id, or null for a point that makes none. */
+export function spawnPoints(game: FakeGame): (kind: string | null) => FakeThing {
+    const prefabs = new Map<string, number>();
+    const prefabOf = (kind: string) => {
+        const held = prefabs.get(kind);
+        if (held !== undefined) return held;
+        /* what an enemy's prefab has beside its own script: one with no text, one with another's */
+        const id = game.prefab([
+            script('Gameplay.Walker', new ByteWriter().i32(-1)),
+            script('Gameplay.Label', new ByteWriter().string('EN')),
+            script('Gameplay.Enemies.Enemy', new ByteWriter().string(kind)),
+        ]);
+        prefabs.set(kind, id);
+        return id;
+    };
+    return kind => {
+        const fields = new ByteWriter().i32(...Array<number>(BEFORE_PREFAB).fill(0));
+        return { at: [1, 1], components: [script(SPAWN, fields.ref(kind === null ? 0 : RESOURCES, kind === null ? 0 : prefabOf(kind)))] };
+    };
+}
+
+/** The made-up world with a point that makes each of these, all in one room. */
+export function withEnemies(kinds: readonly string[] = ENEMIES.map(e => e.id)): FakeGame {
+    const game = new FakeGame();
+    const [layout, logic] = need(ROOMS[MILL_WEST], 'no mill');
+    const rooms = { ...ROOMS, [MILL_WEST]: [layout, [...logic, ...kinds.map(spawnPoints(game))]] as const };
+    return fakeWorld(CELLS, rooms, undefined, game);
 }
 
 /** A game with only the scenes and the sheets the people's and bosses' pictures are cut from. */

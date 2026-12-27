@@ -10,10 +10,10 @@ import { STEP_PINS, type StepName } from './step-places.js';
  * The main way through the game, which Missions says the next step of: the fights the save records, in
  * the order the ways open. Trials that can be done in any order are a chapter each: the app takes a chapter
  * for done with its last step. Each step says first where its way starts, then what opens it, as the regions
- * join (blasphemous.wiki.gg) and two guides go (gamerwalkthroughs.com, holdtoreset.com). None names whoever
+ * join and guides go, checked at public sources. None names whoever
  * waits there (bosses.ts holds that back), nor has the title of an entry of Reference: the app hides such a
- * title for as long as the entry is hidden. The words are ours. Which mask is where, and by which id, is that
- * wiki's (blasphemous.wiki.gg).
+ * title for as long as the entry is hidden. The words are ours. Which mask is where, and by which id,
+ * was checked there too.
  *
  * A mark of the save's can be missing where a player got by another way (the bridge's guard may let them
  * pass), so a step counts as done too by whatever can only come after it. The climb proves nothing but the throne:
@@ -129,7 +129,7 @@ export const WALKTHROUGH: Walkthrough = {
             fight(
                 'anguish',
                 'Win the Holy Wound of Grievance Ascends',
-                `From the Desecrated Cistern, cross the Mountains of the Endless Dusk and climb down into Jondo. Break the statue that holds the great bell’s chain on each side, then strike the one in the middle: the floor gives way over Grievance Ascends. ${ANY_ORDER}`,
+                `From the Desecrated Cistern, cross the Mountains of the Endless Dusk and climb down into Jondo. The way on is under its floor, and the great bell will break it for you: free the bell in the east and in the west, where a statue holds its chain, then strike the statue in the middle. ${ANY_ORDER}`,
                 PAST_THE_BRIDGE,
             ),
         ]),
@@ -169,13 +169,13 @@ export const WALKTHROUGH: Walkthrough = {
             fight(
                 'quirce',
                 'Win the key of the Wall of the Holy Prohibitions',
-                'From the Mother of Mothers, climb to the Archcathedral Rooftops, and put a mask in the great lift: it opens the way up to the Wall of the Holy Prohibitions. The keys to its cells are inside. The one you need lies past the fight: out to the east, then up and back over it.',
+                'From the Mother of Mothers, climb to the Archcathedral Rooftops, and put a mask in the great lift: it opens the way up to the Wall of the Holy Prohibitions. The keys to its cells are inside. The key you came for is not where you fight but in the room above: go round and up to it once you have won.',
                 [PEAKS, ...PAST_THE_MASKS],
             ),
             step(
                 'peaks',
                 'Take the lift to the mask in the peaks',
-                'From the fight in the Wall of the Holy Prohibitions, take the key to the lift by the Prie Dieu. It goes to the top of the Convent of Our Lady of the Charred Visage: climb the ladder there, and go west for the mask.',
+                'From the fight in the Wall of the Holy Prohibitions, go back to the Prie Dieu: your new key runs the lift beside it. Get off on top of the Convent of Our Lady of the Charred Visage: the mask is in the building to the west, up a ladder.',
                 { any: [PEAKS, ...PAST_THE_MASKS] },
             ),
         ]),

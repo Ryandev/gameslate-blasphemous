@@ -15,17 +15,20 @@ export const SCENES = {
     witness: 'scene_witness',
     last: 'scene_last',
     climb: 'scene_climb',
+    /** where an errand ends (quests.ts): no step of the way */
+    tomb: 'scene_tomb',
 } as const;
 
 /** The room somebody waits in, and the scene's own name for him. */
 export const WITNESS = { id: SCENES.witness, room: STORY.witness.room, object: 'Deosgracias' } as const;
 
 /* The last two fights are in a row, the second in a room on no map: they are pinned in the first's. The climb
- * is to the top of its room. Neither has a thing in it known to stand there, so each is the middle of
+ * is to the top of its room. The tomb lies in a small room of its own. None has a thing in it known to stand there, so each is the middle of
  * one of its room's highest cells. */
 const AT_THE_TOP = [
     { id: SCENES.last, room: 'D07Z01S02' },
     { id: SCENES.climb, room: STORY.climb.room },
+    { id: SCENES.tomb, room: 'D02Z01S08' },
 ] as const;
 
 const middleOf = (r: Rect): Point => [r.x + r.w / 2, r.y + r.h / 2];
