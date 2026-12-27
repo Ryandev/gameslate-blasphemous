@@ -45,7 +45,8 @@ const WAY: ReadonlyArray<readonly [flag: string, next: string | undefined]> = [
     ['D08Z01S01_BOSSDEAD', 'step_bejeweled'],
     ['D04Z04S01_BOSSDEAD', 'step_blindbaby'],
     ['D05Z01S13_BOSSDEAD', 'step_quirce'],
-    ['D09Z01S03_BOSSDEAD', 'step_crisanta'],
+    ['D09Z01S03_BOSSDEAD', 'step_peaks'],
+    ['D09Z01S10_ELEVATORUSED', 'step_crisanta'],
     ['D06Z01S25_BOSSDEAD', 'step_last'],
     ['D07Z01S02_BOSSDEAD', 'step_climb'],
     ['D07Z01S03_ENDING_A', undefined],
@@ -92,7 +93,7 @@ describe('where to go next (BLAS-46)', () => {
     });
 
     it('is over with the climb done, though the game takes back the mark of the fights before it', () => {
-        expect(nextAfter(...upTo(10), 'D07Z01S03_ENDING_A')).toBeUndefined();
+        expect(nextAfter(...upTo(11), 'D07Z01S03_ENDING_A')).toBeUndefined();
         expect(nextAfter('D07Z01S03_ENDING_A')).toBe('step_elderbrother');
         const now = saved(['D07Z01S03_ENDING_A']);
         const throne = need(walkthrough.chapters.at(-1), 'no last chapter').steps;
@@ -111,9 +112,11 @@ describe('where to go next (BLAS-46)', () => {
                 ...end.steps.map(s => view(reach.step(s.id), s.revealWhen)),
             ];
         };
-        for (const n of [0, 1, 9]) expect(viewsOf(saved(upTo(n)))).toEqual(['masked', 'masked', 'masked']);
-        expect(viewsOf(saved(upTo(10)))).toEqual(['shown', 'shown', 'masked']);
-        expect(viewsOf(saved(upTo(11)))).toEqual(['shown', 'shown', 'shown']);
+        for (const n of [0, 1, 10]) expect(viewsOf(saved(upTo(n)))).toEqual(['masked', 'masked', 'masked']);
+        expect(viewsOf(saved(upTo(11)))).toEqual(['shown', 'shown', 'masked']);
+        expect(viewsOf(saved(upTo(12)))).toEqual(['shown', 'shown', 'shown']);
+        const freed = [...upTo(10), 'CRISANTA_LIBERATED'];
+        expect(viewsOf(saved(freed))).toEqual(['shown', 'shown', 'masked']);
         const before = walkthrough.chapters.slice(0, -1).flatMap(c => [c.title, ...c.steps.flatMap(s => [s.title, s.text])]);
         expect(before.join(' ')).not.toMatch(/throne|two fights|\bash\b|Deambulatory/i);
     });
@@ -128,12 +131,61 @@ describe('where to go next (BLAS-46)', () => {
         expect(nextOf(saved(upTo(4), { mode: 0 }))).toBeUndefined();
     });
 
-    it('goes neither back nor on for a mark that is missing: the witness’s, or the first fight’s in a New Game Plus', () => {
-        for (const missing of ['DEOSGRACIAS_CUTSCENE_PLAYED', 'D17Z01_BOSSDEAD'])
-            WAY.forEach(([, next], i) => {
-                if (i < 2) return;
-                expect(nextAfter(...upTo(i + 1).filter(f => f !== missing)), `${missing}, step ${i}`).toBe(next);
-            });
+    /* Each mark of the way in turn, with the first later one that can only come after it. The three Humiliations
+     * open the bridge together, and the masks the top of the rooftops: until then one of them missing is one not done. */
+    it.each([
+        ['D17Z01_BOSSDEAD', 'DEOSGRACIAS_CUTSCENE_PLAYED'],
+        ['DEOSGRACIAS_CUTSCENE_PLAYED', 'D01Z06S01_BOSSDEAD'],
+        ['D01Z06S01_BOSSDEAD', 'D08Z01S01_BOSSDEAD'],
+        ['D03Z04S01_BOSSDEAD', 'D08Z01S01_BOSSDEAD'],
+        ['D02Z05S01_BOSSDEAD', 'D08Z01S01_BOSSDEAD'],
+        ['D08Z01S01_BOSSDEAD', 'D04Z04S01_BOSSDEAD'],
+        ['D04Z04S01_BOSSDEAD', 'D06Z01S25_BOSSDEAD'],
+        ['D05Z01S13_BOSSDEAD', 'D06Z01S25_BOSSDEAD'],
+        ['D09Z01S03_BOSSDEAD', 'D09Z01S10_ELEVATORUSED'],
+        ['D09Z01S10_ELEVATORUSED', 'D06Z01S25_BOSSDEAD'],
+        ['D06Z01S25_BOSSDEAD', 'D07Z01S02_BOSSDEAD'],
+        ['D07Z01S02_BOSSDEAD', 'D07Z01S03_ENDING_A'],
+    ])('goes on without %s once %s is set', (missing, proof) => {
+        const from = WAY.findIndex(([flag]) => flag === proof);
+        expect(from).toBeGreaterThan(WAY.findIndex(([flag]) => flag === missing));
+        WAY.forEach(([, next], i) => {
+            if (i < from) return;
+            expect(nextAfter(...upTo(i + 1).filter(f => f !== missing)), `after ${i + 1} marks`).toBe(next);
+        });
+    });
+
+    it('goes on past the bridge’s guard and the last guard where neither was beaten in a fight', () => {
+        const swap = (n: number) =>
+            upTo(n).map(f => (f === 'D08Z01S01_BOSSDEAD' ? 'ESDRAS_CHAPEL' : f === 'D06Z01S25_BOSSDEAD' ? 'CRISANTA_LIBERATED' : f));
+        for (const n of [6, 11, 12]) expect(nextAfter(...swap(n)), `after ${n}`).toBe(WAY[n - 1]?.[1]);
+    });
+
+    it.each(['D04Z04S01_BOSSDEAD', 'D05Z01S13_BOSSDEAD', 'D09Z01S03_BOSSDEAD', 'D09Z01S10_ELEVATORUSED', 'CRISANTA_LIBERATED'])(
+        'takes the bridge for crossed by %s alone',
+        proof => {
+            const now = saved([...upTo(5), proof]);
+            expect(evaluate(need(STEPS.find(s => s.id === 'step_esdras'), 'no bridge').done ?? { flag: 'none' }, now)).toBe('met');
+        },
+    );
+
+    it('ticks the key once its lift was taken, whatever became of the fight’s mark', () => {
+        const now = saved([...upTo(8), 'D09Z01S10_ELEVATORUSED']);
+        expect(evaluate(need(STEPS.find(s => s.id === 'step_quirce'), 'no key').done ?? { flag: 'none' }, now)).toBe('met');
+    });
+
+    it('takes the great lift with all its masks in it for the masks won', () => {
+        expect(nextAfter(...upTo(6), 'ELEVATOR_FULL_UNLOCKED')).toBe('step_crisanta');
+    });
+
+    it('says where each mask is, and never that a fight itself gives it', () => {
+        const textOf = (id: string) => need(STEPS.find(s => s.id === id), id).text;
+        expect(textOf('step_bejeweled')).toContain('the mask is past it');
+        expect(textOf('step_blindbaby')).toContain('a lift goes up to the mask');
+        expect(textOf('step_quirce')).toContain('lies past the fight');
+        expect(textOf('step_peaks')).toContain('west for the mask');
+        /* the step that asks for all three says so again */
+        expect(textOf('step_crisanta')).toContain('Short of one?');
     });
 
     it('goes by nothing the player carries: each thing is given away or used up in the end', () => {
@@ -154,6 +206,7 @@ describe('where to go next (BLAS-46)', () => {
             step_bejeweled: 'From the Bridge of the Three Calvaries',
             step_blindbaby: 'From the Mother of Mothers',
             step_quirce: 'From the Mother of Mothers',
+            step_peaks: 'From the fight in the Wall of the Holy Prohibitions',
             step_crisanta: 'From the foot of the Archcathedral Rooftops',
             step_last: 'From the top of the Archcathedral Rooftops',
             step_climb: 'From the last fight',

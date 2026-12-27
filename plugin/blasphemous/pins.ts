@@ -14,7 +14,7 @@ import { gateOf } from './gates.js';
 import { shrineOf } from './shrines.js';
 import { groundOf, type RoomGround } from './room-ground.js';
 import { isStepPin, SCENES } from './step-places.js';
-import { STORY } from './story.js';
+import { PAST_THE_LAST_GUARD, STORY } from './story.js';
 import { placeOnMap, slotNearest } from './slots.js';
 import type { Region, Room, World } from './world.js';
 
@@ -119,7 +119,7 @@ const SCENE_PINS: Readonly<Record<string, Omit<MapLandmark, 'id' | 'world'>>> = 
         kind: 'poi',
         category: PIN_CATEGORIES.bosses,
         context: 'Two fights, one right after the other.',
-        contextRevealWhen: { flag: 'boss_crisanta' },
+        revealWhen: PAST_THE_LAST_GUARD,
         tint: 'red',
         /* the game takes back the mark of the fights before a rematch */
         collectedBy: { any: [{ flag: STORY.last.id }, { flag: STORY.climb.id }] },
@@ -129,6 +129,7 @@ const SCENE_PINS: Readonly<Record<string, Omit<MapLandmark, 'id' | 'world'>>> = 
         kind: 'poi',
         category: PIN_CATEGORIES.exits,
         context: 'To the top of this room.',
+        revealWhen: PAST_THE_LAST_GUARD,
     },
 };
 const scenePin = (id: string, { world }: PinSpec): MapLandmark => ({
@@ -270,7 +271,7 @@ function thingPins(room: Room, names: Names, ground: RoomGround): MapLandmark[] 
  * at every spoiler level, so it has neither what would tick it off nor a name to keep back.
  */
 export function goalPin(pin: MapLandmark, locationId: string): MapLandmark {
-    const { id, context: _said, contextRevealWhen: _saidWhen, holds: _who, holdsRevealWhen: _whoWhen, collectedBy: _done, ...rest } = pin;
+    const { id, context: _said, contextRevealWhen: _saidWhen, holds: _who, holdsRevealWhen: _whoWhen, collectedBy: _done, revealWhen: _when, ...rest } = pin;
     return { ...rest, id: `goal_${id}`, goal: { locationId, pinId: id } };
 }
 

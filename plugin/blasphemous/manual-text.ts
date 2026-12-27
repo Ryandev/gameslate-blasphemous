@@ -81,7 +81,7 @@ export const STORY_TEXT = {
     },
     legion: {
         title: 'The Legion’s commander',
-        summary: 'Crisanta of the Wrapped Agony was the last guard before the throne: beaten, but not dead.',
+        summary: 'Crisanta of the Wrapped Agony was the last guard of the rooftops: beaten, but not dead.',
         notes: ['Only His Holiness is left now.'],
     },
     throne: {

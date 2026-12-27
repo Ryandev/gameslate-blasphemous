@@ -30,18 +30,21 @@ import { readWorld } from './world.js';
 
 /*
  * A made-up world of the rooms the walkthrough's steps are in, each with what the game has there by its
- * name. One fight is in a room off the map, behind a door; the room of the last climb is an L,
+ * name. One fight is in a room off the map, behind a door; the room of the last climb is a U,
  * two screens high.
  */
 const [ROAD, FIRST_FIGHTS, CLIMB] = ['D01Z01S07', 'D07Z01S02', 'D07Z01S03'];
 const [OFF_MAP, DOOR_TO_IT] = ['D03BZ01S01', 'D03Z03S15'];
 const MAIN = ARENAS.filter(a => a.boss.isMain);
-const onMap = [...MAIN.map(a => a.room).filter(r => r !== OFF_MAP), DOOR_TO_IT, ROAD, FIRST_FIGHTS];
+const LIFT = 'D09Z01S06';
+const onMap = [...MAIN.map(a => a.room).filter(r => r !== OFF_MAP), DOOR_TO_IT, ROAD, LIFT, FIRST_FIGHTS];
 const cells: FakeCell[] = [
     ...onMap.map((room, i): FakeCell => ({ column: 5 + i, row: 9, room, world: [i * 100, 0, 20, 11] })),
     { column: 40, row: 9, room: CLIMB, world: [5000, 0, 20, 11] },
     { column: 41, row: 9, room: CLIMB, world: [5020, 0, 20, 11] },
-    { column: 41, row: 10, room: CLIMB, world: [5020, 11, 20, 11] },
+    { column: 42, row: 9, room: CLIMB, world: [5040, 0, 20, 11] },
+    { column: 40, row: 10, room: CLIMB, world: [5000, 11, 20, 11] },
+    { column: 42, row: 10, room: CLIMB, world: [5040, 11, 20, 11] },
 ];
 /* whatever the pack looks for in a room has to be in it: the fight first, then the rest beside it */
 const objectsIn = (room: string) => [
@@ -68,12 +71,13 @@ const STEPS = walkthrough.chapters.flatMap(c => c.steps.map(step => ({ step, cha
 /* the marks the game sets, in the order of the story */
 const STORY = [
     'D17Z01_BOSSDEAD', 'DEOSGRACIAS_CUTSCENE_PLAYED', 'D01Z06S01_BOSSDEAD', 'D03Z04S01_BOSSDEAD', 'D02Z05S01_BOSSDEAD',
-    'D08Z01S01_BOSSDEAD', 'D04Z04S01_BOSSDEAD', 'D05Z01S13_BOSSDEAD', 'D09Z01S03_BOSSDEAD', 'D06Z01S25_BOSSDEAD',
+    'D08Z01S01_BOSSDEAD', 'D04Z04S01_BOSSDEAD', 'D05Z01S13_BOSSDEAD', 'D09Z01S03_BOSSDEAD', 'D09Z01S10_ELEVATORUSED', 'D06Z01S25_BOSSDEAD',
     'D07Z01S02_BOSSDEAD', 'D07Z01S03_ENDING_A',
 ];
-function after(n: number): GameState {
+const after = (n: number): GameState => withMarks(STORY.slice(0, n));
+function withMarks(marks: readonly string[]): GameState {
     const game = new FakeGame();
-    const flags = Object.fromEntries(STORY.slice(0, n).map(f => [f, true]));
+    const flags = Object.fromEntries(marks.map(f => [f, true]));
     game.play({ room: 'D31Z01S01', at: [1, 1], cells: [], flags });
     const session = need(source.createSession(game.memory), 'no session');
     return GameStateSchema.parse(need(Array.from({ length: 12 }, () => session.poll()).at(-1), 'nothing sent'));
@@ -160,27 +164,43 @@ describe('each step on the Map (BLAS-47)', () => {
         }
     });
 
-    it('says of one done what was done there, not that it was opened', () => {
+    it('says of one done what was done there, in the words of its kind', () => {
         const words = STEPS.map(({ step }) => {
             const own = need(regional.find(p => p.id === step.pinId), step.id);
             return own.collectedBy && pack.catalogue.pinCategories?.find(c => c.id === own.category)?.doneWord;
         });
-        expect(words).toEqual(['Beaten', 'Found', ...Array<string>(9).fill('Beaten'), undefined]);
+        expect(words).toEqual(['Beaten', 'Found', ...Array<string>(7).fill('Beaten'), 'Opened', 'Beaten', 'Beaten', undefined]);
     });
 
-    it('is where the thing stands, at the door to a room off the map, or at the top of a climb', () => {
+    it('is where the thing stands, at the door to a room off the map, or at the top of a climb, in a cell of it though its top row has a gap', () => {
         const at = (id: string) => need(regional.find(p => p.id === id), id).world;
         const cellOf = (room: string) => need(cells.find(c => c.room === room), room).column * 20;
         expect(at('arena_boss_elderbrother')).toEqual([cellOf('D17Z01S11') + 6, 0, 101]);
         expect(at('arena_boss_anguish')).toEqual([cellOf(DOOR_TO_IT) + 16, 0, 101]);
         expect(at('scene_last')).toEqual([cellOf(FIRST_FIGHTS) + 10, 0, 104.5]);
-        expect(at('scene_climb')).toEqual([41 * 20 + 10, 0, 115.5]);
+        expect(at('scene_climb')).toEqual([40 * 20 + 10, 0, 115.5]);
     });
 
-    it('has one pin for the witness: somebody, then himself', () => {
+    it('says nothing of the end until the last guard is out of the way, but at the level that shows everything', () => {
+        const end = ['scene_last', 'scene_climb'].map(id => need(regional.find(p => p.id === id), id));
+        for (const n of [0, 6, 10]) {
+            expect(end.map(p => drawn(p, 'left', after(n)).view)).toEqual(['masked', 'masked']);
+            expect(end.map(p => drawn(p, 'found', after(n)).view)).toEqual(['withheld', 'withheld']);
+        }
+        expect(end.map(p => drawn(p, 'left', after(11)).view)).toEqual(['shown', 'shown']);
+        /* set free is as good as beaten */
+        const freed = withMarks([...STORY.slice(0, 10), 'CRISANTA_LIBERATED']);
+        expect(end.map(p => drawn(p, 'left', freed).view)).toEqual(['shown', 'shown']);
+        /* the whole map's own copy is there by Next alone */
+        expect(whole.filter(p => p.revealWhen !== undefined)).toEqual([]);
+    });
+
+    it('has the witness as somebody from the start, and himself beside that once his scene is played', () => {
         const him = need(regional.find(p => p.id === `deogracias_${ROAD}`), 'no Deogracias');
         expect(drawn(him, 'all', after(1)).view).toBe('withheld');
         expect(drawn(him, 'all', after(2)).view).toBe('shown');
+        const somebody = need(regional.find(p => p.id === 'scene_witness'), 'nobody');
+        expect([1, 2].map(n => drawn(somebody, 'left', after(n)).view)).toEqual(['shown', 'shown']);
     });
 
     /* the made-up rooms are joined by nothing, so all but one of them are hidden places */

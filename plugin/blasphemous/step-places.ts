@@ -1,3 +1,4 @@
+import { need } from '../unity/need.js';
 import type { Point } from '../unity/scene.js';
 import type { Rect } from './cell-map.js';
 import type { Slot } from './slots.js';
@@ -21,17 +22,21 @@ export const WITNESS = { id: SCENES.witness, room: STORY.witness.room, object: '
 
 /* The last two fights are in a row, the second in a room on no map: they are pinned in the first's. The climb
  * is to the top of its room. Neither has a thing in it known to stand there, so each is the middle of
- * its room's highest cells. */
+ * one of its room's highest cells. */
 const AT_THE_TOP = [
     { id: SCENES.last, room: 'D07Z01S02' },
     { id: SCENES.climb, room: STORY.climb.room },
 ] as const;
 
+const middleOf = (r: Rect): Point => [r.x + r.w / 2, r.y + r.h / 2];
+
 function topOf(slots: readonly Slot[]): Point {
     const highest = slots.reduce((row, s) => Math.max(row, s.cell.row), -Infinity);
-    const own = slots.filter(s => s.cell.row === highest).map(s => s.from);
-    const mean = (of: (r: Rect) => number) => own.reduce((sum, r) => sum + of(r), 0) / own.length;
-    return [mean(r => r.x + r.w / 2), mean(r => r.y + r.h / 2)];
+    const row = slots.filter(s => s.cell.row === highest).map(({ from }) => middleOf(from));
+    const mean = row.reduce((sum, [x]) => sum + x, 0) / row.length;
+    /* a row can have a gap in it, where there is no room: always one cell's own middle */
+    const nearest = [...row].sort(([a], [b]) => Math.abs(a - mean) - Math.abs(b - mean))[0];
+    return need(nearest, 'a room with no cells');
 }
 
 /** The places of the story in a room that only its cells tell. */
@@ -52,6 +57,8 @@ export const STEP_PINS = {
     bejeweled: 'arena_boss_bejeweled',
     blindbaby: 'arena_boss_blindbaby',
     quirce: 'arena_boss_quirce',
+    /* the lift that the key from there runs */
+    peaks: 'lift_D09Z01S06',
     crisanta: 'arena_boss_crisanta',
     last: SCENES.last,
     climb: SCENES.climb,

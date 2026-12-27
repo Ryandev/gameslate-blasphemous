@@ -180,11 +180,13 @@ live parts are, and seen in the same play, but for guilt.
   of the Mother of Mothers and The Sleeping Canvases) it says the first not done; the Wall of the Holy Prohibitions comes
   after, since a mask in the great lift opens it. A step names the place and what opens the way to it;
   neither it nor anything it opens names who waits there. The end of the game is a "?" until the way to
-  it is open. Each step's first sentence says where its way starts.
+  it is open. Each step's first sentence says where its way starts. A step says where what it is for lies, where that is
+  past the fight (the masks, the Wall's key). Any one mark missing from the save, or either guard got past without a fight, never holds
+  Next back once something is done that can only come after.
 - **BLAS-47** Every step has a place on the Map: a pin on its region's map, and one on the whole map that is
   there only while the step is Next. At no spoiler level but the one that shows everything does either, or the
   way to it, name a boss not beaten yet, and at the default level neither is a "?". The witness is "somebody"
-  until his scene is played. A step's pin is there even where no open way leads to it yet, since Missions has said to go.
+  until his scene is played, and stands beside himself after. The places of the end are "?" until the last guard is out of the way. A step's pin is there even where no open way leads to it yet, since Missions has said to go.
 - **BLAS-48** A step shows what it is about, by the pictures built from the player's files: the Holy Wound or the
   mask to be won, the gift, or the Penitent One. One that is about nobody but who waits there shows its place alone.
 - **BLAS-34** Reference reads like the game's manual: Backstory, The Story So Far, People, Bosses, How to

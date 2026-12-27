@@ -97,7 +97,7 @@ export const MANUAL: readonly ReferenceSection[] = [
         id: 'story_so_far',
         title: 'The Story So Far',
         badge: '',
-        intro: 'Each part opens once your save has reached it. The save keeps no mark of some endings: those are yours to reveal.',
+        intro: 'Each part opens once your save has reached it. GameSlate can’t tell when you have seen some of the endings: those are yours to reveal.',
         entries: STORY_REACH.map(([id, when]) => told(`part_${id}`, STORY_TEXT[id], when)),
     },
     {

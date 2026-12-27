@@ -59,6 +59,8 @@ panels:
 2. **Start the game through GameSlate**, or nothing of your play is read: in Steam, set Blasphemous' launch options
    to `~/.local/bin/gameslate run -- %command%`. The first time, GameSlate asks "Read
    Blasphemous?": answer Allow, on the PC or a paired device. The maps and Reference's backstory work without it.
+3. **After an update that adds places to the Map**, build the maps again from the cog: the pins of Main Quests
+   are in the maps, so those built before have none.
 
 ## Builds & Asset Extraction
 
@@ -167,8 +169,9 @@ what I've found" hides them until they're marked done.
 - **Missions**: Main Quests says where to go next, from the way out of the Brotherhood to the end of the game, and
   the places already behind you (`walkthrough.ts`; **unproved in play**). Each step says where its way starts, and has "Show on map" and a picture of what it is about
   (`step-places.ts`; **unproved in play**). It names places, never who waits there. The three
-  Humiliations can be done in any order, and so can the first two masks: it says the first one you haven't. The third
-  mask's place opens once one of them is in the great lift. The last steps stay "?" until you have climbed the rooftops. Side Quests has the
+  Humiliations can be done in any order, and so can the first two masks: it says the first one you haven't. The Wall
+  opens once one of them is in the great lift; the key won there runs a lift to the third mask. A guard you got past without a
+  fight counts as passed (**unproved in play**). The last steps stay "?" until you have climbed the rooftops. Side Quests has the
   Children of Moonlight, and the seven bosses off the main way that the save records as beaten, each with where it is
   fought (**unproved in play**). An unbeaten boss isn't named unless spoilers are set to
   show everything. Reference has the names of all.
@@ -177,7 +180,7 @@ what I've found" hides them until they're marked done.
   how to play, with the pad's buttons. The backstory and how to play are there from the start. Each part
   of the story opens when the save has the mark of it, each person once you have met them, each boss once
   you have beaten them, with their pictures (`manual.ts`, `story.ts`; **unproved in play**). The endings
-  the save has no mark of stay "?" until you reveal them.
+  GameSlate can't tell stay "?" until you reveal them.
 - **The enemies** come last in it: the 51 kinds of enemy the game counts for its achievement for killing one of each,
   with their pictures. One is named once the save says you have killed one (**unproved in play**), or with
   spoilers set to show everything. The game shows no names for them: these are the words its own files use.
@@ -188,8 +191,10 @@ what I've found" hides them until they're marked done.
   goes, and no enemy or boss's bar shows, until you are back on the map.
 - **Not tracked:** where you are, and what you've explored, when the game runs the map of an older set
   of chapters: this map is of the last one. The plugin's log says so.
-- **Not tracked:** any ending but the one with the thorn full grown: the save has no mark of the others, so
-  Missions' last step stays open after them.
+- **Not tracked:** any ending but the one with the thorn full grown. The save is believed to keep no mark of the
+  others, which hasn't been proved: only the last room's own scene was read. Missions' last step stays open after them.
+- **Not tracked:** whether you hold a mask: a step ticks by the fight, or by the lift to it, so Main Quests can go on
+  before you have picked the mask up. The step that needs all three says where each is.
 - **Not shown:** the way from one region to the next as a line: Main Quests says it in words, and its pin is where
   the step ends.
 - **Not shown:** which corners behind a breakable wall you have opened: they stay drawn as rock, or under
