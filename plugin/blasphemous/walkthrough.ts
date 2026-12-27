@@ -129,7 +129,7 @@ export const WALKTHROUGH: Walkthrough = {
             fight(
                 'anguish',
                 'Win the Holy Wound of Grievance Ascends',
-                `From the Desecrated Cistern, cross the Mountains of the Endless Dusk and climb down into Jondo. The way on is under its floor, and the great bell will break it for you: free the bell in the east and in the west, where a statue holds its chain, then strike the statue in the middle. ${ANY_ORDER}`,
+                `From the Desecrated Cistern, cross the Mountains of the Endless Dusk and climb down into Jondo. The way on is under its floor, which the great bell will break for you. In the east and in the west a statue holds its chain: break both, then strike the statue in the middle. ${ANY_ORDER}`,
                 PAST_THE_BRIDGE,
             ),
         ]),
