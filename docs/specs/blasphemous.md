@@ -197,6 +197,12 @@ live parts are, and seen in the same play, but for guilt.
   app would drop for naming something unseen.
 - **BLAS-51** The chat offers questions by what the save says: the Humiliations while none is done, guilt while there is
   any, the end once the way to it is open. None names what is held back.
+- **BLAS-52** Side Quests has a row for each errand whose end the save records: what the person wants, where, what it
+  needs and gives, its steps, and "Show on map" to where to go now. A row stays kept back until its person is met, or a part of
+  the errand is done; what it says when it opens names nobody still kept back. It ticks by the gift that ends it, which
+  the game never takes back, or by the marks the rooms ask for; no step rests on a thing that is given away. The
+  Children of Moonlight and the bones have a row each, by their count. A boss off the main way says what its fight
+  needs first. An errand the save can't tell the end of has no row, and the section says where those are.
 - **BLAS-34** Reference reads like the game's manual: Backstory, The Story So Far, People, Bosses, How to
   Play (the pad's buttons, for both kinds of pad), then the enemies. The backstory and how to play are
   there from the start.

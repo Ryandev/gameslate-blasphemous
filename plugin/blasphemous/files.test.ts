@@ -26,7 +26,7 @@ import { readNames } from './names.js';
 import { PORTRAITS } from './portraits.js';
 import { buildSpriteIcons } from './sprite-icons.js';
 import { STEP_PINS } from './step-places.js';
-import { STORY_MARKS } from './story.js';
+import { SAVE_MARKS } from './quest-marks.js';
 import { fitTo, VIEW } from './frame.js';
 import { drawMap } from './map-picture.js';
 import { buildWorldMap, WHOLE_MAP_ID } from './map.js';
@@ -279,8 +279,8 @@ describe.runIf(DATA)("the player's files", () => {
         expect(covering).toEqual([]);
     }, FILES_TIMEOUT_MS);
 
-    it('set each mark of the story in the room it is told in (BLAS-35)', () => {
-        const unlike = STORY_MARKS.filter(m => !hasName(textOf(m.room), m.flag));
+    it('set, or ask for, each mark of the story and of an errand in the room it is told in (BLAS-35, BLAS-52)', () => {
+        const unlike = SAVE_MARKS.filter(m => !hasName(textOf(m.room), m.flag));
         expect(unlike.map(m => m.id)).toEqual([]);
     }, FILES_TIMEOUT_MS);
 

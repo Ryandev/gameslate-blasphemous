@@ -15,7 +15,7 @@ import { ARENAS, bossOfFlag } from './bosses.js';
 import { enemyOfFlag } from './enemies.js';
 import { GATES, gatesOfFlag } from './gates.js';
 import { PEOPLE, STANDS } from './people.js';
-import { STORY_MARKS } from './story.js';
+import { SAVE_MARKS } from './quest-marks.js';
 import { SHRINES, shrineOfFlag } from './shrines.js';
 import { behind, GAME, managers, NAME_CHARS } from './running.js';
 
@@ -92,7 +92,7 @@ export interface Found {
     readonly killed: readonly string[];
     /** the people talked to (people.ts) */
     readonly met: readonly string[];
-    /** the points of the story reached (story.ts) */
+    /** the points reached of the story (story.ts) and of people's errands (quest-marks.ts) */
     readonly story: readonly string[];
     /** the places where somebody who comes and goes is standing now (people.ts), and those where a
      * fight that comes late can (bosses.ts) */
@@ -209,7 +209,7 @@ export class Finds {
             beaten: [...beaten],
             killed: [...killed],
             met: PEOPLE.filter(p => p.met !== null && told.has(p.met)).map(p => p.id),
-            story: STORY_MARKS.filter(m => told.has(m.flag)).map(m => m.id),
+            story: SAVE_MARKS.filter(m => told.has(m.flag)).map(m => m.id),
             /* the menu's flags are nobody's, or the last game's */
             stands: save.isPlaying
                 ? [

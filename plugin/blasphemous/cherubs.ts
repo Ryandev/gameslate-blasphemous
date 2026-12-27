@@ -25,14 +25,3 @@ export const CHERUB_SET: CollectibleSet = {
     counter: SET,
     localSource: localList(SET),
 };
-
-export const CHERUB_MISSION: Catalogue['missions'][number] = {
-    id: 'free_cherubs',
-    title: 'Free the Children of Moonlight',
-    group: 'side',
-    section: 'Children of Moonlight',
-    done: { counter: SET, gte: HOW_MANY },
-    /* the first one freed names them */
-    revealWhen: { counter: SET, gte: 1 },
-    progress: { counter: SET, target: HOW_MANY },
-};

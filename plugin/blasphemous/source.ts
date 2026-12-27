@@ -14,7 +14,7 @@ import { heldCounts, isKnownItem } from './items.js';
 import { LEVERS_QUERY, Opened, OPENED_QUERY, type OpenedNow } from './opened.js';
 import { GAME_ID, LOCATION_ID } from './game-id.js';
 import { metFlag, PEOPLE } from './people.js';
-import { STORY_MARKS } from './story.js';
+import { GIFTS, SAVE_MARKS } from './quest-marks.js';
 import { SHRINES } from './shrines.js';
 import { foundFlag } from './found-flag.js';
 import { headingOf, placeInRoom } from './place.js';
@@ -77,7 +77,7 @@ function enemiesOf(foes: readonly Foe[] | null, { place, map, found, vitals }: S
 }
 
 /* What the save says, as the app's lists and pins ask for it. In play, a Child of Moonlight still
- * captive, a shrine not used, a gate not opened, somebody not met and a boss not beaten are said to be so; in the menu nothing is said to be missing. */
+ * captive, the gift of an errand not given, a shrine not used, a gate not opened, somebody not met and a boss not beaten are said to be so; in the menu nothing is said to be missing. */
 export function stateOf(found: Found, opened: OpenedNow | null = null): Pick<GameState, 'flags' | 'counters' | 'inventory'> {
     const pins = Object.fromEntries(found.pins.map(id => [foundFlag(id), true]));
     if (!found.isPlaying) return { flags: pins };
@@ -86,7 +86,7 @@ export function stateOf(found: Found, opened: OpenedNow | null = null): Pick<Gam
     return {
         flags: {
             ...pins,
-            ...Object.fromEntries(CHERUBS.map(id => [foundFlag(id), freed.has(id)])),
+            ...Object.fromEntries([...CHERUBS, ...GIFTS].map(id => [foundFlag(id), freed.has(id)])),
             ...Object.fromEntries(
                 [...SHRINES, ...GATES].flatMap(s => (s.flag === null ? [] : [[foundFlag(s.id), freed.has(s.id)]])),
             ),
@@ -96,7 +96,7 @@ export function stateOf(found: Found, opened: OpenedNow | null = null): Pick<Gam
                     p.met === null ? [] : [[metFlag(p.id), found.met.includes(p.id)]],
                 ),
             ),
-            ...Object.fromEntries(STORY_MARKS.map(({ id }) => [id, found.story.includes(id)])),
+            ...Object.fromEntries(SAVE_MARKS.map(({ id }) => [id, found.story.includes(id)])),
             ...Object.fromEntries(BOSSES.map(({ id }) => [id, found.beaten.includes(id)])),
             ...Object.fromEntries(
                 ENEMIES.map(enemyKey).map(key => [key, found.killed.includes(key)]),

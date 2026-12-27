@@ -171,9 +171,11 @@ what I've found" hides them until they're marked done.
   (`step-places.ts`; **unproved in play**). It names places, never who waits there. The three
   Humiliations can be done in any order, and so can the first two masks: it says the first one you haven't. The Wall
   opens once one of them is in the great lift; the key won there runs a lift to the third mask. A guard you got past without a
-  fight counts as passed (**unproved in play**). The last steps stay "?" until you have climbed the rooftops. Side Quests has the
-  Children of Moonlight, and the seven bosses off the main way that the save records as beaten, each with where it is
-  fought (**unproved in play**). An unbeaten boss isn't named unless spoilers are set to
+  fight counts as passed (**unproved in play**). The last steps stay "?" until you have climbed the rooftops.
+- **Side Quests** (`quests.ts`, `boss-missions.ts`; **unproved in play**): the Children of Moonlight and the bones, by their count;
+  eleven errands people have for you, each with where, what it needs and gives, its steps, and "Show on map" to where to go now;
+  and the seven bosses off the main way that the save records as beaten, each with where it is fought and what opens the fight. An
+  errand opens once you have met its person, and ticks by the gift that ends it or by the marks their rooms ask for. An unbeaten boss isn't named unless spoilers are set to
   show everything. Reference has the names of all.
 
 - **Reference** starts as the game's manual would: the backstory; the story so far; the people; the bosses; and
@@ -225,7 +227,10 @@ what I've found" hides them until they're marked done.
 - **Not shown:** the bars of Tres Angustias, Isidora, four of the Amanecidas and the Last Son of the Miracle: their
   rooms are on no map, so there is nowhere to draw them.
 - **Not shown:** in Reference, where an enemy is found, its health, and the few enemies the game doesn't count.
-- **Not shown:** quests other than bosses and the Children of Moonlight; what is
+- **Not shown:** the errands of Tirso and Nacimiento, and which bones or remains you have handed over: no mark of
+  the save's is proved to say how far they are. Reference tells of them once you have met them, and Tirso's herbs
+  are best brought before each boss.
+- **Not shown:** a picture beside a side quest; what is
   equipped, the bile vessels given up for flasks, and boss keys.
 - **Not shown:** that a wall can be broken; levers that can be switched back; gates that open and shut for a
   fight; and one gate in the sewers that stands past the edge of the game's own map. Where one lever opens
@@ -247,6 +252,8 @@ what I've found" hides them until they're marked done.
 - **Not shown:** health as the row of drops one of the penitences makes of it; the bar is right.
 - **Can be wrong:** what the chat says of an item: it is told only GameSlate's number for each, since the names are in the
   lists built on your PC, and is asked not to guess.
+- **Can be wrong:** in a second pilgrimage, an errand whose gift you carried over is ticked from the start.
+- **Can be wrong:** the egg of black hair's pin leads back to its plates for as long as the egg is in the tree, hatching.
 - **Can be wrong:** the pins of the last two steps stand in the middle of the top of their rooms, not at a thing in them.
 - **Can be wrong:** a New Game Plus starts on The Holy Line, but Main Quests says to leave the Brotherhood until you have
   met the witness there.

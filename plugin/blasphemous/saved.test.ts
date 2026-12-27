@@ -124,6 +124,12 @@ const FLAG_OF: Readonly<Record<string, string>> = {
     boss_laudes: 'SANTOS_LAUDES_DEFEATED',
 };
 
+/* the errand a fight is part of, which names nobody (quests.test.ts) */
+const SHOWS_TOO: Readonly<Record<string, readonly string[]>> = {
+    boss_isidora: ['quest_eyes'],
+    boss_sierpes: ['quest_eyes'],
+};
+
 describe('what the save records as done (BLAS-19)', () => {
     const done = (now: GameState) =>
         catalogue.missions.filter(m => evaluate(m.done, now) === 'met').map(m => m.id);
@@ -164,14 +170,15 @@ describe('what the save records as done (BLAS-19)', () => {
 
     it.each(Object.entries(FLAG_OF))('says %s is beaten by its own flag', (id, flag) => {
         const now = saved({ flags: { [flag]: true } });
-        expect(done(now)).toEqual([id]);
+        /* the last of the horn's fights ends that errand too */
+        expect(done(now)).toEqual(id === 'boss_laudes' ? ['quest_jibrael', id] : [id]);
         const left = catalogue.missions.filter(m => evaluate(m.done, now) !== 'met');
         expect(left.map(m => evaluate(m.done, now))).toEqual(left.map(() => 'unmet'));
         /* only a beaten boss may be named */
         const named = catalogue.missions.filter(
             m => !m.revealWhen || evaluate(m.revealWhen, now) === 'met',
         );
-        expect(named.map(m => m.id)).toEqual([id]);
+        expect(named.map(m => m.id)).toEqual([...(SHOWS_TOO[id] ?? []), id]);
     });
 
     it('doesn’t take a flag that is not set for a boss beaten', () => {
