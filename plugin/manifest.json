@@ -1,13 +1,14 @@
 {
   "id": "blasphemous",
   "name": "Blasphemous",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "sdkApi": 5,
   "minSdk": "0.48.0",
   "credits": [],
   "games": [
     {
       "id": "blasphemous",
+      "mapsSince": "0.3.0",
       "title": "Blasphemous",
       "inputs": [
         {
