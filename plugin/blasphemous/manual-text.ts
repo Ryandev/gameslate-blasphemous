@@ -33,6 +33,8 @@ export const BACKSTORY = {
     },
 } as const satisfies Record<string, ManualText>;
 
+/* The name of a boss is in the notes: the page of a boss opens before the part of the story that tells of beating
+ * them, and the sdk's check wants one gate for a name and for the first words that say it. */
 export const STORY_TEXT = {
     awakening: {
         title: 'Awake among the dead',
@@ -41,8 +43,8 @@ export const STORY_TEXT = {
     },
     warden: {
         title: 'Out of the Brotherhood',
-        summary: 'The Warden of the Silent Sorrow stood between you and the door, and fell.',
-        notes: ['Your pilgrimage starts on the road outside.'],
+        summary: 'A giant with a candlestick stood between you and the door, and fell.',
+        notes: ['He was the Warden of the Silent Sorrow.', 'Your pilgrimage starts on the road outside.'],
     },
     witness: {
         title: 'What the witness asks',
@@ -54,18 +56,18 @@ export const STORY_TEXT = {
     },
     attrition: {
         title: 'The Wound of Attrition',
-        summary: 'You beat Ten Piedad in Mercy Dreams, and met one of the golden Visages in a dream.',
-        notes: ['Each Visage guards one Holy Wound. This one gave you Attrition.'],
+        summary: 'You won the fight in Mercy Dreams, and met one of the golden Visages in a dream.',
+        notes: ['It was Ten Piedad you beat.', 'Each Visage guards one Holy Wound. This one gave you Attrition.'],
     },
     contrition: {
         title: 'The Wound of Contrition',
-        summary: 'You beat the Tres Angustias under Grievance Ascends, and dreamt of a Visage.',
-        notes: ['Its Holy Wound is Contrition.'],
+        summary: 'You won the fight under Grievance Ascends, and dreamt of a Visage.',
+        notes: ['It was the Tres Angustias you beat.', 'Its Holy Wound is Contrition.'],
     },
     compunction: {
         title: 'The Wound of Compunction',
-        summary: 'Our Lady of the Charred Visage lost to you in her own convent, and you dreamt of a Visage.',
-        notes: ['Its Holy Wound is Compunction.'],
+        summary: 'The lady of the convent lost to you in her own halls, and you dreamt of a Visage.',
+        notes: ['She was Our Lady of the Charred Visage.', 'Its Holy Wound is Compunction.'],
     },
     bridge: {
         title: 'Over the Three Calvaries',
@@ -81,13 +83,14 @@ export const STORY_TEXT = {
     },
     legion: {
         title: 'The Legion’s commander',
-        summary: 'Crisanta of the Wrapped Agony was the last guard of the rooftops: beaten, but not dead.',
-        notes: ['Only His Holiness is left now.'],
+        summary: 'The last guard of the rooftops is beaten, but not dead.',
+        notes: ['She is Crisanta of the Wrapped Agony, and leads the Legion.', 'Only His Holiness is left now.'],
     },
     throne: {
         title: 'His Holiness falls',
-        summary: 'Escribar fell twice: once as His Holiness, and again as the Last Son of the Miracle.',
+        summary: 'Escribar fell twice: once as His Holiness, and again as what the Miracle had made of him.',
         notes: [
+            'That was the Last Son of the Miracle.',
             'The mountain of ash behind his hall is what is left of him: the Miracle had made him a tree, and the tree burned.',
             'Your last climb goes up it, to the throne.',
         ],
@@ -242,6 +245,8 @@ export interface BossText {
     readonly title: string;
     readonly summary: string;
     readonly where: string;
+    /** how to win, for the fight itself; none for those no public source tells of */
+    readonly notes?: readonly string[];
 }
 
 export const BOSS_TEXT = {
@@ -249,56 +254,110 @@ export const BOSS_TEXT = {
         title: 'Warden of the Silent Sorrow',
         summary: 'A crouching giant, who swings a golden candlestick.',
         where: 'The Brotherhood of the Silent Sorrow',
+        notes: [
+            'When he swings the candlestick, slide past him and strike from behind.',
+            'When he jumps, get out from under him.',
+        ],
     },
     boss_piety: {
         title: 'Ten Piedad',
         summary: 'Horned, and all bark and bone. Claws, stamps, and makes roots shoot up.',
         where: 'Mercy Dreams',
+        notes: [
+            'Stay close to him: after a swipe he is open for a moment.',
+            'Fists in the air mean roots all round him: run for the edge of the room.',
+            'He also throws seeds that leave thorns. You can cut those down.',
+        ],
     },
     boss_burntface: {
         title: 'Our Lady of the Charred Visage',
         summary: 'Everyone admired her face, until she burned it herself and became a nun.',
-        where: 'The Convent of Our Lady of the Charred Visage',
+        /* the region is named after her, and Missions says this beside a name it holds back */
+        where: 'The convent at the top of the peaks',
+        notes: [
+            'Only her forehead can be hurt, so strike as you jump.',
+            'Knock her orange balls back at her with your sword. The beams and the fire have to be dodged.',
+            'At half her health a second hand joins in: keep moving.',
+        ],
     },
     boss_anguish: {
         title: 'Tres Angustias',
         summary: 'Three sorrows in long robes, who fight you together.',
         where: 'Behind a door at the bottom of Grievance Ascends',
+        notes: [
+            'Fire rises from below, so fight your way up the ledges. The side walls can be climbed.',
+            'They are easiest to hit when they fly close together.',
+            'When the three become one, get clear of the beam.',
+        ],
     },
     boss_esdras: {
         title: 'Esdras, of the Anointed Legion',
         summary: 'A soldier in red with a heavy iron ball.',
         where: 'The Bridge of the Three Calvaries',
+        notes: [
+            'A spin along the bridge leaves lightning behind it: jump over him, then stand between the bolts.',
+            'He takes his time over the heavy blow. Parry it, and hit back.',
+            'Late in the fight somebody comes flying to his side. Go on striking him.',
+        ],
     },
     boss_bejeweled: {
         title: 'Melquíades, The Exhumed Archbishop',
         summary: 'A dead archbishop in all his jewels, carried by many hands.',
         where: 'The Mother of Mothers',
+        notes: [
+            'Strike the arms that carry him until he drops, then go for his head.',
+            'Stand between the pillars of light.',
+            'Past half his health he hurries from side to side.',
+        ],
     },
     boss_blindbaby: {
         title: 'Expósito, Scion of Abjuration',
         summary: 'An enormous infant with covered eyes, nursed by a figure of woven cane.',
         where: 'The Sleeping Canvases',
+        notes: [
+            'Keep moving. The child grabs whoever stands still for long, and that is death at once.',
+            'What you strike is the long creature on the ledge. While it spits fire, stand right under it.',
+            'A ring on the floor round you means that its tail is coming up there.',
+        ],
     },
     boss_quirce: {
         title: 'Quirce, Returned By The Flames',
         summary: 'Burned once already. Vanishes, and throws a sword of fire.',
         where: 'The Wall of the Holy Prohibitions',
+        notes: [
+            'Fire springs up behind him when he dashes.',
+            'His sword flies through the room and bounces. Thrown from the ceiling, it goes all along the walls.',
+            'The second half brings more fire.',
+        ],
     },
     boss_crisanta: {
         title: 'Crisanta of the Wrapped Agony',
         summary: 'Leads the Anointed Legion, and fights a good deal like you.',
         where: 'The Archcathedral Rooftops',
+        notes: [
+            'Parry her cuts, and strike while she reels.',
+            'If she waits with her sword up, she wants you to hit it. Parry the blow she gives back.',
+            'Later she vanishes, and comes back at one side to charge. Jump over her, or parry.',
+        ],
     },
     boss_isidora: {
         title: 'Isidora, Voice of the Dead',
         summary: 'Sings among the bones, with a long scythe.',
         where: 'Below the Ossuary, in Albero',
+        notes: [
+            'She is quick, but most of her scythe’s blows can be parried.',
+            'Look out for her pillars of fire.',
+        ],
     },
     boss_sierpes: {
         title: 'Sierpes',
         summary: 'A sea serpent in a golden collar, with lightning at its call.',
         where: 'Mourning and Havoc',
+        notes: [
+            'Her mouth is where she can be hurt. Strike while it is open, and step back before it shuts.',
+            'She begins with a lunge across the whole place: run from it.',
+            'Crouch when lightning from her tail comes after you.',
+        ],
     },
     boss_amanecida1: {
         title: 'Amanecida of the Golden Blades',
@@ -340,6 +399,9 @@ export const LAST_BOSSES: ReadonlyArray<
         title: 'His Holiness Escribar',
         summary: 'The head of the Church, still on his throne.',
         where: 'The Deambulatory of His Holiness',
+        notes: [
+            'Strike until he puts up his shield, dodge what he sends out, then slide back to him.',
+        ],
     },
     {
         id: 'last_son',
@@ -347,6 +409,10 @@ export const LAST_BOSSES: ReadonlyArray<
         title: 'The Last Son of the Miracle',
         summary: 'What the Miracle made of him.',
         where: 'The Deambulatory of His Holiness, right after',
+        notes: [
+            'Beat down the flying sword first: the mask opens only then.',
+            'Jump up the ledges and strike until the mask shuts. Then the sword is back, and it starts again.',
+        ],
     },
 ];
 

@@ -10,11 +10,11 @@ import { metFlag, standOf } from './people.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
 import { QUEST } from './quest-marks.js';
 import type { RoomThing } from './rooms.js';
-import { arenaOf } from './bosses.js';
+import { arenaOf, foughtFlag } from './bosses.js';
 import { gateOf } from './gates.js';
 import { shrineOf } from './shrines.js';
 import { groundOf, type RoomGround } from './room-ground.js';
-import { isStepPin, SCENES } from './step-places.js';
+import { isStepPin, SCENES, TOMB_CELL } from './step-places.js';
 import { PAST_THE_LAST_GUARD, STORY } from './story.js';
 import { placeOnMap, slotNearest } from './slots.js';
 import type { Region, Room, World } from './world.js';
@@ -88,7 +88,7 @@ function gatePin(id: string, { world }: PinSpec): MapLandmark {
 }
 
 /* Its name would say who waits: the pin only says that somebody does, and keeps the name in a line of its
- * own until they are beaten. */
+ * own until the fight has begun. */
 function arenaPin(id: string, { world, names }: PinSpec): MapLandmark {
     const { boss } = arenaOf(id);
     return {
@@ -99,7 +99,7 @@ function arenaPin(id: string, { world, names }: PinSpec): MapLandmark {
         category: PIN_CATEGORIES.bosses,
         context: 'Where a boss is fought.',
         holds: `${names.bossName(boss.term)}.`,
-        holdsRevealWhen: { flag: boss.id },
+        holdsRevealWhen: { any: [{ flag: foughtFlag(boss.id) }, { flag: boss.id }] },
         tint: 'red',
         collectedBy: { flag: boss.id },
     };
@@ -139,6 +139,13 @@ const SCENE_PINS: Readonly<Record<string, Omit<MapLandmark, 'id' | 'world'>>> = 
         context: 'Dried flowers belong on it.',
         tint: 'green',
         collectedBy: { flag: foundFlag('PR04') },
+    },
+    [SCENES.tombWall]: {
+        label: 'A wall that breaks',
+        kind: 'poi',
+        category: PIN_CATEGORIES.items,
+        context: 'Behind it is the way down to a tomb.',
+        tint: 'green',
     },
 };
 const scenePin = (id: string, { world }: PinSpec): MapLandmark => ({
@@ -233,17 +240,24 @@ function spread(room: Room, all: readonly RoomThing[]): (thing: RoomThing) => Ro
     };
 }
 
-/* the hidden places an errand leads to (quests.ts), and what the player has by then */
-const SENT_BY: ReadonlyMap<string, string> = new Map([
-    [SCENES.tomb, 'RB10'],
-    [standOf('fourth_visage_D04Z03S02').id, QUEST.key.id],
-]);
+/* A hidden place an errand leads to (quests.ts), and what the player has by then. */
+const SENT_BY: ReadonlyMap<string, string> = new Map([[standOf('fourth_visage_D04Z03S02').id, QUEST.key.id]]);
+/* The map shows no room where the tomb is before the player has been in it: until then the errand leads to
+ * the wall on the way, from when he waits behind it. */
+const TOMB_WALL_AWAY: Condition = {
+    any: [
+        { not: isPlaceCovered(TOMB_CELL) },
+        { all: [isThingCovered(QUEST.cave.id), isThingCovered('RB10')] },
+        { not: isThingCovered(QUEST.tree.id) },
+    ],
+};
 
 /* A pin in a hidden place says that there is one, whatever its label: it isn't there until the
  * place is known to have been found. */
 function hiddenUntilFound(room: Room, thing: RoomThing, ground: RoomGround): Partial<MapLandmark> {
     /* Missions sends the player there, and says so: a place it can't show is no help */
     if (isStepPin(thing.id)) return {};
+    if (thing.id === SCENES.tombWall) return { hiddenWhen: TOMB_WALL_AWAY };
     const { slot } = slotNearest(room.slots, thing.at);
     /* an errand sends the player there too, but only once they have what comes before it */
     const before = SENT_BY.get(thing.id);

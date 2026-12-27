@@ -1,4 +1,4 @@
-import { evaluate, GameStateSchema, MonoQuerySchema, type GameState } from '@gameslate/sdk';
+import { evaluate, GameStateSchema, MonoQuerySchema, namesMatcher, unseenNames, type GameState } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { need } from '../unity/need.js';
 import { MOST_UNFINISHED } from '../unity/steady.js';
@@ -8,6 +8,7 @@ import { ENEMIES } from './enemies.js';
 import { FOES_QUERY, ID } from './foes.js';
 import { bossOfKind } from './manual.js';
 import { LAST_BOSSES } from './manual-text.js';
+import { pack } from './pack.js';
 import { LEVERS_QUERY } from './opened.js';
 import { FakeGame, type FakeFoe, type FakeState } from './running.fixtures.js';
 import { DRAWN, POSES } from './sight.js';
@@ -220,6 +221,51 @@ describe('a boss (BLAS-41)', () => {
         const [foe, boss] = poll().enemies ?? [];
         expect(boss).toEqual({ ...before, label: 'Ten Piedad', boss: true });
         expect(foe).not.toHaveProperty('boss');
+    });
+
+    describe('has its page in Reference open (BLAS-57)', () => {
+        const page = (id: string, now: GameState) => {
+            const entry = need(pack.catalogue.reference.flatMap(s => s.entries).find(e => e.id === `ref_${id}`), id);
+            return evaluate(need(entry.revealWhen, 'always there'), now);
+        };
+
+        it('from when its fight begins, not as it stands there', () => {
+            const { game, poll, settle } = start([FOE, PIETY]);
+            expect(page('boss_piety', settle())).toBe('unmet');
+            game.fight(1);
+            const now = poll();
+            expect([page('boss_piety', now), page('boss_anguish', now)]).toEqual(['met', 'unmet']);
+            expect(now.flags.boss_piety).toBe(false);
+        });
+
+        it('with the build’s own names on the rows of Missions: one held back there would hide the page', () => {
+            const missions = pack.catalogue.missions.map(m => (m.id === 'boss_piety' ? { ...m, title: 'Ten Piedad' } : m));
+            const catalogue = { ...pack.catalogue, missions };
+            const isHeldBack = (now: GameState) =>
+                namesMatcher(
+                    unseenNames({ catalogue, state: now, ctx: {}, level: 'left', isRevealed: () => false, unvisitedAreas: [] }),
+                )('Ten Piedad');
+            const { game, poll, settle } = start([PIETY]);
+            expect(isHeldBack(settle())).toBe(true);
+            game.fight(0);
+            expect(isHeldBack(poll())).toBe(false);
+        });
+
+        it('still after a death, or once the bar is gone, until the main menu', () => {
+            const { game, poll, settle } = start([PIETY], { fought: 0 });
+            settle();
+            game.fight();
+            expect(page('boss_piety', poll())).toBe('met');
+            game.play(state([], { mode: 0 }));
+            expect(page('boss_piety', settle())).toBe('unknown');
+            game.play(state([PIETY]));
+            expect(page('boss_piety', settle())).toBe('unmet');
+        });
+
+        it('for the last two, whom the save has one mark for between them', () => {
+            const now = start([{ ...PIETY, id: 'BS07' }], { fought: 0 }).settle();
+            expect([page('escribar', now), page('last_son', now)]).toEqual(['met', 'unmet']);
+        });
     });
 
     it('is none once dead, though the bar is still for it', () => {

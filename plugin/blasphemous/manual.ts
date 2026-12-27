@@ -1,6 +1,6 @@
 import type { Condition, Manual, ReferenceEntry, ReferenceSection } from '@gameslate/sdk';
 import { need } from '../unity/need.js';
-import { BOSSES } from './bosses.js';
+import { ARENAS, BOSSES, foughtFlag } from './bosses.js';
 import {
     BACKSTORY,
     BARRIERS,
@@ -89,13 +89,23 @@ export function bossOfKind(kind: string): string | null {
     return LAST_BOSSES.find(b => b.kind === kind)?.title ?? null;
 }
 
-const bossEntry = (id: string, { title, summary, where }: BossText, when: Condition): ReferenceEntry => ({
+/** The fight a boss of this id in this room is; null for a boss of no fight we know. */
+export function fightOf(kind: string, room: string | null): string | null {
+    const known = [...BOSSES, ...LAST_BOSSES].find(b => b.kind === kind);
+    if (known) return known.id;
+    /* the sisters share an id, and each has a room of her own */
+    return ARENAS.find(a => a.room === room && a.boss.kind === null)?.boss.id ?? null;
+}
+
+/* It opens with the fight: that is when it helps. */
+const bossEntry = (id: string, { title, summary, where, notes }: BossText, beaten: Condition): ReferenceEntry => ({
     id: `ref_${id}`,
     title,
     summary,
     where,
-    revealWhen: when,
-    done: when,
+    ...(notes ? { notes: [...notes] } : {}),
+    revealWhen: { any: [{ flag: foughtFlag(id) }, beaten] },
+    done: beaten,
 });
 
 const PADS = [
@@ -132,7 +142,7 @@ export const MANUAL: readonly ReferenceSection[] = [
         id: 'bosses',
         title: 'Bosses',
         badge: '',
-        intro: 'Each is here once you have beaten them.',
+        intro: 'Who they are, and how to beat them. One you haven’t fought yet stays hidden, unless you have chosen to see everything.',
         entries: [
             ...BOSSES.map(({ id }) => {
                 const text = need(isBoss(id) ? BOSS_TEXT[id] : undefined, () => `nothing is told of ${id}`);

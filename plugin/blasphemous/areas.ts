@@ -56,6 +56,10 @@ export function isReached(zone: string): Condition {
     return { bit: { set: REACHED_SET, index: bit >> 3, mask: 1 << (bit & 7) } };
 }
 
+/** A region as a place of its own in the registry's manifest, which says when it was reached: the whole map names
+ * a region by it from then on. */
+export const regionPlaceId = (zone: string): string => `region_${zone.toLowerCase()}`;
+
 /** The file that says where each enemy is, and the filter a region chooses them by. */
 export const ENEMY_NOTES = 'enemies';
 export const AREA_FILTER = 'area';

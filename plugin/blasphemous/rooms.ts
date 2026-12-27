@@ -6,7 +6,7 @@ import { ARENAS } from './bosses.js';
 import { GATES } from './gates.js';
 import { ITEM_KINDS, type ItemKind } from './names.js';
 import { STANDS } from './people.js';
-import { TOMB, WITNESS } from './step-places.js';
+import { TOMB, TOMB_WALL, WITNESS } from './step-places.js';
 import { SHRINES } from './shrines.js';
 
 /*
@@ -163,6 +163,7 @@ const NAMED = [
     ...SHRINES.map(({ id, room, object }) => ({ kind: 'shrine' as const, id, room, object })),
     { kind: 'scene' as const, ...WITNESS },
     { kind: 'scene' as const, ...TOMB },
+    { kind: 'scene' as const, ...TOMB_WALL },
 ];
 
 function readNamed(scene: Scene, room: string): RoomThing[] {

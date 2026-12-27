@@ -35,7 +35,7 @@ import { DRAWN, POSES } from './sight.js';
 import { readNames } from './names.js';
 import { PORTRAITS } from './portraits.js';
 import { buildSpriteIcons } from './sprite-icons.js';
-import { SCENES, STEP_PINS, TOMB } from './step-places.js';
+import { SCENES, STEP_PINS, TOMB, TOMB_CELL, TOMB_WALL } from './step-places.js';
 import { SAVE_MARKS } from './quest-marks.js';
 import { fitTo, VIEW } from './frame.js';
 import { drawMap } from './map-picture.js';
@@ -43,6 +43,7 @@ import { buildWorldMap, WHOLE_MAP_ID } from './map.js';
 import { regionPins } from './pins.js';
 import { groundOf } from './room-ground.js';
 import { readContents, roomScenes } from './rooms.js';
+import { slotNearest } from './slots.js';
 import { readWorld, type World } from './world.js';
 
 /*
@@ -310,11 +311,17 @@ describe.runIf(DATA)("the player's files", () => {
         const layers = buildWorldMap(world).location.map?.layers ?? [];
         const whole = layers.find(l => l.id === WHOLE_MAP_ID)?.landmarks ?? [];
         const regional = layers.filter(l => l.id !== WHOLE_MAP_ID).flatMap(l => l.landmarks);
-        /* an errand's, which waits for the bead before it */
+        /* an errand's, which waits for its room */
         expect(regional.filter(p => p.id === SCENES.tomb).map(p => p.hiddenWhen !== undefined)).toEqual([true]);
         /* an errand's pin in a hidden place has to be there by the time its row leads to it */
         const kept = regional.filter(p => JSON.stringify(p.hiddenWhen)?.startsWith('{"all"')).map(p => p.id);
-        expect(kept.sort()).toEqual(['fourth_visage_D04Z03S02', SCENES.tomb]);
+        expect(kept).toEqual(['fourth_visage_D04Z03S02']);
+        /* the wall's pin gives way to the tomb's by one cell's record, written into the pack */
+        const tomb = need(world.regions.flatMap(r => r.rooms).find(r => r.name === TOMB.room), 'no tomb');
+        const { at } = need(tomb.contents.things.find(t => t.id === SCENES.tomb), 'no offering');
+        const { slot } = slotNearest(tomb.slots, at);
+        expect(slot.cell).toMatchObject(TOMB_CELL);
+        expect(['GEMINO_ENTRANCE_OPEN', 'GEMINO_CAVE', 'GEMINO_TREE_ENDING'].filter(name => !hasName(textOf(TOMB_WALL.room), name))).toEqual([]);
         expect(['PR04', 'GEMINO_OFFERING_DONE'].filter(name => !hasName(textOf(TOMB.room), name))).toEqual([]);
         for (const [step, id] of Object.entries(STEP_PINS)) {
             expect(regional.filter(p => p.id === id).map(p => p.hiddenWhen), step).toEqual([undefined]);
@@ -381,7 +388,9 @@ describe.runIf(DATA)("the player's files", () => {
             /* a side room (D03BZ01) is a region the game has no name for */
             return !zone.includes('B') && !where.includes(plain(names.zone(zone)));
         });
-        expect(elsewhere.map(a => a.id)).toEqual([]);
+        /* her region has her name in it, so her page calls it the convent at the top of the peaks */
+        expect(elsewhere.map(a => a.id)).toEqual(['arena_boss_burntface']);
+        expect(names.zone('D02Z03')).toContain('Convent');
     });
 
     it('have a sprite for everybody pictured in Reference (BLAS-36)', () => {

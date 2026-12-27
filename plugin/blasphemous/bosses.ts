@@ -51,6 +51,9 @@ export const BOSSES: readonly Boss[] = [
     boss('LAUDES', 'SANTOS_LAUDES_DEFEATED', false),
 ];
 
+/** Set once a boss's fight has begun, and from then on: the save has a mark only for one that was won. */
+export const foughtFlag = (id: string): string => `fought_${id}`;
+
 const BY_FLAG = new Map(BOSSES.map(b => [b.flag, b.id]));
 /** The boss a set flag says is beaten; null for any other flag. */
 export const bossOfFlag = (flag: string): string | null => BY_FLAG.get(flag) ?? null;

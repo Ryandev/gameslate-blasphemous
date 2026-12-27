@@ -1,7 +1,7 @@
 import type { Catalogue } from '@gameslate/sdk';
 import { need } from '../unity/need.js';
 import { isReached } from './areas.js';
-import { arenaOf, BOSSES, type Boss } from './bosses.js';
+import { arenaOf, BOSSES, foughtFlag, type Boss } from './bosses.js';
 import { isThingCovered } from './covered.js';
 import { LOCATION_ID } from './game-id.js';
 import { BOSS_TEXT } from './manual-text.js';
@@ -51,8 +51,8 @@ const common = ({ id }: Boss) => ({
     done: { flag: id },
 });
 
-/* Built, this row has the boss's own name for a title, whatever is held back: it says who waits, so nothing but
- * the name's own flag opens it. Those of the main way aren't listed in Missions: the app shows the walkthrough
+/* Built, this row has the boss's own name for a title, whatever is held back: it says who waits, so it opens
+ * as the boss's page in Reference does, in the fight: the app holds back a page whose name another row still hides. Those of the main way aren't listed in Missions: the app shows the walkthrough
  * in their place. */
 const named = (boss: Boss, i: number): Mission => ({
     ...common(boss),
@@ -61,7 +61,7 @@ const named = (boss: Boss, i: number): Mission => ({
     group: boss.isMain ? 'main' : 'side',
     section: boss.isMain ? 'Bosses' : OFF_THE_WAY,
     ...(boss.isMain ? {} : { when: { not: isThingCovered(boss.id) } }),
-    revealWhen: { flag: boss.id },
+    revealWhen: { any: [{ flag: foughtFlag(boss.id) }, { flag: boss.id }] },
 });
 
 /* In its place until then, as what a boss needs helps nobody who has beaten it: no name, and no label of

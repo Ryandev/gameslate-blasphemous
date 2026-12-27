@@ -17,12 +17,17 @@ export const SCENES = {
     climb: 'scene_climb',
     /** where an errand ends (quests.ts): no step of the way */
     tomb: 'scene_tomb',
+    /** the wall that breaks on the way to it */
+    tombWall: 'scene_tomb_wall',
 } as const;
 
 /** The room somebody waits in, and the scene's own name for him. */
 export const WITNESS = { id: SCENES.witness, room: STORY.witness.room, object: 'Deosgracias' } as const;
 /** Where the dried flowers are laid: the room asks for them, and has the prayer. */
 export const TOMB = { id: SCENES.tomb, room: 'D02Z01S08', object: 'ACT_Offering' } as const;
+/** Its cell of the game's map, which shows nothing there until it has been to (files.test.ts holds it). */
+export const TOMB_CELL = { column: 38, row: 43 } as const;
+export const TOMB_WALL = { id: SCENES.tombWall, room: 'D02Z01S04', object: 'GEO_DestroyableBlock (32x128)' } as const;
 
 /* The last two fights are in a row, the second in a room on no map: they are pinned in the first's. The climb
  * is to the top of its room. Neither has a thing in it known to stand there, so each is the middle of

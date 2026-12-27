@@ -30,6 +30,9 @@ const ctxOf = (now: GameState) => createEvaluationContext(pack.catalogue, now);
 const pinOf = (id: string, now: GameState) => findRowPin(questOf(id).pins, now, ctxOf(now))?.pinId ?? null;
 const isDone = (id: string, now: GameState) => evaluate(questOf(id).done, now, ctxOf(now));
 const isKnown = (id: string, now: GameState) => evaluate(need(questOf(id).revealWhen, id), now, ctxOf(now));
+/* those on the page of the rows that take each other's place */
+const rowsOf = (id: string, now: GameState) =>
+    QUESTS.filter(q => q.id.startsWith(id) && (q.when === undefined || evaluate(q.when, now, ctxOf(now)) !== 'unmet'));
 const stepsOf = (id: string, now: GameState) =>
     (questOf(id).steps ?? []).filter(s => evaluate(s.done, now, ctxOf(now)) === 'met').map(s => s.id);
 
@@ -64,8 +67,17 @@ const COURSES: Readonly<Record<string, readonly Stage[]>> = {
     ],
     quest_gemino: [
         at([], 'gemino_D02Z01S01', 'GEMINO_FIRST_CONVERSATION_DONE'),
-        at(['oil'], 'scene_tomb', OWNED('RB10')),
-        at(['oil', 'tomb'], 'scene_tomb', OWNED('PR04')),
+        at([], 'gemino_D02Z01S01', OWNED('PR04')),
+    ],
+    quest_gemino_left: [
+        at([], 'scene_tomb_wall', 'GEMINO_FIRST_CONVERSATION_DONE', 'GEMINO_CAVE'),
+        at(['bead'], 'scene_tomb_wall', OWNED('RB10')),
+        at(['bead', 'tomb'], 'scene_tomb_wall', OWNED('PR04')),
+    ],
+    quest_gemino_lost: [
+        at([], null, 'GEMINO_FIRST_CONVERSATION_DONE', 'GEMINO_TREE_ENDING'),
+        at(['bead'], null, OWNED('RB10')),
+        at(['bead', 'tomb'], null, OWNED('PR04')),
     ],
     quest_redento: [
         at([], 'redento_D03Z01S03', 'REDENTO_FIRSTCONVERSATION_DONE'),
@@ -107,6 +119,8 @@ const COURSES: Readonly<Record<string, readonly Stage[]>> = {
         at(['bones', 'sea', 'key'], 'fourth_visage_D04Z03S02', 'D20Z02S08_BOSSDEAD'),
         at(['bones', 'sea', 'key', 'face'], 'fourth_visage_D04Z03S02', OWNED('HE201')),
     ],
+    quest_eyes_no_key: [at([], null, 'D01BZ08S01_BOSSDEAD', 'D08Z01S01_BOSSDEAD'), at([], null, OWNED('HE201'))],
+    quest_eyes_no_heart: [at([], null, 'D01BZ08S01_BOSSDEAD', 'D06Z01S25_BOSSDEAD'), at([], null, OWNED('HE201'))],
     quest_jibrael: [
         at([], 'jibrael_D20Z01S05', 'SANTOS_FIRSTCONVERSATION_DONE'),
         at([], 'arena_boss_amanecida1', 'SANTOS_AMANECIDA_LOCATION1_ACTIVATED'),
@@ -177,30 +191,56 @@ describe('what the people want (BLAS-52)', () => {
         expect(pinOf('quest_socorro', saved([...killed, 'CLEOFAS_CORRUPTED_PATH']))).toBe('cleofas_D06Z01S18');
     });
 
+    it('says of Gemino only what still holds: to hurry while he waits, and the way to the tomb after', () => {
+        const row = (...flags: string[]) => rowsOf('quest_gemino', saved(['GEMINO_FIRST_CONVERSATION_DONE', ...flags])).map(q => q.id);
+        expect(row()).toEqual(['quest_gemino']);
+        expect(row('GEMINO_CAVE')).toEqual(['quest_gemino_left']);
+        /* the bead is by his tree only after the oil, or once he is past it */
+        expect(row(OWNED('RB10'))).toEqual(['quest_gemino_left']);
+        expect(row('GEMINO_TREE_ENDING')).toEqual(['quest_gemino_lost']);
+        expect(row('GEMINO_TREE_ENDING', OWNED('RB10'))).toEqual(['quest_gemino_lost']);
+        const { needsText, detail, steps } = questOf('quest_gemino_left');
+        expect([needsText, detail]).toEqual([undefined, undefined]);
+        expect((steps ?? []).map(s => s.label).join()).not.toMatch(/oil|boss/);
+    });
+
+    it('has one row of each while nothing is read, as in the main menu', () => {
+        const now = saved(['GEMINO_TREE_ENDING', 'GEMINO_CAVE', 'D08Z01S01_BOSSDEAD', 'D06Z01S25_BOSSDEAD', 'D20Z02S08_BOSSDEAD'], { mode: 0 });
+        expect(['quest_gemino', 'quest_eyes'].flatMap(id => rowsOf(id, now).map(q => q.id))).toEqual(['quest_gemino', 'quest_eyes']);
+    });
+
     describe('the golden eyes, whose door may stay shut', () => {
         const FOUGHT = 'D08Z01S01_BOSSDEAD';
         const fails = (...flags: string[]) => {
             const now = saved(['D01BZ08S01_BOSSDEAD', ...flags]);
-            return evaluate(need(questOf('quest_eyes').failed, 'never fails'), now, ctxOf(now));
+            /* the row that says why is on the page as it fails, in place of the other */
+            const [row, ...more] = rowsOf('quest_eyes', now);
+            expect(more).toEqual([]);
+            const { id, failed } = need(row, 'no row');
+            return [id, failed ? evaluate(failed, now, ctxOf(now)) : 'unmet'];
         };
+        const OPEN = ['quest_eyes', 'unmet'];
 
         it('fail once the bridge’s guard is beaten in a fight, and not when he let the player by', () => {
-            expect(fails()).toBe('unmet');
-            expect(fails(FOUGHT)).toBe('met');
+            expect(fails()).toEqual(OPEN);
+            expect(fails(FOUGHT)).toEqual(['quest_eyes_no_key', 'met']);
             /* he counts as beaten then too: these are the marks the peaceful way sets */
-            expect(fails(FOUGHT, 'ESDRAS_CHAPEL')).toBe('unmet');
-            expect(fails(FOUGHT, 'ESDRAS_KEY_REWARD')).toBe('unmet');
-            expect(fails(FOUGHT, 'ABNEGATION_FIRST_CONVERSATION')).toBe('unmet');
+            expect(fails(FOUGHT, 'ESDRAS_CHAPEL')).toEqual(OPEN);
+            expect(fails(FOUGHT, 'ESDRAS_KEY_REWARD')).toEqual(OPEN);
+            expect(fails(FOUGHT, 'ABNEGATION_FIRST_CONVERSATION')).toEqual(OPEN);
         });
 
         it('fail once the last guard is beaten', () => {
-            expect(fails(FOUGHT, 'ESDRAS_CHAPEL', 'D06Z01S25_BOSSDEAD')).toBe('met');
+            expect(fails(FOUGHT, 'ESDRAS_CHAPEL', 'D06Z01S25_BOSSDEAD')).toEqual(['quest_eyes_no_heart', 'met']);
+            /* the key was lost first */
+            expect(fails(FOUGHT, 'D06Z01S25_BOSSDEAD')).toEqual(['quest_eyes_no_key', 'met']);
+            expect(fails(FOUGHT, 'D06Z01S25_BOSSDEAD', OWNED('HE201'))).toEqual(OPEN);
         });
 
         it('are not told of by failing: the app shows a row that failed, whatever holds it back', () => {
             const now = saved([FOUGHT, 'D06Z01S25_BOSSDEAD']);
             expect(isKnown('quest_eyes', now)).toBe('unmet');
-            expect(evaluate(need(questOf('quest_eyes').failed, 'never fails'), now, ctxOf(now))).toBe('unmet');
+            expect(rowsOf('quest_eyes', now).map(q => q.id)).toEqual(['quest_eyes']);
         });
 
         it('lead to him for the key, and to the door only once it opens', () => {
@@ -282,7 +322,7 @@ describe('the words of Side Quests (BLAS-52)', () => {
     it('name nobody but whose errand it is', () => {
         for (const quest of QUESTS) {
             const said = wordsOf(quest).join('\n');
-            const others = PEOPLE.filter(p => said.includes(p.name) && quest.id !== `quest_${p.id}`);
+            const others = PEOPLE.filter(p => said.includes(p.name) && !quest.id.startsWith(`quest_${p.id}`));
             expect(others.map(p => p.id), quest.id).toEqual([]);
         }
     });
@@ -303,12 +343,12 @@ describe('the words of Side Quests (BLAS-52)', () => {
     });
 
     it('point at places the Map has', () => {
-        const places = new Set([...[...STANDS, ...ARENAS].map(p => p.id), SCENES.tomb]);
+        const places = new Set([...[...STANDS, ...ARENAS].map(p => p.id), SCENES.tomb, SCENES.tombWall]);
         /* no door on the map leads to where Isidora is fought */
         places.delete('arena_boss_isidora');
         const pins = pack.catalogue.missions.flatMap(m => m.pins ?? []);
         expect(pins.filter(p => !places.has(p.pinId))).toEqual([]);
-        expect(pack.catalogue.missions.filter(m => m.pins === undefined).map(m => m.id)).toEqual([]);
+        expect(pack.catalogue.missions.filter(m => m.pins === undefined).map(m => m.id)).toEqual(['quest_eyes_no_key', 'quest_eyes_no_heart']);
         expect(new Set(pins.map(p => p.locationId))).toEqual(new Set(['cvstodia']));
     });
 });

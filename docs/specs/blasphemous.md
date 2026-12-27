@@ -11,7 +11,7 @@ first, built from the player's own files, before anything is read from the runni
   one-way platforms, ladders), where they stand when the room loads.
 - **BLAS-03** Every room stands where the game's own map puts it, also one whose world overlaps
   another room's or is bigger than its place on that map.
-- **BLAS-04** The Map opens on the whole world with each region named on it, and offers each region
+- **BLAS-04** The Map opens on the whole world with each region the player has been to named on it, and offers each region
   on its own, under the name the game shows for it.
 - **BLAS-05** A region's map pins its prie-dieus, items, bones, Children of Moonlight and the ways
   to other regions, each where it stands.
@@ -95,8 +95,8 @@ room's scene and the save's flags settle them: a gate reads open once opened."
   room or rests at a Prie Dieu, not at the moment, so until then it reads as not opened yet. In a room the
   save remembers without it, neither is said, nor of any before the game has first written such a thing down. One that can be switched back, or that opens and shuts for a
   fight, has no pin; where one lever opens two, one is pinned.
-- **BLAS-33** The Map pins the places where bosses are fought, each as "Boss". Until the save says a boss is
-  beaten, their pin doesn't name them; then its card does, and it ticks itself. The five whom Jibrael's horn wakes have no pin until
+- **BLAS-33** The Map pins the places where bosses are fought, each as "Boss". Until a boss's fight has begun
+  their pin doesn't name them; then its card does, and it ticks itself. The five whom Jibrael's horn wakes have no pin until
   the save says that one's place has opened. A fight no place can be proved for has none.
 
 ## Hidden places
@@ -202,7 +202,8 @@ live parts are, and seen in the same play, but for guilt.
   the errand is done; what it says when it opens names nobody still kept back. It ticks by the gift that ends it, which
   the game never takes back, or by the marks the rooms ask for; no step rests on a thing that is given away. The
   Children of Moonlight and the bones have a row each, by their count; the first is done once its last gift is fetched. A row
-  already open says it failed when the save's marks say its end can't be had any more. An errand the save can't tell the end of has no row, and the section says where those are.
+  already open says it failed when the save's marks say its end can't be had any more, and why. What a row says goes
+  once it no longer holds: Gemino's asks for the oil only while he waits for it. An errand the save can't tell the end of has no row, and the section says where those are.
 - **BLAS-56** A boss off the main way has a row that says its region, where it is fought, what its fight needs first and
   "Show on map" (a tomb's once it has risen), from when the game's own map shows some of that region. It has no name until the save says the boss is beaten,
   and the build's labels give it none; before the region is reached it stays "?".
@@ -214,9 +215,15 @@ live parts are, and seen in the same play, but for guilt.
   both have every button, at the same place.
 - **BLAS-54** Relics says what each relic does, one only once it is held. What opens the way says what each kind of
   barrier needs, a relic by GameSlate's name for it once it is found and "?" before, and which are open to the player now.
-- **BLAS-35** Each part of the story, person and boss opens by the save's own mark of having got there, met
-  them or beaten them, and not before; no heading, count or text that is always there names one. An
+- **BLAS-35** Each part of the story and person opens by the save's own mark of having got there or met
+  them, and not before (a boss: BLAS-57); no heading, count or text that is always there names one. An
   ending the save has no mark of is left for the player to reveal. In the main menu none is open.
+- **BLAS-57** A boss's page in Reference opens as the game draws the bar of their fight, and says how to win it, but for the
+  five sisters. It stays open after a death, until the main menu, and for good once they are beaten. Next's step says the page is there.
+- **BLAS-58** The whole map names a region from when the game's own map shows some of it, at every spoiler level but the one
+  that shows everything. Missions can still name one to send the player there.
+- **BLAS-59** The tomb of Gemino's errand is pinned once its room is on the game's map. Until then "Show on map" leads to the
+  wall that breaks on the way to it, never to a spot where the map draws nothing.
 - **BLAS-36** People and bosses have their pictures, each a sprite of the game's own, built from the player's
   files, and shown only where the entry itself is.
 - **BLAS-28** Reference lists the enemies the game itself counts, each with its picture, built from the

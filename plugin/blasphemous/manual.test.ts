@@ -17,6 +17,7 @@ import { BOSSES } from './bosses.js';
 import { CARRIED, itemIcon, itemIds } from './items.js';
 import { pack } from './pack.js';
 import { PEOPLE } from './people.js';
+import { fightOf } from './manual.js';
 import { PORTRAITS } from './portraits.js';
 import { FakeGame, type FakeState } from './running.fixtures.js';
 import { source } from './source.js';
@@ -229,6 +230,24 @@ describe('the story, the people and the bosses (BLAS-35)', () => {
 
     it('count nothing in a heading', () => {
         for (const id of GATED) expect(section(id).badge).toBe('');
+    });
+});
+
+describe('the fight a boss’s bar is for (BLAS-57)', () => {
+    it('is told by the boss’s id, and for a sister by her tomb’s room', () => {
+        expect([fightOf('BS12', null), fightOf('BS17', 'D07Z01S02')]).toEqual(['boss_esdras', 'last_son']);
+        expect(['D03Z01S03', 'D02Z02S14', 'D08Z03S03'].map(room => fightOf('BS101', room))).toEqual([
+            'boss_amanecida1',
+            'boss_amanecida2',
+            'boss_laudes',
+        ]);
+        /* a bar nobody here is known by, in a room of somebody who is */
+        expect([fightOf('BS101', 'D08Z01S01'), fightOf('BS101', null)]).toEqual([null, null]);
+    });
+
+    it('has a page that says how to win it, but for the five sisters', () => {
+        const untold = need(MANUAL.find(s => s.id === 'bosses'), 'no page').entries.filter(e => !e.notes);
+        expect(untold.map(e => e.id)).toEqual(['ref_boss_amanecida1', 'ref_boss_amanecida2', 'ref_boss_amanecida3', 'ref_boss_amanecida4', 'ref_boss_laudes']);
     });
 });
 

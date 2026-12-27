@@ -3,7 +3,9 @@ import type { GameMemory, GamePlugin } from '@gameslate/sdk/plugin';
 import { finished, Steady } from '../unity/steady.js';
 import { REACHED_SET, reachedSet } from './areas.js';
 import { zoneOf, type MapCell } from './cell-map.js';
-import { BOSSES } from './bosses.js';
+import { BOSSES, foughtFlag } from './bosses.js';
+import { fightOf } from './manual.js';
+import { LAST_BOSSES } from './manual-text.js';
 import { CHERUB_COUNTER, CHERUBS } from './cherubs.js';
 import { COVERED_SET, coveredSet } from './covered.js';
 import { EXPLORED_SET, exploredSet } from './explored.js';
@@ -82,7 +84,11 @@ function enemiesOf(foes: readonly Foe[] | null, { place, map, found, vitals }: S
 
 /* What the save says, as the app's lists and pins ask for it. In play, a Child of Moonlight still
  * captive, the gift of an errand not given, a shrine not used, a gate not opened, somebody not met and a boss not beaten are said to be so; in the menu nothing is said to be missing. */
-export function stateOf(found: Found, opened: OpenedNow | null = null): Pick<GameState, 'flags' | 'counters' | 'inventory'> {
+export function stateOf(
+    found: Found,
+    opened: OpenedNow | null = null,
+    begun: ReadonlySet<string> = new Set(),
+): Pick<GameState, 'flags' | 'counters' | 'inventory'> {
     const pins = Object.fromEntries(found.pins.map(id => [foundFlag(id), true]));
     if (!found.isPlaying) return { flags: pins };
     const held = found.held.filter(isKnownItem);
@@ -102,6 +108,7 @@ export function stateOf(found: Found, opened: OpenedNow | null = null): Pick<Gam
             ),
             ...Object.fromEntries(SAVE_MARKS.map(({ id }) => [id, found.story.includes(id)])),
             ...Object.fromEntries(BOSSES.map(({ id }) => [id, found.beaten.includes(id)])),
+            ...Object.fromEntries([...BOSSES, ...LAST_BOSSES].map(({ id }) => [foughtFlag(id), begun.has(id)])),
             ...Object.fromEntries(
                 ENEMIES.map(enemyKey).map(key => [key, found.killed.includes(key)]),
             ),
@@ -125,6 +132,8 @@ function reader(memory: GameMemory): () => Omit<GameState, 'provenance'> {
     let ways: Opened | null = null;
     let opened: Steady<OpenedNow> | null = null;
     let foes: Steady<readonly Foe[]> | null = null;
+    /* the fights begun since the save was opened: how to win one is wanted after a death too */
+    const begun = new Set<string>();
     let isPlaying = false;
     let polls = 0;
     const lookUp = (query: MonoQuery): MonoFound | null => {
@@ -189,11 +198,19 @@ function reader(memory: GameMemory): () => Omit<GameState, 'provenance'> {
         const found = finds?.read();
         isPlaying = found?.isPlaying ?? false;
         const open = opened?.read() ?? null;
-        const { counters, ...save } = found ? stateOf(found, open) : { flags: {} };
+        const living = foes?.read() ?? null;
+        /* the menu's next save is another player's, for all that is known */
+        if (found && !found.isPlaying) begun.clear();
+        else
+            for (const { kind } of living?.filter(f => f.isBoss) ?? []) {
+                const fight = fightOf(kind, here?.room ?? null);
+                if (fight !== null) begun.add(fight);
+            }
+        const { counters, ...save } = found ? stateOf(found, open, begun) : { flags: {} };
         return {
             ...NOTHING_READ,
             position: positionOf(here, live),
-            ...enemiesOf(foes?.read() ?? null, {
+            ...enemiesOf(living, {
                 place: here,
                 map: live,
                 found: found ?? null,

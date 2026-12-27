@@ -102,7 +102,7 @@ our own words and written anew; none of the game's code is here.
 
 ## Map
 
-- **Whole map** shows all of Cvstodia with each region's name, and one pin: where Main Quests says to go next
+- **Whole map** shows all of Cvstodia with the name of each region you have been to, and one pin: where Main Quests says to go next
   (**unproved in play**).
 - **Each region** is a map of its own: floors and walls, one-way platforms and ladders, from the
   shapes the game collides with. Walls and floors are pale stone, platforms you can jump up through
@@ -137,8 +137,8 @@ our own words and written anew; none of the game's code is here.
 - **Gates, ladders and levers the save remembers by their room** (`opened.ts`): 21 gates, 13 ladders to let down
   and 8 levers that set a platform moving. Each ticks itself once you leave its room, or rest at a Prie Dieu,
   since that is when the game writes it down (**unproved in play**).
-- **Bosses**: where fifteen of the sixteen the save records one by one are fought (`bosses.ts`), each as "Boss". Tap one for its name once they
-  are beaten. The four Amanecidas' tombs and the hall of the fifth are there only once the horn that wakes
+- **Bosses**: where fifteen of the sixteen the save records one by one are fought (`bosses.ts`), each as "Boss". Tap one for its name once their
+  fight has begun. The four Amanecidas' tombs and the hall of the fifth are there only once the horn that wakes
   them has been played for each (**unproved in play**).
 - **You**: an arrow follows you, points the way you face and opens your region's map.
 - **Enemies**: those alive in your room, each where it stands, with a bar of its health under it
@@ -176,13 +176,13 @@ what I've found" hides them until they're marked done.
 - **Side Quests** (`quests.ts`, `boss-missions.ts`; **unproved in play**): the Children of Moonlight and the bones, by their count;
   eleven errands people have for you, each with where, what it needs and gives, its steps, and "Show on map" to where to go now;
   and the seven bosses off the main way that the save records as beaten, each with where it is fought and what opens the fight, from when you have been in
-  its region. An errand opens once you have met its person, and ticks by the gift that ends it or by the marks their rooms ask for. One that can't be ended any more says Failed.
+  its region. An errand opens once you have met its person, and ticks by the gift that ends it or by the marks their rooms ask for. One that can't be ended any more says Failed, and why.
   An unbeaten boss is "A boss in" its region, whatever the spoilers are set to; with them set to show everything, Reference has the
   names of all.
 
 - **Reference** is the game's manual, a page for each part (`manual.ts`, `manual-text.ts`; **unproved in play**):
   **Story**, the backstory and then each part as your save reaches it; **Characters**, each once you have met them, and
-  **Bosses**, each once you have beaten them, with their pictures; **Controls**, an Xbox or a PlayStation pad with what
+  **Bosses**, each from when their fight begins, with their pictures and, for most, how to beat them; **Controls**, an Xbox or a PlayStation pad with what
   each button does; **How to play**; **Relics**, what each you have found does; **What opens the way**, what each kind of
   barrier needs and whether you have it; and, once the rooftops' last guard is behind you, **How it ends**. The endings
   GameSlate can't tell stay "?" until you reveal them.
@@ -243,6 +243,7 @@ what I've found" hides them until they're marked done.
   fight; and one gate in the sewers that stands past the edge of the game's own map. Where one lever opens
   two gates or drops three ladders, one of them is pinned.
 - **Not shown:** the small lifts inside the prison's riddle rooms.
+- **Not shown:** how to beat the four Amanecidas and Laudes: their pages in Reference say only who they are and where.
 - **Not shown:** where Isidora is fought: no door on the map leads straight to that room. A tomb the horn hasn't raised yet has no
   pin either, so its boss's row has no "Show on map" until then.
 - **Not shown:** in Controls, the buttons for the map, the inventory and the pause menu, and for letting go of
@@ -255,7 +256,7 @@ what I've found" hides them until they're marked done.
   from the plugin only, and the game's aren't in this repo.
 - **Not shown:** the last two bosses by name in Missions and on the Map, where one "Boss" pin stands for both: the save
   has one flag between them. Reference opens
-  both by it, without a picture. The game takes the flag back when you go in to them again, and they close
+  each as its fight begins and both by the flag, without a picture. The game takes the flag back when you go in to them again, and they close
   until you win or have done the climb.
 - **Not shown:** health as the row of drops one of the penitences makes of it; the bar is right.
 - **Can be wrong:** what the chat says of an item: it is told only GameSlate's number for each, since the names are in the

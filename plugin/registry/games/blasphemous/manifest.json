@@ -3,11 +3,293 @@
   "gameId": "blasphemous",
   "requiresStateSchema": 2,
   "title": "Blasphemous",
-  "capabilities": ["map_2d"],
+  "capabilities": [
+    "map_2d"
+  ],
   "items": {},
   "locations": {
     "cvstodia": {
       "name": "Cvstodia"
+    },
+    "region_d17z01": {
+      "name": "Brotherhood of the Silent Sorrow (region)",
+      "reachedWhen": {
+        "bit": {
+          "set": "reached",
+          "index": 0,
+          "mask": 1
+        }
+      }
+    },
+    "region_d01z01": {
+      "name": "The Holy Line (region)",
+      "reachedWhen": {
+        "bit": {
+          "set": "reached",
+          "index": 0,
+          "mask": 2
+        }
+      }
+    },
+    "region_d01z02": {
+      "name": "Albero (region)",
+      "reachedWhen": {
+        "bit": {
+          "set": "reached",
+          "index": 0,
+          "mask": 4
+        }
+      }
+    },
+    "region_d01z03": {
+      "name": "Wasteland of the Buried Churches (region)",
+      "reachedWhen": {
+        "bit": {
+          "set": "reached",
+          "index": 0,
+          "mask": 8
+        }
+      }
+    },
+    "region_d01z04": {
+      "name": "Mercy Dreams (region)",
+      "reachedWhen": {
+        "bit": {
+          "set": "reached",
+          "index": 0,
+          "mask": 16
+        }
+      }
+    },
+    "region_d01z05": {
+      "name": "Desecrated Cistern (region)",
+      "reachedWhen": {
+        "bit": {
+          "set": "reached",
+          "index": 0,
+          "mask": 32
+        }
+      }
+    },
+    "region_d01z06": {
+      "name": "Petrous (region)",
+      "reachedWhen": {
+        "bit": {
+          "set": "reached",
+          "index": 0,
+          "mask": 64
+        }
+      }
+    },
+    "region_d02z01": {
+      "name": "Where Olive Trees Wither (region)",
+      "reachedWhen": {
+        "bit": {
+          "set": "reached",
+          "index": 0,
+          "mask": 128
+        }
+      }
+    },
+    "region_d02z02": {
+      "name": "Graveyard of the Peaks (region)",
+      "reachedWhen": {
+        "bit": {
+          "set": "reached",
+          "index": 1,
+          "mask": 1
+        }
+      }
+    },
+    "region_d02z03": {
+      "name": "Convent of Our Lady of the Charred Visage (region)",
+      "reachedWhen": {
+        "bit": {
+          "set": "reached",
+          "index": 1,
+          "mask": 2
+        }
+      }
+    },
+    "region_d03z01": {
+      "name": "Mountains of the Endless Dusk (region)",
+      "reachedWhen": {
+        "bit": {
+          "set": "reached",
+          "index": 1,
+          "mask": 4
+        }
+      }
+    },
+    "region_d03z02": {
+      "name": "Jondo (region)",
+      "reachedWhen": {
+        "bit": {
+          "set": "reached",
+          "index": 1,
+          "mask": 8
+        }
+      }
+    },
+    "region_d03z03": {
+      "name": "Grievance Ascends (region)",
+      "reachedWhen": {
+        "bit": {
+          "set": "reached",
+          "index": 1,
+          "mask": 16
+        }
+      }
+    },
+    "region_d20z01": {
+      "name": "Echoes of Salt (region)",
+      "reachedWhen": {
+        "bit": {
+          "set": "reached",
+          "index": 1,
+          "mask": 32
+        }
+      }
+    },
+    "region_d20z02": {
+      "name": "Mourning and Havoc (region)",
+      "reachedWhen": {
+        "bit": {
+          "set": "reached",
+          "index": 1,
+          "mask": 64
+        }
+      }
+    },
+    "region_d20z03": {
+      "name": "The Resting Place of the Sister (region)",
+      "reachedWhen": {
+        "bit": {
+          "set": "reached",
+          "index": 1,
+          "mask": 128
+        }
+      }
+    },
+    "region_d08z01": {
+      "name": "Bridge of the Three Calvaries (region)",
+      "reachedWhen": {
+        "bit": {
+          "set": "reached",
+          "index": 2,
+          "mask": 1
+        }
+      }
+    },
+    "region_d08z02": {
+      "name": "Ferrous Tree (region)",
+      "reachedWhen": {
+        "bit": {
+          "set": "reached",
+          "index": 2,
+          "mask": 2
+        }
+      }
+    },
+    "region_d08z03": {
+      "name": "Hall of the Dawning (region)",
+      "reachedWhen": {
+        "bit": {
+          "set": "reached",
+          "index": 2,
+          "mask": 4
+        }
+      }
+    },
+    "region_d04z01": {
+      "name": "Patio of the Silent Steps (region)",
+      "reachedWhen": {
+        "bit": {
+          "set": "reached",
+          "index": 2,
+          "mask": 8
+        }
+      }
+    },
+    "region_d04z02": {
+      "name": "Mother of Mothers (region)",
+      "reachedWhen": {
+        "bit": {
+          "set": "reached",
+          "index": 2,
+          "mask": 16
+        }
+      }
+    },
+    "region_d04z03": {
+      "name": "Knot of the Three Words (region)",
+      "reachedWhen": {
+        "bit": {
+          "set": "reached",
+          "index": 2,
+          "mask": 32
+        }
+      }
+    },
+    "region_d04z04": {
+      "name": "All the Tears of the Sea (region)",
+      "reachedWhen": {
+        "bit": {
+          "set": "reached",
+          "index": 2,
+          "mask": 64
+        }
+      }
+    },
+    "region_d05z01": {
+      "name": "Library of the Negated Words (region)",
+      "reachedWhen": {
+        "bit": {
+          "set": "reached",
+          "index": 2,
+          "mask": 128
+        }
+      }
+    },
+    "region_d05z02": {
+      "name": "The Sleeping Canvases (region)",
+      "reachedWhen": {
+        "bit": {
+          "set": "reached",
+          "index": 3,
+          "mask": 1
+        }
+      }
+    },
+    "region_d09z01": {
+      "name": "Wall of the Holy Prohibitions (region)",
+      "reachedWhen": {
+        "bit": {
+          "set": "reached",
+          "index": 3,
+          "mask": 2
+        }
+      }
+    },
+    "region_d06z01": {
+      "name": "Archcathedral Rooftops (region)",
+      "reachedWhen": {
+        "bit": {
+          "set": "reached",
+          "index": 3,
+          "mask": 4
+        }
+      }
+    },
+    "region_d07z01": {
+      "name": "Deambulatory of His Holiness (region)",
+      "reachedWhen": {
+        "bit": {
+          "set": "reached",
+          "index": 3,
+          "mask": 8
+        }
+      }
     }
   }
 }

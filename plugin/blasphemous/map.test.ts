@@ -55,8 +55,8 @@ describe('the maps', () => {
 
     it('name each region over a cell of its own, the biggest first (BLAS-04)', () => {
         expect(layerOf(built, 'whole-map').placeNames).toEqual([
-            { label: 'Abbey', world: [130, 0, 71.5] },
-            { label: 'Windmill', world: [110, 0, 104.5] },
+            { label: 'Abbey', world: [130, 0, 71.5], area: 'region_d32z04' },
+            { label: 'Windmill', world: [110, 0, 104.5], area: 'region_d31z01' },
         ]);
     });
 

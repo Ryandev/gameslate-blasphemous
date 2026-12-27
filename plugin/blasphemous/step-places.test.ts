@@ -34,7 +34,7 @@ import { readWorld } from './world.js';
  * two screens high.
  */
 const [ROAD, FIRST_FIGHTS, CLIMB] = ['D01Z01S07', 'D07Z01S02', 'D07Z01S03'];
-const [TOMB, HER_ROOM] = ['D02Z01S08', 'D04Z03S02'];
+const [TOMB, HER_ROOM, CAVE] = ['D02Z01S08', 'D04Z03S02', 'D02Z01S04'];
 const [OFF_MAP, DOOR_TO_IT] = ['D03BZ01S01', 'D03Z03S15'];
 const MAIN = ARENAS.filter(a => a.boss.isMain);
 const LIFT = 'D09Z01S06';
@@ -46,7 +46,9 @@ const cells: FakeCell[] = [
     { column: 42, row: 9, room: CLIMB, world: [5040, 0, 20, 11] },
     { column: 40, row: 10, room: CLIMB, world: [5000, 11, 20, 11] },
     { column: 42, row: 10, room: CLIMB, world: [5040, 11, 20, 11] },
-    { column: 50, row: 9, room: TOMB, world: [6000, 0, 20, 11] },
+    /* where the game has it: the wall's pin asks for that very cell */
+    { column: 38, row: 43, room: TOMB, world: [6000, 0, 20, 11] },
+    { column: 39, row: 45, room: CAVE, world: [6100, 0, 20, 11] },
     { column: 60, row: 9, room: HER_ROOM, world: [7000, 0, 20, 11] },
 ];
 /* whatever the pack looks for in a room has to be in it: the fight first, then the rest beside it */
@@ -61,6 +63,7 @@ const logicOf = (room: string, i: number): FakeThing[] => [
 const rooms: Record<string, Room> = {
     [CLIMB]: [[], objectsIn(CLIMB).map((name, n): FakeThing => ({ at: [5003 + n * 3, 2], name }))],
     [TOMB]: [[], [{ at: [6004, 3], name: 'ACT_Offering' }]],
+    [CAVE]: [[], [{ at: [6100, 3], name: 'GEO_DestroyableBlock (32x128)' }]],
     [HER_ROOM]: [[], [{ at: [7004, 3], name: 'FourthVisage' }]],
     [OFF_MAP]: [[], [{ at: [3, 0], name: 'BossFight' }, { at: [0, 0], components: [door('Up', DOOR_TO_IT, 'Down')] }]],
 };
@@ -213,12 +216,23 @@ describe('each step on the Map (BLAS-47)', () => {
             return [evaluate(need(pin.hiddenWhen, 'always there'), now), pin.collectedBy && evaluate(pin.collectedBy, now)];
         };
 
-        it('is the tomb, once the bead before it is found or its room is, and ticked by the prayer', () => {
-            expect(tomb.world).toEqual([50 * 20 + 4, 0, 102]);
-            expect(then(tomb, [])).toEqual(['met', 'unmet']);
-            expect(then(tomb, ['RB10_OWNED'])).toEqual(['unmet', 'unmet']);
+        it('is the tomb, once its room is on the map, and ticked by the prayer', () => {
+            expect(tomb.world).toEqual([38 * 20 + 4, 0, 43 * 11 + 3]);
+            /* the map draws no room there before: a pin would stand in nothing */
+            expect(then(tomb, ['RB10_OWNED'])).toEqual(['met', 'unmet']);
             expect(then(tomb, [], [TOMB])).toEqual(['unmet', 'unmet']);
-            expect(then(tomb, ['RB10_OWNED', 'PR04_OWNED'])).toEqual(['unmet', 'met']);
+            expect(then(tomb, ['RB10_OWNED', 'PR04_OWNED'], [TOMB])).toEqual(['unmet', 'met']);
+        });
+
+        it('is told by the wall on the way until then, from when he has gone there (BLAS-59)', () => {
+            const wall = pinOf('scene_tomb_wall');
+            expect(wall.world).toEqual([39 * 20, 0, 45 * 11 + 3]);
+            expect(then(wall, [])[0]).toBe('met');
+            expect(then(wall, ['GEMINO_CAVE'])[0]).toBe('unmet');
+            expect(then(wall, ['RB10_OWNED'])[0]).toBe('unmet');
+            expect(then(wall, ['RB10_OWNED'], [TOMB])[0]).toBe('met');
+            /* he was left too long, and the wall stays shut */
+            expect(then(wall, ['RB10_OWNED', 'GEMINO_TREE_ENDING'])[0]).toBe('met');
         });
 
         it('is the golden face, once the key to her door is given or her room is found', () => {

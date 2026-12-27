@@ -235,7 +235,11 @@ describe('where to go next (BLAS-46)', () => {
     });
 
     it('says the region of each fight', () => {
-        const regionOf = (where: string) => where.replace(/^(The |Behind a door at the bottom of )/, '');
+        /* her page calls the region something else, as its name has hers in it */
+        const regionOf = (where: string) =>
+            where === 'The convent at the top of the peaks'
+                ? 'Convent of Our Lady of the Charred Visage'
+                : where.replace(/^(The |Behind a door at the bottom of )/, '');
         const fights = Object.entries(BOSS_TEXT).flatMap(([id, { where }]) => {
             const found = STEPS.find(s => `boss_${s.id.slice('step_'.length)}` === id);
             return found ? [{ said: `${found.title} ${found.text}`, region: regionOf(where) }] : [];

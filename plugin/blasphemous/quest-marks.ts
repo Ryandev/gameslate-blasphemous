@@ -28,6 +28,9 @@ export const QUEST = {
     joined: mark('joined', 'CLEOFAS_JOINED_ORDER', 'D01BZ04S01'),
     /** the bridge's guard, let by without a fight, has given the wooden key */
     key: mark('key', 'ESDRAS_KEY_REWARD', 'D17Z01S15'),
+    /* he had the oil in time, and went to the cave; or he was left too long, and is part of the tree */
+    cave: mark('cave', 'GEMINO_CAVE', 'D02Z01S01'),
+    tree: mark('tree', 'GEMINO_TREE_ENDING', 'D02Z01S01'),
     knots: mark('knots', 'JAILED_QUEST_COMPLETED', 'D17Z01S09'),
     /* the horn was played there, and a tomb rose */
     horn1: mark('horn_1', 'SANTOS_AMANECIDA_LOCATION1_ACTIVATED', 'D20Z01S05'),

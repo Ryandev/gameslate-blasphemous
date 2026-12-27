@@ -8,6 +8,7 @@ import {
 } from '@gameslate/sdk';
 import { need } from '../unity/need.js';
 import type { Point } from '../unity/scene.js';
+import { regionPlaceId } from './areas.js';
 import { CELL_HEIGHT, CELL_WIDTH, type Rect } from './cell-map.js';
 import { isPlaceCovered } from './covered.js';
 import { LOCATION_ID } from './game-id.js';
@@ -152,7 +153,7 @@ export const zoneNumber = (zone: string): number =>
     Number(zone.slice(1, 3)) * 100 + Number(zone.slice(4, 6));
 
 /* over the region's cell nearest its middle: the middle itself can fall outside it */
-function placeName({ name, rooms }: Region): PlaceName {
+function placeName({ name, zone, rooms }: Region): PlaceName {
     const middles = rooms.flatMap(r =>
         r.slots.map((s): Point => [s.to.x + CELL_WIDTH / 2, s.to.y + CELL_HEIGHT / 2]),
     );
@@ -160,7 +161,7 @@ function placeName({ name, rooms }: Region): PlaceName {
     const [x, y] = [mean(0), mean(1)];
     const far = (m: Point) => Math.hypot(m[0] - x, m[1] - y);
     const nearest = [...middles].sort((a, b) => far(a) - far(b))[0];
-    return { label: name, world: toWorld(need(nearest, `${name} has no cells`)) };
+    return { label: name, world: toWorld(need(nearest, `${name} has no cells`)), area: regionPlaceId(zone) };
 }
 
 interface MapPart {

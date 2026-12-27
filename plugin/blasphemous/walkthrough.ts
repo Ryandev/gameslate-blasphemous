@@ -61,9 +61,11 @@ const step = (
     ...(ABOUT[id] ? { shows: ABOUT[id] } : {}),
     ...(revealWhen ? { revealWhen } : {}),
 });
+/* the fight's own page opens with it (manual.ts) */
+const HOW_TO_WIN = 'Once the fight is on, Bosses in Reference says how to win it.';
 /** `later`: what can only be so once this fight is behind the player. */
 const fight = (boss: StepName, title: string, text: string, later: readonly Condition[]): Step =>
-    step(boss, title, text, { any: [beaten(boss), ...later] });
+    step(boss, title, `${text} ${HOW_TO_WIN}`, { any: [beaten(boss), ...later] });
 
 const chapter = (id: string, title: string, steps: Step[]) => ({ id: `way_${id}`, title, locationId: LOCATION_ID, steps });
 

@@ -1,11 +1,12 @@
 import type { Catalogue, Condition } from '@gameslate/sdk';
 import { arenaOf } from './bosses.js';
+import { isPlaceCovered, isThingCovered } from './covered.js';
 import { CHERUB_COUNTER } from './cherubs.js';
 import { foundFlag } from './found-flag.js';
 import { LOCATION_ID } from './game-id.js';
 import { metFlag, standOf } from './people.js';
 import { QUEST, type Gift } from './quest-marks.js';
-import { SCENES } from './step-places.js';
+import { SCENES, TOMB_CELL } from './step-places.js';
 import { PAST_THE_LAST_GUARD, STORY } from './story.js';
 
 /*
@@ -30,6 +31,9 @@ const both = (one: Condition, other: Condition): Condition => ({ all: [one, othe
 const not = (of: Condition): Condition => ({ not: of });
 const met = (person: string): Condition => flag(metFlag(person));
 const beaten = (boss: string): Condition => flag(`boss_${boss}`);
+/* A row that takes another's place asks a covered bit, which is there while nothing can be read: of the two, one
+ * always is. */
+const isWon = (boss: string): Condition => not(isThingCovered(`boss_${boss}`));
 
 const to = (pinId: string, when?: Condition): Pins[number] => ({
     pinId,
@@ -56,7 +60,15 @@ const DOOR_OPENS = any(flag(QUEST.key.id), met('fourth_visage'), has('HE201'));
 /* either eye can be won before the face that lost it is found */
 const EYES_KNOWN = any(met('fourth_visage'), beaten('isidora'), beaten('sierpes'), has('HE201'));
 /* the guard counts as beaten too when he lets the player by; only then is he in the chapel afterwards */
-const KEY_LOST = both(beaten('esdras'), not(any(flag(STORY.chapel.id), DOOR_OPENS)));
+const KEY_LOST = both(isWon('esdras'), both(EYES_KNOWN, not(any(flag(STORY.chapel.id), DOOR_OPENS))));
+const HEART_LOST = both(isWon('crisanta'), both(EYES_KNOWN, not(any(KEY_LOST, has('HE201')))));
+
+/* How it went with Gemino: he had the oil and is gone from the tree, or he was left too long. A row each, as
+ * what one says would be wrong in the others. */
+const HE_IS_LOST = not(isThingCovered(QUEST.tree.id));
+const HE_LEFT = both(isThingCovered(QUEST.tree.id), any(not(isThingCovered(QUEST.cave.id)), not(isThingCovered('RB10'))));
+const HE_WAITS = { all: [QUEST.tree.id, QUEST.cave.id, 'RB10'].map(isThingCovered) };
+const TOMB_SEEN = not(isPlaceCovered(TOMB_CELL));
 
 const freed = (gte: number): Condition => ({ counter: CHERUB_COUNTER.id, gte });
 const FIRST_GIFT = 20;
@@ -70,6 +82,16 @@ const HORNS = [
 ] as const;
 
 type Quest = Omit<Mission, 'group' | 'section'>;
+
+const GEMINO = { title: 'Gemino’s last wish', done: has('PR04'), revealWhen: met('gemino') };
+/* it can go wrong in two ways, and the row says which */
+const EYES = {
+    title: 'Two golden eyes',
+    where: 'A hidden door in the Library of the Negated Words, which its keeper opens for a wooden key',
+    done: has('HE201'),
+    revealWhen: EYES_KNOWN,
+};
+const AGAIN = 'It is over for this pilgrimage; the next, after an ending, is another chance.';
 
 const FOR_PEOPLE: readonly Quest[] = [
     {
@@ -103,19 +125,40 @@ const FOR_PEOPLE: readonly Quest[] = [
         pins: [person('lvdovico_D01Z02S03')],
     },
     {
+        ...GEMINO,
         id: 'quest_gemino',
-        title: 'Gemino’s last wish',
         where: 'Where Olive Trees Wither',
         needsText: 'The thimble he gives you, filled with hot oil from the cup past the boss of the convent on the peaks',
         reward: 'A rosary bead, then a prayer',
-        detail: 'Go before you fight the next boss: after it he is past saving. Too late? The bead and the flowers are still there, but you need the relic for deadly falls to get into the tomb.',
-        done: has('PR04'),
-        revealWhen: met('gemino'),
+        detail: 'Bring the oil straight back. Beat any other boss first, and he is past saving.',
+        when: HE_WAITS,
+        pins: [person('gemino_D02Z01S01')],
+    },
+    {
+        ...GEMINO,
+        id: 'quest_gemino_left',
+        where: 'A cave west of his tree',
+        reward: 'A prayer',
+        when: HE_LEFT,
         steps: [
-            { id: 'oil', label: 'Bring him the oil. The next time you pass, there is a bead by his tree', done: any(has('RB10'), has('PR04')) },
-            { id: 'tomb', label: 'Lay his dried flowers in a tomb: west of the tree is a cave, and its last wall breaks', done: has('PR04') },
+            { id: 'bead', label: 'Take the rosary bead by his tree', done: any(has('RB10'), has('PR04')) },
+            { id: 'tomb', label: 'Lay his dried flowers in a tomb: he has them in the cave, and its last wall breaks', done: has('PR04') },
         ],
-        pins: [person('gemino_D02Z01S01', not(has('RB10'))), to(SCENES.tomb, has('RB10'))],
+        pins: [to(SCENES.tomb, TOMB_SEEN), to(SCENES.tombWall)],
+    },
+    {
+        ...GEMINO,
+        id: 'quest_gemino_lost',
+        where: 'His tree, then a tomb under the cave west of it',
+        needsText: 'The relic that lets you live through a deadly fall, to get into the tomb',
+        reward: 'A rosary bead and a prayer',
+        detail: 'The oil came too late for him, but what he leaves is still yours.',
+        when: HE_IS_LOST,
+        steps: [
+            { id: 'bead', label: 'Take the rosary bead and the dried flowers at the foot of his tree', done: any(has('RB10'), has('PR04')) },
+            { id: 'tomb', label: 'Drop into the pit west of the tree, and lay the flowers in the tomb at its far end', done: has('PR04') },
+        ],
+        pins: [to(SCENES.tomb, TOMB_SEEN)],
     },
     {
         id: 'quest_redento',
@@ -216,16 +259,12 @@ const FOR_PEOPLE: readonly Quest[] = [
         pins: [person('miriam_D04Z04S02', not(flag(QUEST.portal.id))), person('miriam_D04Z04S01')],
     },
     {
+        ...EYES,
         id: 'quest_eyes',
-        title: 'Two golden eyes',
-        where: 'A hidden door in the Library of the Negated Words, which its keeper opens for a wooden key',
+        when: not(any(KEY_LOST, HEART_LOST)),
         needsText: 'Both eyes: one under the Ossuary in Albero, whose keeper opens the way for thirty bones; one in Mourning and Havoc, past the Echoes of Salt',
         reward: 'The sword heart that leads to another ending',
         detail: 'The guard of the bridge to the Mother of Mothers has the key, and gives it only if you never fought him: he lets you by if you carry the scapular from The Resting Place of the Sister. Beat him instead, and the door stays shut for this pilgrimage. Wear the heart when you fight the last guard of the Archcathedral Rooftops: once that fight is won it is too late.',
-        done: has('HE201'),
-        /* only of a row already open: the app shows one that failed, whatever holds it back */
-        failed: both(EYES_KNOWN, any(KEY_LOST, beaten('crisanta'))),
-        revealWhen: EYES_KNOWN,
         steps: [
             { id: 'bones', label: 'Win the eye under the Ossuary', done: any(beaten('isidora'), has('HE201')) },
             { id: 'sea', label: 'Win the eye in Mourning and Havoc', done: any(beaten('sierpes'), has('HE201')) },
@@ -238,6 +277,20 @@ const FOR_PEOPLE: readonly Quest[] = [
             person('esdras_D17Z01S15', both(flag(STORY.chapel.id), not(DOOR_OPENS))),
             person('fourth_visage_D04Z03S02', DOOR_OPENS),
         ],
+    },
+    {
+        ...EYES,
+        id: 'quest_eyes_no_key',
+        detail: `The door will stay shut: you fought the guard of the bridge to the Mother of Mothers, and he gives the key only to someone he let by. ${AGAIN}`,
+        failed: KEY_LOST,
+        when: KEY_LOST,
+    },
+    {
+        ...EYES,
+        id: 'quest_eyes_no_heart',
+        detail: `The sword heart was for the fight with the last guard of the Archcathedral Rooftops, and you have won that without it. ${AGAIN}`,
+        failed: HEART_LOST,
+        when: HEART_LOST,
     },
     {
         id: 'quest_jibrael',
