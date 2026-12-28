@@ -3,7 +3,7 @@
   "version": "0.3.0",
   "private": true,
   "type": "module",
-  "license": "MIT",
+  "license": "GPL-3.0-or-later",
   "packageManager": "yarn@4.14.1",
   "scripts": {
     "typecheck": "tsc --noEmit",

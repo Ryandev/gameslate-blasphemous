@@ -69,6 +69,13 @@ Players add the plugin in GameSlate's settings (the cog, "Add plugin") with
 `https://github.com/Ryandev/gameslate-blasphemous/releases/latest/download/manifest.json`, and GameSlate
 checks that URL for updates.
 
+## Licence
+
+This plugin is free software under the GNU General Public License, version 3 or later (`LICENSE`).
+Releases up to 0.3.0 stay under the MIT licence they came with. GameSlate itself is under the same
+licence, with an added permission that lets a plugin carry any licence
+([PLUGIN-EXCEPTION.md](https://github.com/Ryandev/gameslate/blob/main/PLUGIN-EXCEPTION.md)).
+
 ## Disclaimer
 
 GameSlate is an unofficial, free, open source project. It is not made, endorsed or sponsored by, or
