@@ -237,8 +237,11 @@ export const source: GamePlugin = {
     capabilities: ['map_2d', 'location', 'inventory', 'stats'],
     supportedBuildIds: new Map([
         ['c25a070b81b5c2cfe297457cf768cd9f8ee1862e', { region: 'Steam, Linux' }],
+        /* Unity's own player program, the same in many games: the manifest's code sha1 says it is this */
+        ['8ef8e2a93af6344fabadd29405218f32', { region: 'Steam, Windows (through Proton)' }],
     ]),
-    executableHints: ['Blasphemous.x86_64'],
+    /* any other build of either is named to the player as one that isn't supported */
+    executableHints: ['Blasphemous.x86_64', 'Blasphemous.exe'],
     createSession: memory => {
         const read = reader(memory);
         return {

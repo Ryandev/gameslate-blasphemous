@@ -5,6 +5,9 @@ builds:
   - id: 'c25a070b81b5c2cfe297457cf768cd9f8ee1862e'
     label: Steam, native Linux
     verification: unit_only
+  - id: '8ef8e2a93af6344fabadd29405218f32'
+    label: Steam, Windows, through Proton on Linux
+    verification: unit_only
 map:
   status: partial
   assetSource: local_files
@@ -64,7 +67,14 @@ panels:
 
 ## Builds & Asset Extraction
 
-The Steam version for Linux (build `c25a070b…`, Unity 2017.4.40f1). The maps, the pictures and most
+Two versions work, both Steam's 4.0.67 (Unity 2017.4.40f1), on Linux:
+
+- the native Linux one (build `c25a070b…`);
+- the Windows one run through Proton (build `8ef8e2a9…`), as when Proton is picked in the game's Compatibility
+  settings. It needs a GameSlate that knows its Mono and its Unity (core MONO-30, MONO-31).
+
+Changing from one to the other asks for no new build of the maps: everything built came out the same from both
+versions' files. The maps, the pictures and most
 names (all but the enemies') are built on the player's PC from their own
 `Blasphemous_Data/data.unity3d`, with the cog's build button:
 
@@ -305,10 +315,11 @@ what I've found" hides them until they're marked done.
   there too, and starting the game counts as playing it.
 - **Can be wrong:** an enemy killed in a version of the game from before these counts stays unnamed until
   the next kill of any that is counted, when the game brings the old save up to date.
-- **Not supported:** another version of the game than the one listed: GameSlate reads only the game
-  code this was checked on. When GameSlate can't read the running game's Mono, the map still opens
+- **Not supported:** another version of the game than the two listed: GameSlate reads only the game
+  code this was checked on, and says so when it finds another. When GameSlate can't read the running game's Mono, the map still opens
   with no arrow, and only the plugin's log says why.
-- **Not supported:** the Windows version (also through Proton) and Blasphemous 2. Names are in
+- **Not supported:** the game on Windows itself (its Windows version is read through Proton on Linux only), and
+  Blasphemous 2. Names are in
   English only.
 
 ## Verification
@@ -356,6 +367,13 @@ what I've found" hides them until they're marked done.
 - Where the engine has an enemy was compared once with the running game (2026-12-25): the flying thing that carries
   the first room's Child of Moonlight circled close round the point the game's files make it at. No walking
   enemy has been compared yet.
+- **The Windows version through Proton** (2026-12-29), a copy with no Steam and no network, in a new game played by
+  recipe on the gaming PC and held against its own screen: the arrow, its facing and its height through the first four rooms,
+  health, fervour and flasks as they rose and fell, a rest at a Prie Dieu, a save loaded again, cells of the map
+  coming in room by room, and the first boss: the mark moving with each jump, its name and its bar down to a tenth, and that the
+  fight had begun. **Not seen there:** an item picked up, Tears, a boss beaten, an ordinary enemy, or anything past the first boss.
+- All 384 maps, pictures, lists and notes built from the Windows version's file are the same as from the Linux one's,
+  `files.test.ts` passes on both, and the two versions' game code differs in one line of text (2026-12-29).
 - **To check the enemies in play** (five minutes): walk into a room with a Flagellant or another that walks on the
   ground. A mark stands where it does and moves with it, named "Enemy" unless you've killed one. Hit it once without
   killing it: a bar under the mark drops. Kill it: the mark goes, and the next of its kind has its name. Then one that

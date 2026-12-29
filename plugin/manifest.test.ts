@@ -12,7 +12,7 @@ const manifest = z
     .object({
         name: z.string(),
         version: z.string(),
-        games: z.array(z.object({ id: z.string(), inputs: z.array(z.unknown()).default([]) })),
+        games: z.array(z.object({ id: z.string(), inputs: z.array(z.unknown()).default([]), builds: z.array(z.object({ name: z.string(), gameCodeSha1: z.array(z.string()) })) })),
     })
     .parse(JSON.parse(fs.readFileSync(new URL('./manifest.json', import.meta.url), 'utf8')));
 const pkg = z
@@ -29,6 +29,14 @@ describe('plugin manifest', () => {
     it('is named as the player knows it', () => {
         expect(manifest.name).not.toMatch(/[()[\]{}]/);
         expect(manifest.name.split(/\s+/).filter(w => ABBREVIATION.test(w))).toEqual([]);
+    });
+
+    /* a Unity game's program is the same in many games: it is this one, and this version, by its code */
+    it('BLAS-60, BLAS-61: a version is known by its own game code, each by another', () => {
+        const codes = manifest.games.flatMap(g => g.builds.map(b => b.gameCodeSha1));
+        expect(codes).toHaveLength(2);
+        expect(codes.every(of => of.length === 1)).toBe(true);
+        expect(new Set(codes.flat()).size).toBe(2);
     });
 
     /* the release checks the tag against both, but only once the tag is pushed */

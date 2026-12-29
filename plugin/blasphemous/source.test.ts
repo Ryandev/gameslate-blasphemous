@@ -82,6 +82,18 @@ it.each([PLACE_QUERY, FOUND_QUERY, OPENED_QUERY, LEVERS_QUERY])('asks the core f
     expect(MonoQuerySchema.safeParse(query).success).toBe(true);
 });
 
+/* the ids the two versions carry: their programs' own, and their game code's sha1 in the manifest */
+const LINUX = 'c25a070b81b5c2cfe297457cf768cd9f8ee1862e';
+const WINDOWS = '8ef8e2a93af6344fabadd29405218f32';
+
+describe('the versions it reads (BLAS-60, BLAS-61)', () => {
+    it('are the Linux one and the Windows one, by their programs', () => {
+        expect([...source.supportedBuildIds.keys()]).toEqual([LINUX, WINDOWS]);
+        /* any other of either is named to the player, by its program's name */
+        expect(source.executableHints).toEqual(['Blasphemous.x86_64', 'Blasphemous.exe']);
+    });
+});
+
 describe('before the game can be read (BLAS-09)', () => {
     it.each<[string, MonoAnswer]>([
         ['its Mono is still starting', { kind: 'waiting', for: ['x'] }],

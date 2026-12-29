@@ -52,6 +52,10 @@ which showed the arrow, the explored cells and a Child of Moonlight; the rest of
 - **BLAS-09** The game running through GameSlate opens its map. While the game can't be read (it is
   still starting, or its Mono is one GameSlate doesn't know) the app claims nothing about where the
   player is or what they have found.
+- **BLAS-60** Steam's Linux version and its Windows one, run through Proton on Linux, are both read, each known by its
+  program and its own game code. Everything built from the player's files is the same for both (the maintainer, 2026-12-29).
+- **BLAS-61** Another version of either is named to the player as one that isn't supported, never left unsaid
+  (the maintainer, 2026-12-29).
 - **BLAS-10** In play, an arrow on the map stands where the player stands, points the way they face,
   and opens their region's map.
 - **BLAS-11** No place is shown when there is none to trust: nobody plays, the room isn't on the
