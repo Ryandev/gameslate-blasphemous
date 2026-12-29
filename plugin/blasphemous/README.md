@@ -380,7 +380,8 @@ what I've found" hides them until they're marked done.
   floats or is fixed to a wall: its mark stands where you see it. A ghost, or one that crawls out of the ground, has a mark
   while you can see it and none while you can't. Then a boss
   from the list above: its name and bar come as the game's own do, drop with them, and go when it dies.
-- **Unproved in play:** the live enemies, whether one is marked just while it can be seen, and the bosses' bar; the pins of items that tick themselves, guilt, what is carried, the bosses, the enemies, and the people and the story opening in Reference. They pass on
+- **Unproved in play:** the live enemies but for the first boss, whether one is marked just while it can be seen, and the other
+  bosses' bars (the first's was seen, above); the pins of items that tick themselves, guilt, what is carried, the bosses' pins and the enemies' names, and the people and the story opening in Reference. They pass on
   a made-up game (`source.test.ts`), and on a test program running the game's own Mono with objects
   of known values (2026-12-23; the arrow, cells and pins only), but nobody has held them against the game's own screen yet. Released all the same: a value that can't be read is
   left out. `docs/probe.md` is a check of the arrow and the cells against the map's own file.
