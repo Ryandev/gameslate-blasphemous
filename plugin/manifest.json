@@ -4,7 +4,7 @@
   "author": "Ryandev",
   "version": "0.3.2",
   "sdkApi": 5,
-  "minSdk": "0.48.0",
+  "minSdk": "0.54.0",
   "credits": [],
   "games": [
     {
