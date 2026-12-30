@@ -4,7 +4,7 @@ import {
     findNextStep,
     type Catalogue,
     type GameState,
-} from '@gameslate/sdk';
+} from '@mabelguide/sdk';
 import { BOSSES } from './bosses.js';
 import { CHERUB_COUNTER } from './cherubs.js';
 import { BOSS_TEXT, LAST_BOSSES } from './manual-text.js';
@@ -83,6 +83,6 @@ export function describeSave(state: GameState, catalogue: Catalogue): string[] {
             : []),
         ...behind(state),
         ...ahead(state, catalogue),
-        'items are listed by GameSlate’s own numbers, not the game’s names: never guess which item a number is',
+        'items are listed by Mabel’s own numbers, not the game’s names: never guess which item a number is',
     ];
 }

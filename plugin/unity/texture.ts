@@ -1,4 +1,4 @@
-import { guard } from '@gameslate/sdk';
+import { guard } from '@mabelguide/sdk';
 import type { FoundObject } from './game-files.js';
 
 /** A picture's texture, read as plain RGBA. */

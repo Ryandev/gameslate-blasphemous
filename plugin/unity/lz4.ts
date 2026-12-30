@@ -1,4 +1,4 @@
-import { guard } from '@gameslate/sdk';
+import { guard } from '@mabelguide/sdk';
 
 /*
  * LZ4 block decompression, written from the published block format: a token's high nibble is the

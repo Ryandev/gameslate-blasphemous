@@ -1,5 +1,5 @@
-import { getMonoStatic, type EnemyActor, type MonoFound, type MonoQuery } from '@gameslate/sdk';
-import type { GameMemory } from '@gameslate/sdk/plugin';
+import { getMonoStatic, type EnemyActor, type MonoFound, type MonoQuery } from '@mabelguide/sdk';
+import type { GameMemory } from '@mabelguide/sdk/plugin';
 import { LIST, LIST_CLASS, NO_OBJECT, Objects, Unread } from '../unity/objects.js';
 import { need } from '../unity/need.js';
 import { finished, type Look } from '../unity/steady.js';

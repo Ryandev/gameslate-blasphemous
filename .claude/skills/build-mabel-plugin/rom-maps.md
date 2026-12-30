@@ -2,7 +2,7 @@
 
 Read before you decode a ROM or disc: its tables, packed data, collision, textures.
 
-### Maps from a ROM (Mario Kart 64 in gameslate-n64 is the worked example)
+### Maps from a ROM (Mario Kart 64 in mabelguide-n64 is the worked example)
 
 1. **Follow the game's own load path** in the decomp: the table that names each level's data
    (`gCourseTable`), how each segment is stored (MIO0, raw), how it's unpacked
@@ -15,7 +15,7 @@ Read before you decode a ROM or disc: its tables, packed data, collision, textur
    vertices flagged "no collision"), keep floors facing up by winding, and colour by surface type.
    Shade by height and draw higher floors later so bridges sit over roads. Clip water and other
    wide surfaces to the ground's frame before rastering: a sea running far past a stage fills
-   millions of cells of a grid sized to the stage (gameslate-dreamcast's `clipToExtent`). Keep
+   millions of cells of a grid sized to the stage (mabelguide-dreamcast's `clipToExtent`). Keep
    the ground's shades off blue so blue still means water, keep the player marker's white edge at
    3:1 on every shade (test it), draw one bright line at the ground's outer edge and quiet ones
    between heights, and merge pieces of a height band smaller than a few pixels into the band
@@ -38,16 +38,16 @@ Read before you decode a ROM or disc: its tables, packed data, collision, textur
    of the act's land under
    them, bar jumps. The README names the runs, never the positions or counts traced
    (`data-licensing.md`). Check the heading against movement in all four directions: a swapped or
-   mirrored axis agrees in some of them (gameslate-ps1, 2026-12-23).
+   mirrored axis agrees in some of them (mabelguide-ps1, 2026-12-23).
 6. **Look at it.** Render the SVGs (`rsvg-convert -w 500 map.svg -o map.png`) and compare with
    the game's own minimap.
 7. **A game needs a registry entry** (`plugin/registry/games/<id>/manifest.json`: title,
    capabilities with `map_2d`, difficulties, item names; locations empty) before the web app shows
-   extracted maps. Doom's (gameslate-idtech1) is the pattern; gameslate-n64's
+   extracted maps. Doom's (mabelguide-idtech1) is the pattern; mabelguide-n64's
    `tools/registry-specs.ts` writes its games' entries from the plugin's own data, and a test fails
    when the committed files drift from it. Where the pack's places are known up front, list every
    one under `locations` by name. Without the manifest the app says "Couldn't load this game's map
-   data" while every test passes, so look at the real app (gameslate-ps3, 2026-12-23). See
+   data" while every test passes, so look at the real app (mabelguide-ps3, 2026-12-23). See
    "Registry data" below.
 8. **No mesh traced? Map what the game itself navigates by.** Wave Race 64's course meshes sit in
    unsplit MIO0 blobs, but its buoy and AI node lists are plain 8-byte records (x, z, type,
@@ -111,7 +111,7 @@ Read before you decode a ROM or disc: its tables, packed data, collision, textur
    ground, and give each candidate cut a minimum worth: refuse one that separates too little to
    earn a floor button, or costs more than it separates. Before picking the floor by the game's
    area value, check whether it changes at a seam walked on foot. A drawing test needs three floors:
-   with two, "the others" is one (gameslate-ps3, gameslate-dreamcast, 2026-12-23).
+   with two, "the others" is one (mabelguide-ps3, mabelguide-dreamcast, 2026-12-23).
 15. **Compressed files need the game's decompressor in the sandbox.** There is no zlib there:
    GoldenEye's files are 0x1172 + raw DEFLATE, so `plugin/inflate.ts` is a small DEFLATE port
    tested against node's zlib (stored, fixed, dynamic). The tables naming the files can sit in a
@@ -175,7 +175,7 @@ Read before you decode a ROM or disc: its tables, packed data, collision, textur
    pitched planks. Before saying a map has a floor somewhere else, look at the screen: LoD's final
    arena is a black void, and its 44-node lead was the boss's jointed body.
 18. **Icons from a ROM, placed by a port's layouts (Ocarina of Time, Majora's Mask in
-   gameslate-shipofharkinian).** When a PC port's extractor lists each ROM file and texture (SoH's
+   mabelguide-shipofharkinian).** When a PC port's extractor lists each ROM file and texture (SoH's
    and 2Ship's `filelists/*.txt` and texture XMLs: file, offset, format, size), pin the port's
    source as a `downloads` entry and read those layouts on the player's PC: no offset is copied
    into the plugin. The cartridge's file table is found by its first entry (`0, 0x1060, 0, 0`) in
@@ -187,7 +187,7 @@ Read before you decode a ROM or disc: its tables, packed data, collision, textur
    it before committing; it caught that bug, and it shows a wrong offset at once. An icon ref
    that names its file (`object_mag/gX`) is checked against where the layout places it. A source
    that builds only icons must be a `partial` input location (§2), or a build from it drops maps.
-19. **Icons from a decomp's asset list (Super Mario 64 in gameslate-n64).** A decomp that
+19. **Icons from a decomp's asset list (Super Mario 64 in mabelguide-n64).** A decomp that
    extracts its textures from the ROM lists where each one sits, per version (n64decomp/sm64's
    `assets.json`: `[width, height, bytes, {us: [block start, offset inside the decompressed
    block]}]`), and its source names them (`bin/segment2.c`'s `texture_hud_char_star`). Few
@@ -199,7 +199,7 @@ Read before you decode a ROM or disc: its tables, packed data, collision, textur
    extractor builds. A list read in order (Paper Mario's `tools/splat_ext/icon.yaml`: each
    icon's format and size, back to back in one ROM block) gives offsets as sums of the sizes
    before each; check the total lands exactly on the block's end (`splat.yaml`'s next segment)
-   before trusting any of them. Decode with gameslate-n64's `plugin/n64-texture.ts` (RGBA16, CI4,
+   before trusting any of them. Decode with mabelguide-n64's `plugin/n64-texture.ts` (RGBA16, CI4,
    CI8). For HUD pictures, start from the HUD's own code (Banjo-Kazooie's `src/core2/fx/*score.c`
    names the asset each counter draws): the asset list's similar names (`SPRITE_LIVE_JIGGY`)
    were the collectibles as characters, with eyes. A greyscale sprite the game tints as it draws
@@ -422,7 +422,7 @@ Read before you decode a ROM or disc: its tables, packed data, collision, textur
 - **Pictures drawn from models.** Texture and drawing state carries over from one display list to
   the next. Compile the decomp's C as an oracle for texture unpacking. Lighten near-black items so
   they show on the app's navy. Test pictures with textures and colours that change down a face,
-  not only across it (gameslate-perfectdark, 2026-12-23). Points two bones share may be stored second
+  not only across it (mabelguide-perfectdark, 2026-12-23). Points two bones share may be stored second
   bone first, and the wrong order looks almost right: measure the gap at the joints (Chrono Cross,
   2026-12-24).
 - **A surface is see-through when its render mode blends, not when it uses the decal's depth mode.**
@@ -445,7 +445,7 @@ Read before you decode a ROM or disc: its tables, packed data, collision, textur
 - **Compare a change to the drawing in Render, Outline and Tilt, every layer, before calling it done.** A
   rule that gave Great Bay Temple its pipes in Render tore walls in four places in Tilt, whose mesh keeps
   more than the picture does. A made-up scene for such a rule has water in it: a pool was lost and the
-  tests passed (gameslate-shipofharkinian, 2026-12-26).
+  tests passed (mabelguide-shipofharkinian, 2026-12-26).
 - **A cartridge can draw its own maps:** a small interpreter running the game's loading routines gives tiles, colours, doors and
   chests with no format decoded by hand. Keep it in the asset half: the live half has 3 s to load.
 - **One floor's rooms may be moved by different amounts** from where their numbers put them: he and every pin need the same move.

@@ -1,5 +1,5 @@
-import { readUnityPlaces, type MonoFound, type UnityPlace } from '@gameslate/sdk';
-import type { GameMemory } from '@gameslate/sdk/plugin';
+import { readUnityPlaces, type MonoFound, type UnityPlace } from '@mabelguide/sdk';
+import type { GameMemory } from '@mabelguide/sdk/plugin';
 import { need } from '../unity/need.js';
 import type { Point } from '../unity/scene.js';
 import { MOST_UNITS } from './running.js';

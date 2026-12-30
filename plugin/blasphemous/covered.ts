@@ -1,4 +1,4 @@
-import type { Condition } from '@gameslate/sdk';
+import type { Condition } from '@mabelguide/sdk';
 import { need } from '../unity/need.js';
 import { ARENAS, BOSSES } from './bosses.js';
 import { CHERUBS } from './cherubs.js';

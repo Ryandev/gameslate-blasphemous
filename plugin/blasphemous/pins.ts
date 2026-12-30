@@ -1,4 +1,4 @@
-import { guard, type Condition, type MapLandmark } from '@gameslate/sdk';
+import { guard, type Condition, type MapLandmark } from '@mabelguide/sdk';
 import { need } from '../unity/need.js';
 import type { Point } from '../unity/scene.js';
 import { CELL_WIDTH, isMapRoom, zoneOf } from './cell-map.js';

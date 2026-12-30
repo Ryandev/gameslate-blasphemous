@@ -1,9 +1,9 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { isValidAssetOutput } from '@gameslate/sdk';
-import { buildPlugin } from '@gameslate/sdk/build';
-import { AssetSandbox, InputSet, loadQuickJs, readPluginManifest } from '@gameslate/sdk/host';
+import { isValidAssetOutput } from '@mabelguide/sdk';
+import { buildPlugin } from '@mabelguide/sdk/build';
+import { AssetSandbox, InputSet, loadQuickJs, readPluginManifest } from '@mabelguide/sdk/host';
 import { expect, it } from 'vitest';
 import assets from './assets.js';
 import { ENEMIES, enemyKey } from './blasphemous/enemies.js';
@@ -12,7 +12,7 @@ import { withEnemies } from './blasphemous/world.fixtures.js';
 import { ByteWriter, fakeSerializedFile, inputOf } from './unity/archive.fixtures.js';
 
 /* Building the bundle and starting the sandbox ran past vitest's 5 s default under load in
- * gameslate-n64 (2026-12-06): this test gets room for its own work. */
+ * mabelguide-n64 (2026-12-06): this test gets room for its own work. */
 const BUILD_AND_SANDBOX_TIMEOUT_MS = 60_000;
 /*
  * A clock that never moves: this test isn't about the sandbox's time budgets, and on the real

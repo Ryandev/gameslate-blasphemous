@@ -1,4 +1,4 @@
-import type { Catalogue } from '@gameslate/sdk';
+import type { Catalogue } from '@mabelguide/sdk';
 import { CHERUB_COUNTER } from './cherubs.js';
 
 /** How the player is doing (vitals.ts): the two bars, and what the game counts beside them. */

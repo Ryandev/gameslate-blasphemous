@@ -1,4 +1,4 @@
-import { guard, type Condition } from '@gameslate/sdk';
+import { guard, type Condition } from '@mabelguide/sdk';
 import type { MapCell } from './cell-map.js';
 
 /*

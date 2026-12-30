@@ -1,5 +1,5 @@
-import type { EnemyActor, GameState, MonoFound, MonoQuery, Position3D } from '@gameslate/sdk';
-import type { GameMemory, GamePlugin } from '@gameslate/sdk/plugin';
+import type { EnemyActor, GameState, MonoFound, MonoQuery, Position3D } from '@mabelguide/sdk';
+import type { GameMemory, GamePlugin } from '@mabelguide/sdk/plugin';
 import { finished, Steady } from '../unity/steady.js';
 import { REACHED_SET, reachedSet } from './areas.js';
 import { zoneOf, type MapCell } from './cell-map.js';
@@ -26,7 +26,7 @@ import { Vitals, VITALS_QUERY, type VitalsNow } from './vitals.js';
 
 /*
  * Follows the running game (running.ts, found.ts, vitals.ts, opened.ts, foes.ts). While it can't be read, whether it is still starting or
- * its Mono is one GameSlate doesn't know, the map still opens and claims nothing.
+ * its Mono is one Mabel doesn't know, the map still opens and claims nothing.
  */
 
 /* A hidden place is held back until it is known to have been found: said even while nothing can be

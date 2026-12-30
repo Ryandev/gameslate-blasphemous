@@ -6,7 +6,7 @@ import {
     layoutSlotViews,
     readCounterView,
     type GameState,
-} from '@gameslate/sdk';
+} from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { need } from '../unity/need.js';
 import { bossLabels, BOSSES } from './bosses.js';

@@ -1,4 +1,4 @@
-import { evaluate, GameStateSchema, MonoQuerySchema, namesMatcher, unseenNames, type GameState } from '@gameslate/sdk';
+import { evaluate, GameStateSchema, MonoQuerySchema, namesMatcher, unseenNames, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { need } from '../unity/need.js';
 import { MOST_UNFINISHED } from '../unity/steady.js';

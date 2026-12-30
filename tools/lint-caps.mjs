@@ -6,7 +6,7 @@
  *   yarn lint:caps --update   lower the caps to the current counts; a folder with no cap gets one
  *
  * Only tracked files are linted (`git ls-files`): work in progress that isn't added yet doesn't
- * count, except the paths check-and-commit is committing (`GAMESLATE_COMMIT_PATHS`). A folder with no cap is capped at 0/0. Caps only go down: raising one is a hand edit
+ * count, except the paths check-and-commit is committing (`MABEL_COMMIT_PATHS`). A folder with no cap is capped at 0/0. Caps only go down: raising one is a hand edit
  * with a reason in the commit message. ESLint runs through its API, not its bin, so the script
  * works under Yarn's Plug'n'Play as under node_modules.
  */

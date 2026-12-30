@@ -1,4 +1,4 @@
-import type { Condition, Manual, ReferenceEntry, ReferenceSection } from '@gameslate/sdk';
+import type { Condition, Manual, ReferenceEntry, ReferenceSection } from '@mabelguide/sdk';
 import { need } from '../unity/need.js';
 import { ARENAS, BOSSES, foughtFlag } from './bosses.js';
 import {
@@ -208,7 +208,7 @@ export const MANUAL: readonly ReferenceSection[] = [
         id: 'endings',
         title: 'How It Ends',
         badge: '',
-        intro: 'GameSlate can tell only one of the endings from your save. The others are yours to reveal.',
+        intro: 'Mabel can tell only one of the endings from your save. The others are yours to reveal.',
         entries: ENDINGS.map(([id, when]) => told(`part_${id}`, STORY_TEXT[id], when)),
     },
 ];

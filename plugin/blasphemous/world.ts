@@ -1,4 +1,4 @@
-import { guard } from '@gameslate/sdk';
+import { guard } from '@mabelguide/sdk';
 import type { UnityGame } from '../unity/game-files.js';
 import { need } from '../unity/need.js';
 import { readCellMap, zoneOf } from './cell-map.js';

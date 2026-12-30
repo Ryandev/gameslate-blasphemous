@@ -5,7 +5,7 @@ import {
     spoilerView,
     walkthroughReach,
     type GameState,
-} from '@gameslate/sdk';
+} from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { need } from '../unity/need.js';
 import { BOSS_TEXT, LAST_BOSSES } from './manual-text.js';

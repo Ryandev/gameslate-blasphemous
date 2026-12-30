@@ -5,14 +5,14 @@ Read for a Unity or Mono game.
 **A Mono game (Unity):** Mono lists a class before its fields are laid out, so check a class is
 laid out before caching an offset from it. Pin the runtime library by hash. Never log text read from
 memory without checking its shape first. Walking a chain, count steps, not names
-(gameslate-blasphemous, 2026-12-23).
+(mabelguide-blasphemous, 2026-12-23).
 
 ## Pitfalls seen in real plugins: Unity and Mono
 
 - **A Unity game's files:** read offsets unsigned; a script index of -1 is a deleted script; a
   GameObject's first component is its Transform; climbable platforms can sit in the logic scene, not
   only the room's. Check whether rooms' coordinates overlap before choosing one seamless map, and
-  list every room scene and account for everything in it (gameslate-blasphemous, 2026-12-23).
+  list every room scene and account for everything in it (mabelguide-blasphemous, 2026-12-23).
 - **Spread a long look over polls.** Reading a map's thousand cells and the save's flags in one
   poll took 273 ms on a busy laptop, and the sandbox switches a plugin off over its time. Read about
   a hundred objects a poll, start again when the list changes part of the way through, and hold it
@@ -28,7 +28,7 @@ memory without checking its shape first. Walking a chain, count steps, not names
   about two seconds, then shows nothing and says why in the plugin's log; the others go on.
 - **A made-up memory needs bytes after each object, and gaps where there is nothing.** With neither,
   a text read too long, or one at the end of the heap, passes every test
-  (all gameslate-blasphemous, 2026-12-23, not yet checked in play).
+  (all mabelguide-blasphemous, 2026-12-23, not yet checked in play).
 - **When work is spread over polls, only a finished look may reset the failure count,** and the biggest
   query is tried on a slow clock too.
 - **For the enemies, look for a static list of living things** (Blasphemous's `Entity.livingEntities`:
@@ -38,7 +38,7 @@ memory without checking its shape first. Walking a chain, count steps, not names
   kind needs a sign that it's in sight (`seen`, sdk 0.34.0, or the game's own state), or it isn't sent.
 - **Send nothing new while a room loads.** The game makes a fresh player and gives back what they had
   last, so full health and no money showed for a moment: wait for its own "changing level" to end
-  (all gameslate-blasphemous, 2026-12-24 and 25).
+  (all mabelguide-blasphemous, 2026-12-24 and 25).
 - **Ask first whether the build is Windows or Linux:** the same Unity version lays its Mono structures out
   differently on each (most class fields sat 8 bytes further on in Hollow Knight's Windows build). The
   library's own small accessor functions, read with `objdump`, give most offsets, and the number of classes
@@ -95,7 +95,7 @@ memory without checking its shape first. Walking a chain, count steps, not names
   the stock player, the same file in many games.
 - **A test copy that starts but breaks may be your sandbox:** Blasphemous makes an empty `DLC` folder in its own data
   folder as it starts, and in a read-only one the new game was a black screen. Read the game's own log
-  (`output_log.txt`) for the first exception, not the last (all gameslate-blasphemous, 2026-12-29).
+  (`output_log.txt`) for the first exception, not the last (all mabelguide-blasphemous, 2026-12-29).
 - **Read a count from the field the game counts in, never a list's length.** Three grubs freed in one room are one
   entry on Hollow Knight's list, so "Free the grubs" could never end. A fixture keeps its lists as the game does.
 - **The game's own map says which save field reveals each mark.** A name learned on meeting is two pins with

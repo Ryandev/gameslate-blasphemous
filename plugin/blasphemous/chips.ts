@@ -1,4 +1,4 @@
-import type { Catalogue, Condition } from '@gameslate/sdk';
+import type { Catalogue, Condition } from '@mabelguide/sdk';
 import { CHERUB_COUNTER } from './cherubs.js';
 import { PAST_THE_LAST_GUARD, STORY } from './story.js';
 

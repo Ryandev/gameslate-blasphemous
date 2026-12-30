@@ -59,8 +59,8 @@ panels:
 
 1. **Build the maps once**: open the cog on the PC or a paired device, find Blasphemous under Plugins, tap Review
    files, then Allow and build. The outline comes first and the drawn rooms after it, a few regions at a time.
-2. **Start the game through GameSlate**, or nothing of your play is read: in Steam, set Blasphemous' launch options
-   to `~/.local/bin/gameslate run -- %command%`. The first time, GameSlate asks "Read
+2. **Start the game through Mabel**, or nothing of your play is read: in Steam, set Blasphemous' launch options
+   to `~/.local/bin/mabel run -- %command%`. The first time, Mabel asks "Read
    Blasphemous?": answer Allow, on the PC or a paired device. The maps and Reference's backstory work without it.
 3. **After an update that adds places to the Map**, build the maps again from the cog: the pins of Main Quests
    and Reference's enemies are built with them, so until then neither is there.
@@ -71,7 +71,7 @@ Two versions work, both Steam's 4.0.67 (Unity 2017.4.40f1), on Linux:
 
 - the native Linux one (build `c25a070b…`);
 - the Windows one run through Proton (build `8ef8e2a9…`), as when Proton is picked in the game's Compatibility
-  settings. It needs a GameSlate that knows its Mono and its Unity (core MONO-30, MONO-31).
+  settings. It needs a Mabel that knows its Mono and its Unity (core MONO-30, MONO-31).
 
 Changing from one to the other asks for no new build of the maps: everything built came out the same from both
 versions' files. The maps, the pictures and most
@@ -166,7 +166,7 @@ our own words and written anew; none of the game's code is here.
   break. A way that has to be opened first has no pin until you've been on both sides of it.
 
 A pin ticks itself when you find the thing (**unproved in play** but for a Child of Moonlight), or can be marked done by hand. At
-the spoiler level "What's left, not what it is" items are named, as in every GameSlate game; "Only
+the spoiler level "What's left, not what it is" items are named, as in every Mabel game; "Only
 what I've found" hides them until they're marked done.
 
 ## Vitals, Inventory, Missions & Reference
@@ -195,7 +195,7 @@ what I've found" hides them until they're marked done.
   **Bosses**, each from when their fight begins, with their pictures and, for most, how to beat them; **Controls**, an Xbox or a PlayStation pad with what
   each button does; **How to play**; **Relics**, what each you have found does; **What opens the way**, what each kind of
   barrier needs and whether you have it; and, once the rooftops' last guard is behind you, **How it ends**. The endings
-  GameSlate can't tell stay "?" until you reveal them.
+  Mabel can't tell stay "?" until you reveal them.
 - **Chat** knows the region you are in, by the map; your health, fervour and counts; how far the story has got, whom you
   have met and beaten; and what Main Quests says is next, with the way to it (`facts.ts`). It offers to be asked what the
   save makes useful: which Humiliation first, how to lose your guilt, the way to the next place, how to get stronger, and what
@@ -232,7 +232,7 @@ what I've found" hides them until they're marked done.
 - **Not shown:** two that can't be killed (the drowned and the golden corpses): the game hides
   them where they lie, and their mark would give them away. In four rooms an enemy that waits in a hidden corner, and
   others of its kind there, show only once hurt.
-- **Not shown:** Tizona, which comes and goes unseen: no play has shown yet that what GameSlate reads says
+- **Not shown:** Tizona, which comes and goes unseen: no play has shown yet that what Mabel reads says
   when it is in sight. The few helpers a boss calls aren't either, and a Child of Moonlight has
   its pin.
 - **Not shown:** some kinds until they are in sight: Cimbalillo and Wraith while they are faded out, Restless Bones, Forgotten Wail and
@@ -269,7 +269,7 @@ what I've found" hides them until they're marked done.
   each as its fight begins and both by the flag, without a picture. The game takes the flag back when you go in to them again, and they close
   until you win or have done the climb.
 - **Not shown:** health as the row of drops one of the penitences makes of it; the bar is right.
-- **Can be wrong:** what the chat says of an item: it is told only GameSlate's number for each, since the names are in the
+- **Can be wrong:** what the chat says of an item: it is told only Mabel's number for each, since the names are in the
   lists built on your PC, and is asked not to guess.
 - **Can be wrong:** the card of an enemy you have killed names every region its kind waits in, also those you haven't been
   to: the app can't hold back one line of a card.
@@ -315,8 +315,8 @@ what I've found" hides them until they're marked done.
   there too, and starting the game counts as playing it.
 - **Can be wrong:** an enemy killed in a version of the game from before these counts stays unnamed until
   the next kill of any that is counted, when the game brings the old save up to date.
-- **Not supported:** another version of the game than the two listed: GameSlate reads only the game
-  code this was checked on, and says so when it finds another. When GameSlate can't read the running game's Mono, the map still opens
+- **Not supported:** another version of the game than the two listed: Mabel reads only the game
+  code this was checked on, and says so when it finds another. When Mabel can't read the running game's Mono, the map still opens
   with no arrow, and only the plugin's log says why.
 - **Not supported:** the game on Windows itself (its Windows version is read through Proton on Linux only), and
   Blasphemous 2. Names are in

@@ -1,5 +1,5 @@
-import { guard, type AssetDescriptor, type AssetOutput, type InputFile } from '@gameslate/sdk';
-import type { AssetExtractor } from '@gameslate/sdk/plugin';
+import { guard, type AssetDescriptor, type AssetOutput, type InputFile } from '@mabelguide/sdk';
+import type { AssetExtractor } from '@mabelguide/sdk/plugin';
 import { isUnityArchive } from '../unity/bundle.js';
 import { UnityGame } from '../unity/game-files.js';
 import { DATA_FILE, gameFileIn, readCellMap, zoneOf } from './cell-map.js';

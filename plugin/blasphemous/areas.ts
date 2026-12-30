@@ -1,4 +1,4 @@
-import { guard, type Condition } from '@gameslate/sdk';
+import { guard, type Condition } from '@mabelguide/sdk';
 import { setBits } from './explored.js';
 
 /* The regions of the game's map, by its own number for each: Reference's enemies are chosen by them. The

@@ -1,4 +1,4 @@
-import type { Catalogue, Condition } from '@gameslate/sdk';
+import type { Catalogue, Condition } from '@mabelguide/sdk';
 import { foundFlag } from './found-flag.js';
 import { PAST_THE_LAST_GUARD, STORY } from './story.js';
 import { LOCATION_ID } from './game-id.js';
@@ -201,7 +201,7 @@ export const WALKTHROUGH: Walkthrough = {
                 step(
                     'climb',
                     'Climb the mountain of ash',
-                    'From the last fight, climb to the throne at the top. GameSlate can tell only the ending with the thorn full grown: with any other, this stays open.',
+                    'From the last fight, climb to the throne at the top. Mabel can tell only the ending with the thorn full grown: with any other, this stays open.',
                     { flag: STORY.climb.id },
                     THRONE_WON,
                 ),

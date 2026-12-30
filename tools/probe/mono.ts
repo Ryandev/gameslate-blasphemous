@@ -1,4 +1,4 @@
-import { guard, guardNotNull } from '@gameslate/sdk';
+import { guard, guardNotNull } from '@mabelguide/sdk';
 import type { ElfLibrary } from './elf-symbols.js';
 
 /*

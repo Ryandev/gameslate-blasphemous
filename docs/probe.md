@@ -11,14 +11,14 @@ a real playthrough?
   did. No path, name or account, and nothing from memory that isn't shaped like one of the four.
 - The game comes first: if the probe fails, the game still runs.
 - It has to be in the game's launch options, since Linux lets a program read the memory of a game
-  only if it started that game. GameSlate itself isn't needed for this.
+  only if it started that game. Mabel itself isn't needed for this.
 
 ## Put it on the PC
 
 ```bash
 yarn probe:build
-ssh <pc> mkdir -p .local/share/gameslate-dev/blasphemous-probe
-scp dist/probe/blasphemous-probe.mjs <pc>:.local/share/gameslate-dev/blasphemous-probe/
+ssh <pc> mkdir -p .local/share/mabel-dev/blasphemous-probe
+scp dist/probe/blasphemous-probe.mjs <pc>:.local/share/mabel-dev/blasphemous-probe/
 ```
 
 ## Play
@@ -27,7 +27,7 @@ scp dist/probe/blasphemous-probe.mjs <pc>:.local/share/gameslate-dev/blasphemous
    this, on one line:
 
    ```
-   ~/.local/share/gameslate/node/bin/node ~/.local/share/gameslate-dev/blasphemous-probe/blasphemous-probe.mjs %command%
+   ~/.local/share/mabel/node/bin/node ~/.local/share/mabel-dev/blasphemous-probe/blasphemous-probe.mjs %command%
    ```
 
 2. Start the game from Steam and load a save.

@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { evaluate, GameManifestSchema, namesMatcher, reachedAreas, type GameState } from '@gameslate/sdk';
+import { evaluate, GameManifestSchema, namesMatcher, reachedAreas, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { AREAS, isReached, REACHED_SET, reachedSet, regionPlaceId } from './areas.js';
 import { LOCATION_ID } from './game-id.js';

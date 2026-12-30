@@ -4,7 +4,7 @@ Read when a decompilation of the game, or of a sister game, exists (or you are a
 
 **Console decompilations:**
 
-`gameslate-plugin addresses <spec.json> [--out plugin/addresses.ts]` does steps 2, 3 and 5 below
+`mabel-plugin addresses <spec.json> [--out plugin/addresses.ts]` does steps 2, 3 and 5 below
 in one go: it reads the globals from the decomp's maps (ld `.map` or splat `symbol_addrs*.txt`),
 subtracts a revision delta if given, compiles a probe of `offsetof`, `sizeof` and constants
 against the headers, and writes a table whose header names the commit and every source. A symbol
@@ -37,7 +37,7 @@ into a scratch file and diff that against the committed table: only your new lin
 Where the spec reads a built `.map`, a scratch copy of the spec can name a `symbolFiles` text
 file of the symbols already verified (`name = 0x…;`) for that run. That proves the offsets and
 constants only: a new global's address still needs the real map or the ROM. Never commit the
-scratch spec, and keep the committed header (gameslate-n64#3, 2026-12-23).
+scratch spec, and keep the committed header (mabelguide-n64#3, 2026-12-23).
 
 A decomp that generates headers at build time (Paper Mario's `item_enum.h`) needn't be built:
 list them in `"stubHeaders"` and the probe gets empty ones (a layout that really needs one still
@@ -82,7 +82,7 @@ first). Commit the spec and the generated table; the decomp and ROM stay local.
    A decomp that says it builds in Docker or Nix often doesn't need it, nor the whole disc: read
    its Dockerfile for the pinned compilers and unpack them in the scratchpad (32-bit ones run
    under `qemu-user`), extract only the program files the pack reads, and build those modules.
-   gameslate-ps1 built `fft_decomp`'s five program files byte for byte that way (2026-12-23), so
+   mabelguide-ps1 built `fft_decomp`'s five program files byte for byte that way (2026-12-23), so
    symbols it had shipped untracked as leads became sources. Record the **commit** built and
    probed: rood-reverse later dropped a symbol file its address test reads, so the test fails at
    HEAD and passes at `f26b5573`. Read the decomp's README first: one whose authors ask LLMs not to use it is left
@@ -96,7 +96,7 @@ first). Commit the spec and the generated table; the decomp and ROM stay local.
    Check each pointer in a chain against the bytes you read through it, not only against "is it a
    heap address": `0xFFFFFFFF` passes a "below 4 GiB" check, and the field read past it then runs
    off the end of memory and loses the whole sample. Sonic Unleashed's night acts hold it during
-   a load (2026-12-22, gameslate-xbox360 0.2.20).
+   a load (2026-12-22, mabelguide-xbox360 0.2.20).
 
 5. **The decomp builds another revision** (Star Fox 64's builds US 1.1, the player has 1.0):
    global addresses often differ by a constant per segment. Check every verified lead against
@@ -131,7 +131,7 @@ pointer outside RAM there). Check the screen enum's numbering on the module's ow
 in a dump (Sonic Adventure's `screen_creates[6]` held `card_screen_create`), then read the
 pointer chain in the menu dumps earlier runs kept, checking each value against its screenshot.
 A screen no dump shows (the title, there) ships as an untested caveat until a snapshot of it is
-read (gameslate-dreamcast, 2026-12-21).
+read (mabelguide-dreamcast, 2026-12-21).
 
 **Naming a struct the decomp leaves `unkNN`:** when the address is known but the fields aren't
 (Mario Party 3's `GwStory`), print the struct's bytes at every snapshot of a TAS that plays that
@@ -156,7 +156,7 @@ it calls. That also shows the rounding and which parts are added together (Sonic
 needed 32-bit float maths to match, `Math.fround`). A level may not be stored at all (its medal
 level is worked out from the count, so no memory search finds it). And before building a table of
 stages, look for the word where the game names its own current record: one word covered every act
-(gameslate-xbox360, 2026-12-23).
+(mabelguide-xbox360, 2026-12-23).
 
 **An item list where the run shows only a few ids:** stream the list (its address and layout
 are proved by one change the HUD shows), name the ids the HUD showed or the code's behaviour
@@ -179,13 +179,13 @@ be held. Since sdk 0.3.37 give each name its own item and a per-level slot,
 unknown one is drawn not tracked and left out of the count ("1/1 · 1 not tracked"), and a grid
 with no slot left (the Comet, when the weapon has a grid of its own) is left out. An item on
 several levels takes one slot, `when: { any: [{ at: a }, { at: b }] }`: the contract refuses an
-item twice in one grid. Such a plugin requires `@gameslate/sdk` ^0.3.37, since an older core
+item twice in one grid. Such a plugin requires `@mabelguide/sdk` ^0.3.37, since an older core
 rejects all its packs. Give the AI the level's name in `describeState` too (2026-12-06). The
 decoder then streams the per-level id (`carried_10_greece`), so the grid's cell fills. A level the
 name table has nothing for keeps the plain id with a cell of its own (`when: { at: 'comet' }`), not
 no cell: an inventory kept in save data (Body Harvest's `weaponSlots`) may carry the weapon into
 it. Test the grid per level with the sdk's `layoutSlotViews` (which cells each level draws), not
-just the slot list (gameslate-n64, 2026-12-07).
+just the slot list (mabelguide-n64, 2026-12-07).
 
 ## Pitfalls seen in real plugins: Addresses from a decompilation
 
@@ -195,7 +195,7 @@ just the slot list (gameslate-n64, 2026-12-07).
   flag setter, whose address `symbols.txt` gives: resolve each call through the module's
   relocations and read the constant. A `switch` is a jump table in the module's data, so follow
   its relocations for which case is which, never the order of the code. Commit only the ids, with
-  a disc-gated test that repeats the lookup (gameslate-gamecube, 2026-12-23).
+  a disc-gated test that repeats the lookup (mabelguide-gamecube, 2026-12-23).
 - **Take the camera's field of view and up vector from the decomp** (its `guPerspective` call and
   the struct `guLookAt` reads) before assuming one: Bomberman Hero's is 50°, not the 45° first
   assumed. A read that is the same in every snapshot (an up vector of (0, 1, 0)) isn't proved by
@@ -215,7 +215,7 @@ just the slot list (gameslate-n64, 2026-12-07).
 - **One routine in C names its asm copies.** When one overlay's function is decompiled and its
   siblings are asm, scan their ROM ranges for the same `jal` word and the immediates loaded beside
   it (`addiu a1,zero,5`): four of Mario Party's boards share DK's star routine, which gave their
-  star tables without a disassembler. Pin the scan in a ROM-gated test (gameslate-n64, 2026-12-07).
+  star tables without a disassembler. Pin the scan in a ROM-gated test (mabelguide-n64, 2026-12-07).
 - **Find every writer of a global across asm overlays: cross-reference the ROM.** When most of a
   decomp's overlays are still `INCLUDE_ASM` and its asm isn't generated, disassemble every `code`
   segment of the splat yaml (ROM start, vram) with `rabbitizer` (pip, in a scratch venv) and track
@@ -234,7 +234,7 @@ just the slot list (gameslate-n64, 2026-12-07).
   game's own menu table (`gaMenuData`, which names each type's screen): 9 is Time Attack, not 1P
   VS, and there is no 4-player mode. Check enum names against a data table the game itself uses
   before naming ranges from them, and prefer the value the round code switches on (`gSelection`)
-  (gameslate-n64, 2026-12-08).
+  (mabelguide-n64, 2026-12-08).
 - **Check each copy of duplicated game code for its own guards.** Pokémon Puzzle League has a 2D
   and a 3D copy of its results code: the 2D one skips 1P VS (`gSelection != SELECTION_96`), the
   3D one doesn't, so on a 3D win the game adds one to `menu.game`, which in 1P VS is the
@@ -331,7 +331,7 @@ just the slot list (gameslate-n64, 2026-12-07).
   `gMainGameMode[0].step` equals a `state_step_*` symbol).
 - **Unnamed values and globals:** a decomp with few names (Kirby 64) still gives addresses: a
   splat `D_<address>` is its address. Cite the function that reads it, and confirm each live.
-- **Check the decomp names the game before writing anything** (`gameslate-plugin names <map>`
+- **Check the decomp names the game before writing anything** (`mabel-plugin names <map>`
   counts the game's own names against `func_`/`D_` placeholders and lists its `g…` globals). List the map's names that aren't
   `func_`/`D_`/libultra, and look for an unsplit `bin` segment in the splat yaml. Yoshi's Story's
   matching decomp names only boot, threads, fault, EEPROM, DMA and pad code, and everything past
@@ -354,9 +354,9 @@ just the slot list (gameslate-n64, 2026-12-07).
   taken from a port were wrong for Xenogears, which hid nine chests and made up pins (2026-12-24).
 - **A decomp's maximum beats a cheat tool's.** ScriptHawk gave SSSV's energy maximum as 0x82; the
   decomp sets 0x7F for every species and clamps to it. Read the setter before committing a max
-  (gameslate-n64, 2026-12-06).
+  (mabelguide-n64, 2026-12-06).
 - **Read each mission's text overrides before naming items.** Generate the test's expected table
-  from the decomp by script, so our own list can't vouch for itself (gameslate-perfectdark,
+  from the decomp by script, so our own list can't vouch for itself (mabelguide-perfectdark,
   2026-12-23).
 - **Check a decomp's spawn function is registered** (in the game's own table of them) before counting
   what it spawns: one nothing calls places nothing (2026-12-25).

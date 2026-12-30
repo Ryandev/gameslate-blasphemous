@@ -25,7 +25,7 @@ Read when the plugin has `assets.ts` or committed map data: extractors, pictures
   files by name), with no hidden folder below those. The manifest schema refuses
   anything else, and the core refuses the plugin at install and at every load when a folder
   leads (through a link) to the home folder, Steam's `userdata` or `config`, keys and keyrings,
-  a browser profile, GameSlate's own folders, or a Wine/Proton prefix's `drive_c/users` or
+  a browser profile, Mabel's own folders, or a Wine/Proton prefix's `drive_c/users` or
   `drive_c/Program Files…/Steam` (so name a game's folder inside a Lutris prefix, never the
   prefix). A folder that leads elsewhere (an SD card) is only left out of the build folders. An emulator's own config folder
   (`~/.config/retroarch`, a flatpak's `~/.var/app/...`) isn't offered either: one may hold
@@ -45,8 +45,8 @@ Read when the plugin has `assets.ts` or committed map data: extractors, pictures
 
   | Console | Folders | `extensions` |
   |---|---|---|
-  | N64 | gameslate-n64's list: `~/ROMs/n64`, `~/roms/n64`, `~/Emulation/roms/n64`, `~/retrodeck/roms/n64`, `~/.local/share/chimera/content/n64` (ChimeraOS) | `['.z64', '.v64', '.n64']` |
-  | Dreamcast | gameslate-dreamcast's list: `~/.local/share/chimera/content/dreamcast` (ChimeraOS), `~/ROMs/dc`, `~/roms/dc`, `~/Emulation/roms/dc`, their `dreamcast` spellings, `~/retrodeck/roms/dreamcast` | `['.gdi', '.bin', '.raw']`: the `.gdi` and its tracks, matched to it by name in its own folder. A disc kept in a folder of its own (the usual way: every disc's tracks share their names) isn't offered yet (core #135): say so in Limitations |
+  | N64 | mabelguide-n64's list: `~/ROMs/n64`, `~/roms/n64`, `~/Emulation/roms/n64`, `~/retrodeck/roms/n64`, `~/.local/share/chimera/content/n64` (ChimeraOS) | `['.z64', '.v64', '.n64']` |
+  | Dreamcast | mabelguide-dreamcast's list: `~/.local/share/chimera/content/dreamcast` (ChimeraOS), `~/ROMs/dc`, `~/roms/dc`, `~/Emulation/roms/dc`, their `dreamcast` spellings, `~/retrodeck/roms/dreamcast` | `['.gdi', '.bin', '.raw']`: the `.gdi` and its tracks, matched to it by name in its own folder. A disc kept in a folder of its own (the usual way: every disc's tracks share their names) isn't offered yet (core #135): say so in Limitations |
   | PS1 | the same front-ends' PS1 folders; check ChimeraOS's PS1 content folder's name on the PC before shipping it (no plugin lists one yet) | the types your extractor reads (a `.bin` track, an `.iso`, a `.cue` it follows to its track) |
 
   Since sdk 0.15.0 a location may say exactly which files it reads, `files` (`*.z64`,
@@ -55,7 +55,7 @@ Read when the plugin has `assets.ts` or committed map data: extractors, pictures
   (FILES-06..09, decided by the maintainer 2026-12-17, #38: "the plugin should declare which
   files it will read"), so name the narrowest set the extractor needs: a settings file by its
   name, never `*.json` or `*`. A manifest using `files` declares `minSdk: "0.15.0"`; wait to
-  switch until a GameSlate with sdk 0.15.0 has shipped to the players.
+  switch until a Mabel with sdk 0.15.0 has shipped to the players.
 
   What the player allowed is kept as folder-and-pattern pairs, compared word for word
   (FILES-10). A release that adds a folder or a pattern, or rewrites one (`*.json` to
@@ -168,7 +168,7 @@ Images have a `purpose` (`atlas`, `map`, `icon`, `actor`, which picks the folder
 
 Every image of a game uses one format (no `encoding` is PNG), and it stays: the core records it
 in the game's asset index and refuses another on the player's later runs. A test builds every
-asset in the sandbox and checks every image's format: gameslate-idtech1's pictures were WebP and
+asset in the sandbox and checks every image's format: mabelguide-idtech1's pictures were WebP and
 its atlases PNG, and the PC's build failed on the first picture (2026-12-18, #9).
 
 A mesh may link to an atlas another asset builds (one atlas per campaign): the core writes the
@@ -199,8 +199,8 @@ In the sandbox:
 - **No spread of a long array** (`out.push(...tris)`, `Math.max(...xs)`): the build refuses it,
   as the sandbox can't call with more than 65535 arguments. Append in a loop, or take `Math.max`
   of named values.
-- **Measure the sandbox on the PC, not in vitest.** `GAMESLATE_PLUGINS_DIR=<dist parent>
-  GAMESLATE_LOCAL_ASSETS_DIR=<scratch> gameslate extract-assets <game> --input <file>` runs a
+- **Measure the sandbox on the PC, not in vitest.** `MABEL_PLUGINS_DIR=<dist parent>
+  MABEL_LOCAL_ASSETS_DIR=<scratch> mabel extract-assets <game> --input <file>` runs a
   local build in QuickJS without touching the player's assets (The Wind Waker's whole set of textured maps
   took minutes in all, against under a second each in V8).
 - Inputs are named relative to the folder the player picked (`mods/pack.o2r`). The core also hands
@@ -229,21 +229,21 @@ slow, move the loop into a WebAssembly module the plugin bundles:
 - **Build it in the plugin repo, with a toolchain the repo owns,** into `plugin/wasm/<name>.wasm`
   (a `yarn build:wasm` script, run before `yarn build`). Commit the source; git-ignore
   `plugin/wasm/` and have CI and the release build it, so the shipped binary is the one the
-  source makes. The folder holds built modules only: anything else fails the build. `gameslate-plugin build` copies every `wasm/*.wasm`
+  source makes. The folder holds built modules only: anything else fails the build. `mabel-plugin build` copies every `wasm/*.wasm`
   beside `live.js`, refuses one that isn't valid WebAssembly, and lists each in the manifest's
   `wasm` with its sha256. Up to 4 modules, 8 MB each.
 - **Imports: `env.memory` and the sandbox's capabilities only.** The core refuses a module that
   imports anything else (WASI, `env.abort`, a global or a table) or defines its own memory. Link
   so the memory is imported:
   - Rust: `--target wasm32-unknown-unknown`, `-C link-arg=--import-memory`, no `std` I/O; import
-    capabilities in an `extern "C"` block under `#[link(wasm_import_module = "gameslate")]`
+    capabilities in an `extern "C"` block under `#[link(wasm_import_module = "mabel")]`
     (`fn input_read(handle: i32, offset: i64, length: i32, ptr: i32);`).
   - C (clang): `--target=wasm32 -nostdlib -Wl,--no-entry -Wl,--export-dynamic
-    -Wl,--import-memory`; declare `__attribute__((import_module("gameslate"),
+    -Wl,--import-memory`; declare `__attribute__((import_module("mabel"),
     import_name("input_read")))`.
   - AssemblyScript: `--importMemory --runtime stub --use abort=` (its default `env.abort` import
-    is refused); `@external("gameslate", "input_read") declare function input_read(...)`.
-- **Capabilities:** asset code's modules may import `gameslate.input_read(handle: i32, offset:
+    is refused); `@external("mabel", "input_read") declare function input_read(...)`.
+- **Capabilities:** asset code's modules may import `mabel.input_read(handle: i32, offset:
   i64, length: i32, ptr: i32)`, which reads an input range (64 MB at most) straight into the
   module's memory; the handle is `InputFile.handle`. Live code's modules import nothing. A module
   importing from `mabel` needs `"minSdk": "0.54.0"` or later in `plugin/manifest.json`, so an older
@@ -251,7 +251,7 @@ slow, move the loop into a WebAssembly module the plugin bundles:
 - **Memory:** the core creates it with a maximum of 1 GB (asset code) or 16 MB (live code), or
   the module's own smaller maximum. `memory.grow` past it returns -1. Declare a starting size
   (`--initial-memory`) big enough for your buffers, or grow it yourself.
-- **Calling it:** `wasmModule('<name>.wasm')` from `@gameslate/sdk/plugin` gives `call(fn,
+- **Calling it:** `wasmModule('<name>.wasm')` from `@mabelguide/sdk/plugin` gives `call(fn,
   ...numbers)`, `write(ptr, bytes)`, `read(ptr, length)` (at most 64 MB, 16 MB in live code) and
   `memoryBytes()`. Only numbers cross
   (i32/f32/f64 arguments; an i64 result comes back as a number). Each call costs about 0.5 ms (a
@@ -271,7 +271,7 @@ slow, move the loop into a WebAssembly module the plugin bundles:
 A plugin carries its games' committed map data in `plugin/registry/games/<gameId>/` (sdk 0.3.17):
 `manifest.json` (`GameManifestSchema`), optional `hints.json` (`HintGraphSchema`) and
 `maps/*.svg`, which a layer names as `games/<gameId>/maps/<file>.svg`. The build copies the folder
-into the bundle, and the core serves it at `/registry/games/<gameId>/…`. `gameslate-plugin
+into the bundle, and the core serves it at `/registry/games/<gameId>/…`. `mabel-plugin
 validate` and the core's loader refuse a plugin whose registry carries a game its manifest doesn't
 list, a file outside that layout, a file failing its schema, a layer naming a missing SVG, or an
 SVG with anything but `svg g path polygon polyline rect circle line text title`. Of two plugins
@@ -292,10 +292,10 @@ The build also writes `THIRD_PARTY_LICENSES.txt` (the licence of every npm packa
 bundles; a package without a licence file fails the build) and copies the repo's
 `THIRD_PARTY_NOTICES.md` into the plugin, so a release carries the notices of what it ships.
 
-20. **A theme from the game's own screens.** Run its attract demos (`gameslate drive attract`)
+20. **A theme from the game's own screens.** Run its attract demos (`mabel drive attract`)
    and sample the screens' main colours; a game whose demo shows only a pak prompt gets the
    series' colours, said so in its comment. Give a game four seeds (a dark base, an accent, its
-   pages' top and bottom) and derive the rest in one helper (gameslate-n64's `n64-theme.ts`), with
+   pages' top and bottom) and derive the rest in one helper (mabelguide-n64's `n64-theme.ts`), with
    a test holding every text pair to 4.5:1: a page that runs from light to mid-tone has no
    lettering that reads at both ends, so keep each page in one tone range (nine games failed
    that first). Never red or green as the accent: danger and done.
@@ -314,7 +314,7 @@ bundles; a package without a licence file fails the build) and copies the repo's
    (their texture page, clut and size), read those pages with that clut, clear the colour the
    console draws as nothing, crop to what's drawn, and test that the theme's id is one the
    icons build. A game left without one is noticed: SotN shipped with tab icons and no logo until
-   the maintainer asked (2026-12-17; gameslate-ps1 SOTN-35, `BIN/F_TITLE0.BIN`, four 8-bit pages
+   the maintainer asked (2026-12-17; mabelguide-ps1 SOTN-35, `BIN/F_TITLE0.BIN`, four 8-bit pages
    `title.c` draws at tpages 0x8C..0x8F).
    **Look at the pictures on their slots.** Slots are the theme's `surface`, as dark as the base,
    so a game whose pictures are dark (Doom 64's sprites average a luminance of 0.022, 1.1:1 on
@@ -330,9 +330,9 @@ bundles; a package without a licence file fails the build) and copies the repo's
 ## Pitfalls seen in real plugins: Assets: extractors and the sandbox
 
 - **An input folder has no space in its name.** Settings shows it in monospace, which the core's
-  `ui:demo` allows only for a path with no space (THEME-06): gameslate-xbox360 0.2.5's
+  `ui:demo` allows only for a path with no space (THEME-06): mabelguide-xbox360 0.2.5's
   `~/Games/Xbox 360` passed the plugin's own check and failed the core's demo on the pin
-  (2026-12-20). The template's `manifest.test.ts` doesn't check it; gameslate-xbox360's does.
+  (2026-12-20). The template's `manifest.test.ts` doesn't check it; mabelguide-xbox360's does.
 - **The sandbox refuses `Object.assign({}, ...arr)`** (`live.test.ts`); fold with `reduce`.
 - **Write JSON whose key order matters as text, not as an object.** JavaScript objects list
   number-like keys (`"3"`, `"12"`) first and in ascending order, whatever order they were added
@@ -343,13 +343,13 @@ bundles; a package without a licence file fails the build) and copies the repo's
 - **The 65535-argument limit.** The core's QuickJS sandbox refuses a call of more than 65535
   arguments; Node allows far more, so `Math.min(...xs)`, `out.push(...items)` and
   `String.fromCharCode(...bytes)` over map-sized data pass vitest and throw in the sandbox (DK64's
-  Frantic Factory, 2026-12-06). `gameslate-plugin build` (sdk >= 0.3.25) reads your own code (what
+  Frantic Factory, 2026-12-06). `mabel-plugin build` (sdk >= 0.3.25) reads your own code (what
   `live.ts` and `assets.ts` bundle, not `node_modules`) and refuses, naming file:line, a spread
   argument to any call or `new`, and `x.apply(t, list)`, `x['apply'](t, list)`,
   `Function.prototype.apply.call(f, t, list)`, `Reflect.apply` and `Reflect.construct` unless the
   list is an array literal without spreads; a file it can't parse fails too. Fold with
   `extent(values, 'corner xs')` (it throws on no values or a non-finite one, so a bad frame fails
-  loud) and append with `append(into, items)`, both from `@gameslate/sdk`. When the length is fixed,
+  loud) and append with `append(into, items)`, both from `@mabelguide/sdk`. When the length is fixed,
   prefer plain arguments (`f(p[0], p[1], p[2])`). Otherwise put `/* spread-ok: <why it stays small>
   */` on the line directly above the statement (a function, class, `export default` or class
   property counts); it covers only calls that start on that statement's first line, never a loop
@@ -360,9 +360,9 @@ bundles; a package without a licence file fails the build) and copies the repo's
   throwing at about 150k); a test that size also catches a loop that went quadratic. Name
   `extent`'s `what` as a plural (`'vertex xs'`): its errors read "no vertex xs". Dependencies
   aren't checked: if one handles map-sized arrays, test a big input in the sandbox
-  (`@gameslate/sdk/host`). After a change that grows the geometry, run `gameslate extract-assets
-  <game> --input <rom> --out-dir <scratch>` (the core's `dist/gameslate.mjs` with
-  `GAMESLATE_PLUGINS_DIR=<plugin>/dist`).
+  (`@mabelguide/sdk/host`). After a change that grows the geometry, run `mabel extract-assets
+  <game> --input <rom> --out-dir <scratch>` (the core's `dist/mabel.mjs` with
+  `MABEL_PLUGINS_DIR=<plugin>/dist`).
 - **`at += readThatMovesAt()` loses the call's own advance:** JavaScript reads `at` before the
   call runs. Assign the result first.
 - **Game text is read from the ROM, never committed.** Act, objective and menu names live in the
@@ -376,7 +376,7 @@ bundles; a package without a licence file fails the build) and copies the repo's
   every `+=`, so it is quadratic where Node is linear: a 1 MB string a byte at a time took 147 s
   in the sandbox (the sdk's own `Bytes#toString` did this until 0.3.26). Push the pieces into an
   array and `join('')`, and run a multi-MB input through the sandbox with `runInSandbox(code,
-  dir, budgetMs)` from `@gameslate/sdk/build` (sdk 0.3.27), not only vitest.
+  dir, budgetMs)` from `@mabelguide/sdk/build` (sdk 0.3.27), not only vitest.
 - **Big inputs:** files over 256 MiB are identified by size and modification time, not hashed.
   Don't rely on a byte change inside a huge file being noticed unless its size or mtime changes too.
 - **Keep game text out of committed tables.** A builder that copies objective labels from the
@@ -410,14 +410,14 @@ bundles; a package without a licence file fails the build) and copies the repo's
 - **Each part of a build gets its own list of files,** so a cache keyed on that list reads everything again
   and runs into the read limit. Key it on names and sizes (Hollow Knight, 2026-12-29).
 - **Time one stage in the sandbox early:** native timings hid a tenfold slowdown. Map keys above
-  31 bits, and unpacking arrays in inner loops, are slow there (gameslate-perfectdark,
+  31 bits, and unpacking arrays in inner loops, are slow there (mabelguide-perfectdark,
   2026-12-23). A timed log piped through `sed` needs `sed -u`, or its lines come late with wrong times.
 - **Check which ROM or region the player's PC has against what the asset step accepts.** Perfect
   Dark 0.5.9 took only the US ROM, and the PC has the European one (2026-12-23).
 - **Count the reads of each file before the first real sandbox run,** where every read costs far more than in Node. Log the
   byte ranges read from a big disc once, and replay them locally (72 MB of
   7.8 GB, 2026-12-23). `extract-assets` saying "No plugin builds assets" can be the sandbox's time
-  budget on a loaded machine: `DEBUG='gameslate:*'` shows the real reason.
+  budget on a loaded machine: `DEBUG='mabel:*'` shows the real reason.
 - **Whether maps need a rebuild:** compare the released `assets.js` with the pinned one. Any text
   that reaches it (a note's wording, an enemy's rule) changes it, so gather such fixes into one
   release rather than ask players to rebuild for each. Say what you found with
@@ -433,6 +433,6 @@ bundles; a package without a licence file fails the build) and copies the repo's
   dot, which a margin would shrink (2026-12-27).
 - **Look at every icon the build makes, on one sheet, beside its name.** Chrono Trigger's "star", "katana" and "item"
   icons were a "#", a ")" and a "x" of the menu's font: the cells were guessed, and the tests checked only that
-  each had pixels (gameslate-ps1, 2026-12-29).
+  each had pixels (mabelguide-ps1, 2026-12-29).
 - **Cut a thing's picture out of the game's screen:** its frame and plain background make a frame in a frame in the Inventory. Test that nearly all
   of the edge is clear for every picture: one of 96 had its frame a dot further in (Resident Evil 2, 2026-12-29).

@@ -1,4 +1,4 @@
-import { extent } from '@gameslate/sdk';
+import { extent } from '@mabelguide/sdk';
 import type { Point } from '../unity/scene.js';
 import type { Rect } from './cell-map.js';
 

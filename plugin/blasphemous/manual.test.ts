@@ -9,7 +9,7 @@ import {
     type GameState,
     type ReferenceEntry,
     type ReferenceSection,
-} from '@gameslate/sdk';
+} from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { UnityGame } from '../unity/game-files.js';
 import { need } from '../unity/need.js';

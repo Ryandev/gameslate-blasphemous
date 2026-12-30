@@ -16,17 +16,17 @@ Read before you write the decoder: phases, menus, stale values, saves and what t
   Read a list's objects by 4 KB page with one `readMany`: the pages the last sample needed first (remember
   their places, never what they held), then any new ones. An unreadable page drops the sample, and a walk
   has a bound and ends on a loop. A test holds the number of calls for a made-up level at the size the game
-  allows (gameslate-idtech1 `src/pages.ts`, DOOM-41, 2026-12-29).
+  allows (mabelguide-idtech1 `src/pages.ts`, DOOM-41, 2026-12-29).
 - **Few calls can still be a slow poll: take only the bytes you need out of a big read.** Sonic Unleashed made
   27 calls a poll and took 84 ms: it read its flags in a few long stretches, then took out all 34,441 bytes one
   by one to use 547. Now it takes the 547, in 3 ms. A test counts the bytes taken, not the time
-  (gameslate-xbox360, SU-45, 2026-12-29).
+  (mabelguide-xbox360, SU-45, 2026-12-29).
 - **"None yet" needs its own evidence.** A counter the save doesn't hold reads "unknown", so show
   a zero only on a flag that says the save has loaded. A counter whose label names an item the
   player doesn't hold is masked at the lower spoiler levels: name the ammo, not the gun. Before
   gating a row, check whether Missions or Ref already names it (`spoilerProblems` refuses the
   pack). A row that reuses its pin's `collectedBy` gets its Wayfind for nothing, and a row headed
-  by its chapter leaves out `locationId` (gameslate-n64 0.159.30, gameslate-perfectdark 0.5.7).
+  by its chapter leaves out `locationId` (mabelguide-n64 0.159.30, mabelguide-perfectdark 0.5.7).
 - **Read the game's own display code before showing a save field as a record.** A record field
   can hold markers as well as values: GoldenEye 007's best-time field uses 0x3FF for "completed,
   no time kept" (written to an easier difficulty when a harder one is finished, by the
@@ -34,7 +34,7 @@ Read before you write the decoder: phases, menus, stale values, saves and what t
   only the getter would have shown a 17'03" best time on every mission finished only on a
   harder difficulty. And seed a list's test records so that the order asked for and the other
   obvious order (by difficulty, not by mission) give different lists, or the order test passes
-  on the wrong layout (gameslate-n64#3, 2026-12-23).
+  on the wrong layout (mabelguide-n64#3, 2026-12-23).
 - **Show a hacked save's numbers; never blank the state over one.** Decided (the maintainer,
   2026-12-17): "If someone has hacked the game, we should be as authentic to the game memory data
   as we can, if they have stats above 999 show it, if they have explored 9000 rooms, just show
@@ -43,16 +43,16 @@ Read before you write the decoder: phases, menus, stale values, saves and what t
   never throws or returns `null` for the state: the pinned build id is what rules out wrong
   memory. A value used as an index, pointer or table key can't render past its table: show the
   raw value for that one field ("item #312") and keep the rest. Test it with a hand-made state
-  holding the hacked values, proved to fail with the old check. Why: gameslate-ps1's SotN
+  holding the hacked values, proved to fail with the old check. Why: mabelguide-ps1's SotN
   refused all state past 1,890 rooms (SOTN-06), so a shared hacked save (stats over 999, 1,960
   rooms, 208%) showed nothing (`fail-loud.md`, "The game's own value").
   A slot holding another container's item (a hacked save's Father's Letter among the spoils)
   lists that item as unread, unless its own container holds it: dropped, it reads as not held.
-  A number no item has names nothing and adds nothing (gameslate-gamecube `readBags`, 2026-12-17).
+  A number no item has names nothing and adds nothing (mabelguide-gamecube `readBags`, 2026-12-17).
   "Raw" means shown, not dropped: a key past its table streams as its number (an inventory id
   like `driver-8` that no slot lights, or the counter itself, whose `display` falls back to the
   number) and the AI is told "driver #8"; leaving the field out hides the hacked value as surely
-  as a throw (gameslate-n64 issue #1: ten packs dropped it). Work a value out as the game does:
+  as a throw (mabelguide-n64 issue #1: ten packs dropped it). Work a value out as the game does:
   a flag the game tests as C truth (`if (player->cards[i])`) is held at any non-zero, and maths
   the game does in u32 wraps as it wraps (Mario Golf's wind). A completion the game tests with
   `==` (a puzzle's pieces) isn't done past it. Before calling one of these a guess, read the code
@@ -141,7 +141,7 @@ Read before you write the decoder: phases, menus, stale values, saves and what t
   something to the model, and throw in `describeState` where it must be present.
 - **A chapter or scene menu is not one file's progress.** Conker's Chapters menu lists the best
   save the EEPROM scan found, and outside a slot the task bits belong to the chosen scene: gate
-  progress on the save slot in use (gameslate-n64, 2026-12-06).
+  progress on the save slot in use (mabelguide-n64, 2026-12-06).
 - **An array behind a pointer that moves:** read the pointer on each side of the bytes and read
   again if it moved (Conker's `script_reallocTaskDoneBits`).
 - **Dump the real "empty" record before you write the empty check.** A review asked for Wave Race
@@ -184,10 +184,10 @@ Read before you write the decoder: phases, menus, stale values, saves and what t
   Reading as the title covers `locationId` and `difficulty` too: `locationId` is required, so
   give the title a place id of its own (`title`, one that can't name a level), drop the demo's
   skill, and give any chip with no `when` a `{ not: { at: 'title' } }` so it doesn't ask about
-  "the exit of title" (Doom, gameslate-idtech1, 2026-12-07).
+  "the exit of title" (Doom, mabelguide-idtech1, 2026-12-07).
   A demo the app should follow may keep its level, position, actors and its own run (vitals,
-  ammo, held items, counters, guide flags: gameslate-idtech1 0.10.1, so Inventory and Missions
-  follow the demo as it plays; and a co-op demo's other players as `partners`, gameslate-idtech1
+  ammo, held items, counters, guide flags: mabelguide-idtech1 0.10.1, so Inventory and Missions
+  follow the demo as it plays; and a co-op demo's other players as `partners`, mabelguide-idtech1
   0.10.2) in the `title` phase, marked by the pack's demo flag:
   since sdk 0.16.1 the core keeps nothing from a `title` state (no last session, no "entered"
   event, no area visited, no item or objective; core #86), and playing on from that level enters
@@ -201,7 +201,7 @@ Read before you write the decoder: phases, menus, stale values, saves and what t
   anything else. An emulator reset reaches the boot again without the game stopping, after play,
   where a `loading` or `cutscene` boot screen is kept as the player's: read a boot, logo or intro
   you can tell apart (the BIOS before the game's code is up, a movie before any save is loaded)
-  as `title`. How SotN tells them apart (gameslate-ps1#2, 2026-12-20): the BIOS is a word the
+  as `title`. How SotN tells them apart (mabelguide-ps1#2, 2026-12-20): the BIOS is a word the
   game's own code sets once at start-up (`g_api.equipDefs`, copied from `g_ApiInit` just before
   `Game_Init`) not holding its value yet, never the game-state word: a PS1 BIOS loads its shell
   over the game's globals (the TAS's BIOS frame reads garbage there), and the boot executable
@@ -225,7 +225,7 @@ Read before you write the decoder: phases, menus, stale values, saves and what t
   Darkness's title byte held from boot to the TAS's player select, but run idle it cleared
   partway through the first opening and never set again: the skeleton cinematic, the second
   opening's stages (with frozen models, one under the floor) and the demo all read as play.
-  Run the ROM idle through two attract cycles (`gameslate drive attract`, with `--press` past any
+  Run the ROM idle through two attract cycles (`mabel drive attract`, with `--press` past any
   boot prompt) before trusting a phase signal, and prefer the
   game's own state machine: find the function that changes state (a recomp's or decomp's
   `gamestate_change`) and read what it writes. LoD keeps its state id in the state manager
@@ -288,7 +288,7 @@ Read before you write the decoder: phases, menus, stale values, saves and what t
   game allocates the nodes by (Perfect Dark's `player->equipmaxitems`, `invInit`, offset probed
   with `offsetof`) rather than a literal, refuse a count the game can't set, walk a broken list
   once more before giving up (the previous pitfall), and test a full list that closes on the
-  cap's last item beside one item longer (gameslate-perfectdark, 2026-12-07).
+  cap's last item beside one item longer (mabelguide-perfectdark, 2026-12-07).
 - **A kept slot index is often the next one.** When a game picks one of N slots in a loop (step
   past the empty ones, keep the index), the field it keeps may point past the slot it used: Mario
   Golf's `nextCupIndex` holds the slot after the cup in play, which is `(next + 3) % 4`. Read the
@@ -309,28 +309,28 @@ Read before you write the decoder: phases, menus, stale values, saves and what t
   and only then read the pointers. Cross-check the start-up state against every value the
   power-on frames show cleared (HUD counts, score) and throw on any other, a test row each, so a
   cleared bar on a wrong address can't pass as the title; test the poll on synthetic memory with
-  the pointers 0 (gameslate-n64, 2026-12-07).
+  the pointers 0 (mabelguide-n64, 2026-12-07).
 - **A camera that follows an object, not the player, marks a scripted level.** SSSV's camera
   follows the player (`followType` 1) everywhere but Evo's Escape, where it follows a rig object
   and the script drives the animals from the controller: no variable names the animal steered,
-  so its position is a blocker, not a search (gameslate-n64, 2026-12-06).
+  so its position is a blocker, not a search (mabelguide-n64, 2026-12-06).
 - **A save byte means something only in one state.** Castlevania: Legacy of Darkness's character
   byte holds the loaded file's value at file select, changes at the player select, and reads 0
   through the attract demo while Cornell plays (the demo never passes the player select). Read such
   a byte in play only, and test that it isn't sent in the other states. A shared save run (`drive
   attract --save` with a boot recipe) that picks each option in turn settles what each value means
-  where one TAS, holding one value from boot to end, can't (gameslate-n64, 2026-12-07).
+  where one TAS, holding one value from boot to end, can't (mabelguide-n64, 2026-12-07).
 - **A state id alone isn't proof of play.** The same game runs a scripted fly-through of other
   stages inside its gameplay state after one character's pick: no HUD, the clock at 0:00, the
   model fixed in place, on maps the opening also uses. Before trusting a play state, check the HUD
-  and that the model moves across the run (gameslate-n64, 2026-12-07).
+  and that the model moves across the run (mabelguide-n64, 2026-12-07).
 - **A front end may not count as a game.** Bomberman Hero's title, file and score screens read as
   start-up, so a save's progress shows only once a game starts. A save run can still check the RAM
-  tables directly by their layout, against the game's own score pages (gameslate-n64, 2026-12-07).
+  tables directly by their layout, against the game's own score pages (mabelguide-n64, 2026-12-07).
 - **Prefer a state the game's memory holds now to one remembered between polls.** Doom clears a
   one-time switch's line type as it is used, so the line answers after a restart or a loaded save.
   A first version that remembered what had changed since the level began kept stale ticks when a
-  save from later in the same level was loaded (gameslate-idtech1 `switches-live.ts`, 2026-12-23).
+  save from later in the same level was loaded (mabelguide-idtech1 `switches-live.ts`, 2026-12-23).
 - **Compare a whole list with the game's own inventory screen:** a "time held" array is not an
   inventory, and mission items can be objects rather than weapons. A counter shows nowhere unless a
   layout lists it (Perfect Dark, 2026-12-23).
@@ -341,4 +341,4 @@ Read before you write the decoder: phases, menus, stale values, saves and what t
 - **A battle can borrow the field's memory.** Chrono Trigger's writes over the field's object table and
   gives it back from a copy a moment after the field returns: read places from the copy until then. In
   Legend of Mana a slot holds the last monster's health while the next battle loads: wait for the
-  game's own "set up" word (gameslate-ps1 CT-12, LOM-12, 2026-12-25).
+  game's own "set up" word (mabelguide-ps1 CT-12, LOM-12, 2026-12-25).

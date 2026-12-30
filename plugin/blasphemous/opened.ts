@@ -1,5 +1,5 @@
-import { getMonoStatic, type MonoFound, type MonoQuery } from '@gameslate/sdk';
-import type { GameMemory } from '@gameslate/sdk/plugin';
+import { getMonoStatic, type MonoFound, type MonoQuery } from '@mabelguide/sdk';
+import type { GameMemory } from '@mabelguide/sdk/plugin';
 import { InSteps, pieces } from '../unity/in-steps.js';
 import { isSame, NO_OBJECT, Objects, Unread, type Held } from '../unity/objects.js';
 import { finished, unfinished, type Look } from '../unity/steady.js';

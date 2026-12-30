@@ -1,4 +1,4 @@
-import type { Catalogue, CollectibleSet } from '@gameslate/sdk';
+import type { Catalogue, CollectibleSet } from '@mabelguide/sdk';
 import { localList } from './items.js';
 
 /** The Children of Moonlight, by the pin ids `cherub_01` and on (rooms.ts). */

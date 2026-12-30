@@ -1,4 +1,4 @@
-import { guard } from '@gameslate/sdk';
+import { guard } from '@mabelguide/sdk';
 import type { ByteReader, ObjectRef } from './byte-reader.js';
 
 /** What every renderer starts with. */

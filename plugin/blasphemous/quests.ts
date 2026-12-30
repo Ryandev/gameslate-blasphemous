@@ -1,4 +1,4 @@
-import type { Catalogue, Condition } from '@gameslate/sdk';
+import type { Catalogue, Condition } from '@mabelguide/sdk';
 import { arenaOf } from './bosses.js';
 import { isPlaceCovered, isThingCovered } from './covered.js';
 import { CHERUB_COUNTER } from './cherubs.js';
@@ -334,7 +334,7 @@ const SPREAD: readonly Quest[] = [
         title: 'Bones for the Ossuary',
         where: 'All over Cvstodia: the Map has them. For the Ossuary, go to the bottom of Albero’s hospice and hit the right-hand wall',
         reward: 'Tears as they add up; thirty handed over also open the way to a fight',
-        detail: 'GameSlate counts the bones you have found, not those you have handed over.',
+        detail: 'Mabel counts the bones you have found, not those you have handed over.',
         done: { counter: 'bones', gte: BONES },
         revealWhen: any({ counter: 'bones', gte: 1 }, met('undertaker')),
         progress: { counter: 'bones', target: BONES },

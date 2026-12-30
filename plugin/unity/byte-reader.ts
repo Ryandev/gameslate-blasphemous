@@ -1,4 +1,4 @@
-import { guard } from '@gameslate/sdk';
+import { guard } from '@mabelguide/sdk';
 
 /** Reads Unity's little-endian data in order; the bundle's own header is big-endian (`be…`). */
 export class ByteReader {

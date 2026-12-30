@@ -1,4 +1,4 @@
-import { guard, type AssetOutput, type CollectibleEntry } from '@gameslate/sdk';
+import { guard, type AssetOutput, type CollectibleEntry } from '@mabelguide/sdk';
 import type { UnityGame } from '../unity/game-files.js';
 import { Sprites } from '../unity/sprite.js';
 import { bossLabels } from './bosses.js';

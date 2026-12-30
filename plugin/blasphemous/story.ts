@@ -1,4 +1,4 @@
-import type { Condition } from '@gameslate/sdk';
+import type { Condition } from '@mabelguide/sdk';
 
 /*
  * Marks the game sets once at a point of its story, which Reference opens its parts by, beside the

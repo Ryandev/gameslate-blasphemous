@@ -1,4 +1,4 @@
-import { guard, type InputFile } from '@gameslate/sdk';
+import { guard, type InputFile } from '@mabelguide/sdk';
 import { UnityArchive } from './bundle.js';
 import type { ByteReader, ObjectRef } from './byte-reader.js';
 import { need } from './need.js';

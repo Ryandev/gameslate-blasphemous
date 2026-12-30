@@ -1,5 +1,5 @@
-import { getMonoField, guardNotNull, type Bytes, type MonoFound } from '@gameslate/sdk';
-import type { GameMemory } from '@gameslate/sdk/plugin';
+import { getMonoField, guardNotNull, type Bytes, type MonoFound } from '@mabelguide/sdk';
+import type { GameMemory } from '@mabelguide/sdk/plugin';
 import { need } from './need.js';
 
 /*
@@ -47,7 +47,7 @@ export class Objects {
         private readonly classes: MonoFound,
     ) {
         const { readMany } = memory;
-        guardNotNull(readMany, 'this GameSlate reads one address at a time: update it');
+        guardNotNull(readMany, 'this Mabel reads one address at a time: update it');
         this.readMany = readMany;
     }
 

@@ -17,7 +17,7 @@ picture's frame, cells and ids are in `maps.md`; the 256 MB an asset may write i
 
 - **A whole room in pure green, yellow or blue is stand-in shapes:** the game shows a painted picture
   there. Lay that picture over the room through the camera it was painted from (Ocarina of Time's
-  Link's House, `room-paint.ts` in gameslate-shipofharkinian).
+  Link's House, `room-paint.ts` in mabelguide-shipofharkinian).
 - **Before leaving out a floor, look for it in the boss's and other objects' files,** not only the room's.
 
 - **Try one place of each kind on the Map before painting them all.** Where the route line is the map, a
@@ -64,13 +64,13 @@ picture's frame, cells and ids are in `maps.md`; the 256 MB an asset may write i
 - **Measure every room before you fix one:** the share of its walkable ground whose top surface is
   missing, untextured, black or plain grey. A contact sheet hides a room that is half missing. Write
   the test with the game's first drawn map, gated on the player's files, and have it list the rooms
-  over the limit (`plugin/zelda/tools/scenery-archive.test.ts`, gameslate-shipofharkinian).
+  over the limit (`plugin/zelda/tools/scenery-archive.test.ts`, mabelguide-shipofharkinian).
 - **Check the height painted, not only that something is.** At every pin, path point and enemy, compare
   the painted ground's height with the floor it stands on: the highest ground that faces up is often a
   roof, and every test passed while roofs and snow covered rooms people walk through
   (TimeSplitters 2, Sonic Unleashed). Paint the floors that can be stepped to from known places; one
   never reached is painted only where it is the only one (`plugin/sonic-unleashed/tools/drawn/stood.ts`,
-  gameslate-xbox360).
+  mabelguide-xbox360).
 - **Put every pin through the layer's own `affine` and look for paint there, on every map.** Compare the
   maps where many miss with their Outline: a miss on both is an old fault or something in the air, a
   miss on the picture alone means it is out of line.

@@ -1,5 +1,5 @@
-import { Bytes, type MonoAnswer, type MonoFound, type MonoQuery, type UnityNativeOffsets } from '@gameslate/sdk';
-import type { GameMemory } from '@gameslate/sdk/plugin';
+import { Bytes, type MonoAnswer, type MonoFound, type MonoQuery, type UnityNativeOffsets } from '@mabelguide/sdk';
+import type { GameMemory } from '@mabelguide/sdk/plugin';
 import { need } from '../unity/need.js';
 import type { MapCell } from './cell-map.js';
 import { FOES_QUERY } from './foes.js';

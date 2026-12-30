@@ -1,4 +1,4 @@
-import { guard } from '@gameslate/sdk';
+import { guard } from '@mabelguide/sdk';
 import type { ByteReader } from './byte-reader.js';
 import { need } from './need.js';
 

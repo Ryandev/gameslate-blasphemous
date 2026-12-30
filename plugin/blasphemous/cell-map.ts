@@ -1,4 +1,4 @@
-import { guard, type InputFile } from '@gameslate/sdk';
+import { guard, type InputFile } from '@mabelguide/sdk';
 import { z } from 'zod';
 import type { UnityGame } from '../unity/game-files.js';
 import { readOdin } from '../unity/odin.js';

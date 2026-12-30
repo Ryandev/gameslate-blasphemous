@@ -16,16 +16,16 @@ Read when the game has checklists, pins, collectibles, item grids or mission ste
   `needs` (item ids), `needsText` (any other requirement, a sentence) and `reward` apart, and keep
   `uses` and `notes` for what's left; never pack where, needs and reward into one note
   (Ocarina of Time's Gold Skulltulas, 2026-12-16). A plugin using `needsText`, a Ref `reward`
-  or tiers requires `@gameslate/sdk` ^0.5.16. A `ui.timelines` entry takes the same `where`,
+  or tiers requires `@mabelguide/sdk` ^0.5.16. A `ui.timelines` entry takes the same `where`,
   `needsText` and `reward`, drawn before its `detail` (MISSIONS-22): never `detail: "${reward}.
   ${summary}"` (the Bombers' Notebook until sdk 0.5.17); a plugin using them requires
-  `@gameslate/sdk` ^0.5.17.
+  `@mabelguide/sdk` ^0.5.17.
   A catalogue mission takes them too (MISSIONS-23, sdk 0.5.18): its place goes in `where`
   (the older `location` is drawn as Where only when `where` is absent, and was drawn nowhere
   before 0.5.18, so a mission naming both is refused), its reward in `reward`, never run into
   `detail`. A Ref entry that isn't a catalogue item (Gold Skulltulas, Pieces of Heart) names
   its picture as `icon` (QUEST-08); an `item`'s picture wins over it. A plugin using either
-  requires `@gameslate/sdk` ^0.5.18: the schemas are strict, so an older core refuses its packs.
+  requires `@mabelguide/sdk` ^0.5.18: the schemas are strict, so an older core refuses its packs.
   A row with none of them shows nothing when opened, which the maintainer called
   unhelpful (The Wind Waker's figurines, 2026-12-15), so give every row its where. Pieces of Heart and other "where is it" sets follow Ocarina of Time:
   a checklist opened from their counter, each entry with its place, needs and map pin.
@@ -49,7 +49,7 @@ Read when the game has checklists, pins, collectibles, item grids or mission ste
   game's own percentage, or fills its menu, never from a table's length: Vagrant Story's 409
   rooms were 361 (its completion mask) and its 80 spells 50 (the menus' four class lists), and
   Final Fantasy Tactics' 20 jobs 19 for Ramza (men can't be Dancers), so three lists could never
-  have been finished (gameslate-ps1, 2026-12-23). A count of who is with you now (guests in a
+  have been finished (mabelguide-ps1, 2026-12-23). A count of who is with you now (guests in a
   roster slot) is an `amount`, not progress: the save doesn't say who has ever joined. Where the
   game hands a thing out at random, no row can name its source: say what gives one at random, and
   check a hint that does name one against the reward code (two Sound Novels named bar jobs that
@@ -59,8 +59,8 @@ Read when the game has checklists, pins, collectibles, item grids or mission ste
   read from a level's tables while its clock is 0: they may still be empty (on Doom's engine for
   about 0.2 s, 2026-12-23), and a test on a real engine waits for the clock too. Before inferring
   a state from something absent, look for the engine's own copy of the original value: a Doom
-  line's side keeps the texture it loaded with, so a switch pressed before GameSlate attached
-  still reads as used (gameslate-idtech1 0.10.14).
+  line's side keeps the texture it loaded with, so a switch pressed before Mabel attached
+  still reads as used (mabelguide-idtech1 0.10.14).
   **A gated test asked for by name fails when its file is missing.** `VAR=$(fetch) vitest …`
   drops the fetch's exit code, so every test skips and the command passes: fetch in a script that
   stops, then run. A pre-push hook tests the files on disk, so it refuses a pushed commit that
@@ -73,7 +73,7 @@ Read when the game has checklists, pins, collectibles, item grids or mission ste
   the cell id its drawings tag (sdk 0.10.0): the row then opens the map on it, and Map Options'
   "<title> left" veils the cells left (MAP-29, MAP-30). Tag the cell on every layer that shows
   it: a drawing that draws rooms of several cells adds a `cellAreas: true` layer, one path a
-  cell, so the Local map marks the very cell the game counts (gameslate-ps1's SotN rooms).
+  cell, so the Local map marks the very cell the game counts (mabelguide-ps1's SotN rooms).
   Rows built from the player's files go in a `localSource` file the asset code writes. An enemy
   list is the `actorNotes` file with each actor's `name` and the game's own record of meeting it
   (`seenWhen`), drawn as a Ref section by `actorNotes.reference` (QUEST-09, QUEST-10).
@@ -85,15 +85,15 @@ Read when the game has checklists, pins, collectibles, item grids or mission ste
   first) waits behind a Reveal; a `tip` (a sentence, drawn last) is no spoiler. Put neither in
   `stats` (80 characters, drawn before Drops). A Where line that starts with its group
   ("Not on skill 3: MAP02") counts that label in its 400: budget the text after it, as
-  gameslate-idtech1's `levelsText` does, or the core refuses the whole file. A golden hash of
-  the extractor's outputs (gameslate-idtech1's `yarn golden`) runs in CI and the release run, not
+  mabelguide-idtech1's `levelsText` does, or the core refuses the whole file. A golden hash of
+  the extractor's outputs (mabelguide-idtech1's `yarn golden`) runs in CI and the release run, not
   in `yarn run check`: run it before handing back a change to what the asset code writes (a monster
   list too), or the push or release fails; `yarn golden:update` takes a change you meant (idtech1
   0.10.6, 2026-12-21). Where the same
   engine's games name their enemies differently (Freedoom renames every Doom monster), one table
   names them for both the live dots and the asset code, picked by the same input (the IWAD's file
   name on the command line and in the WAD list), with a test gated on the free game's files that
-  checks the table against the game's own strings (its DEHACKED cast names) (gameslate-idtech1
+  checks the table against the game's own strings (its DEHACKED cast names) (mabelguide-idtech1
   `monsters.ts`, DOOM-17). The items go the same way, everywhere the player reads a name (the
   Inventory, pins, guide rows, chips, the asset list's notes): the catalogue is static, so the
   decoder sends whose names as `state.variant` in every state, the title's too (an absent variant
@@ -104,20 +104,20 @@ Read when the game has checklists, pins, collectibles, item grids or mission ste
   registry manifest's `difficulties`), so a renamed skill is its own difficulty id per game
   (`freedoom_hmp`) at the same rank, and every pin or row gated on a skill accepts either id. Sweep
   every table a renamed game touches, the difficulties too: DOOM-18 renamed the items and left
-  Freedoom's skills labelled with Doom's names (gameslate-idtech1#17). A changed id reaches the
+  Freedoom's skills labelled with Doom's names (mabelguide-idtech1#17). A changed id reaches the
   core's copies too: the demo's frame (`tools/demo-frame-*.mjs`) and a committed fixture built by
   the pack (`tools/fixtures/doom-freedoom/manifest.json`, which DEMO-07 compares: any change to
   E1M1's pins) change in the pin's commit.
   The free game's test strips its own names before looking for the other's, in any case
-  ("Pump-action Shotgun" holds "Shotgun"), and skips ids (`shotgun_zombie`) (gameslate-idtech1
+  ("Pump-action Shotgun" holds "Shotgun"), and skips ids (`shotgun_zombie`) (mabelguide-idtech1
   `names.ts`, DOOM-18).
   Where the game names no enemies anywhere on the disc (only a set editor's internal names, which
   stay uncommitted), key a committed table of guide names by each kind's code address (its step
   or create routine, a fact), and look each placed kind up through the act's own object list; a
   stage module's address is that stage's only, as the same address in another module is
-  something else (gameslate-dreamcast's `enemies.ts`, SA-09). A tip there is written from what
+  something else (mabelguide-dreamcast's `enemies.ts`, SA-09). A tip there is written from what
   the player sees, never reworded from the decomp's comment on the enemy: two such tips shared
-  six or more words with the headers, and `gameslate-plugin overlap` against them caught it. A
+  six or more words with the headers, and `mabel-plugin overlap` against them caught it. A
   place list longer than one fact's 80 characters takes a different label per row ("Where",
   "Also in"): the core keys a card's rows by label.
   Give each actor its `picture` (sdk 0.9.0, QUEST-11): an `image` output of `purpose: 'actor'`
@@ -126,11 +126,11 @@ Read when the game has checklists, pins, collectibles, item grids or mission ste
   read how the game's own bestiary screen draws it:** Symphony of the Night's Librarian loads a
   ready-made 96 x 112 page per list entry (`LoadMonsterLibrarianPreview`, `BIN/MONSTER.BIN`, 15-bit
   colour), so 146 pictures, bosses and palette swaps included, came from one file with no sprite
-  assembly (gameslate-ps1 SOTN-24). Clear only the black joined to the page's edge, never every
+  assembly (mabelguide-ps1 SOTN-24). Clear only the black joined to the page's edge, never every
   black pixel (outlines are black too), and crop to what's left so a 40 px row thumbnail shows
   the enemy, not its frame.
   A row's `pinId` and `collectedBy` come from the same function the map's pin builder uses
-  (gameslate-gamecube's `pin-ids.ts`), and a gated test on the player's files checks each row's
+  (mabelguide-gamecube's `pin-ids.ts`), and a gated test on the player's files checks each row's
   pin exists with the same condition and every pin of that kind has a row. Where the files can't
   say which pin is which (The Wind Waker's two submarines share one stage, and nothing on the
   disc ties a sea sector to its room), leave both rows unpinned and untracked and name the pins
@@ -141,7 +141,7 @@ Read when the game has checklists, pins, collectibles, item grids or mission ste
   two give the wallet's steps in either order, and the save holds only the size) streams a flag
   per giver only where the total decides it: none of the steps taken (all false) or all of them
   (all true). With some taken, leave every giver's flag out, so the rows read not tracked, never
-  one guessed. Test a row a branch: none, one, all (gameslate-gamecube `great-fairies.ts`,
+  one guessed. Test a row a branch: none, one, all (mabelguide-gamecube `great-fairies.ts`,
   2026-12-16). And before calling a thing unrecorded, look for the container it comes in: a
   Tingle Statue has no bit of its own, but its chest does, so the chest's opened bit is the row's
   `collectedBy`, checked against the disc's chest in a gated test.
@@ -152,18 +152,18 @@ Read when the game has checklists, pins, collectibles, item grids or mission ste
   (every game)", the maintainer, 2026-12-15: "use an icon when you have one"). Several slots of
   one kind (bottles) share one picture rather than none.
   - **Only the game's own files.** Build pictures from the game itself, never from mods or
-    add-ons beside it: gameslate-idtech1 reads IWADs only, so a PWAD can't redraw the game's
+    add-ons beside it: mabelguide-idtech1 reads IWADs only, so a PWAD can't redraw the game's
     pictures. A sprite one edition lacks is an expected gap the asset list's notes explain, not a
     build failure (Doom's Super Shotgun without Doom II).
   - **Test every icon name against the game's own table.** Keep a pack test that every icon its
     items, counters and sets name is in that game's icon table: Majora's Mask's Wallet and Bomb
-    Bag named Ocarina-only icons and nothing caught it (gameslate-shipofharkinian `b02a7f4`,
+    Bag named Ocarina-only icons and nothing caught it (mabelguide-shipofharkinian `b02a7f4`,
     MM-12).
     A wired icon can still be a bad crop: look at every picture beside its name. All 16 of Chrono
     Cross's characters had one, and most showed only hair (2026-12-24).
   - **Read the HUD's palette code before writing "one picture for all" or "untinted".**
     Banjo-Kazooie's `jinjoscore.c` builds a separate palette per Jinjo, so one picture would draw
-    every Jinjo the same colour (gameslate-n64 `932e1cd`).
+    every Jinjo the same colour (mabelguide-n64 `932e1cd`).
 **A grid over a game's whole item list draws only what's held, one condition a slot.** Demon's
 Souls names some 1,800 weapons, shields, armour and goods (every upgrade level of every weapon is
 its own id), and a grid of all of them, the missing greyed, buries the few the player has. Give
@@ -178,7 +178,7 @@ machine, against 346 KB and 0.4 s with one. Watch for the empty slot's placehold
 holds the Bare Fists' id and an empty armour slot a bare piece's, the equipment screen says "No
 Equipment", and taking a helmet off can add a Bare Head record to the inventory that no tab lists:
 leave the placeholders out of the names, and prove each one with an unequip in a run
-(gameslate-ps3 0.2.5, 2026-12-21).
+(mabelguide-ps3 0.2.5, 2026-12-21).
 
 - **A pin says when it's collected with `collectedBy`** on a flag set the decoder streams (a
   chest's opened bit: `{ bit: { set: 'chests', index: scene * 4 + (flag >> 3), mask } }`). A
@@ -206,7 +206,7 @@ leave the placeholders out of the names, and prove each one with an unequip in a
    Arrows) is drawn not tracked, never as the answer, and counted held. Don't build it from one `{ id, when }` slot per stage: while
    the inventory is unread every `when` is unknown and every stage is drawn (a bottle's eleven at
    the title and on every stage load), which Wind Waker papered over with an "inventory read"
-   flag. A plugin using either requires `@gameslate/sdk` ^0.5.12: an older core refuses a `chain`
+   flag. A plugin using either requires `@mabelguide/sdk` ^0.5.12: an older core refuses a `chain`
    slot and drops `inventoryUnread`.
 
 ## Pitfalls seen in real plugins: Checklists, pins and collected state
@@ -215,13 +215,13 @@ leave the placeholders out of the names, and prove each one with an unequip in a
   hide, shuffle or hand over objects, and show some that start hidden or can't be picked up yet:
   read them, then pin. When the map comes from one region's ROM and the player runs another's
   build, compare the two setup lists before naming a pin by its index. Count the placements in the
-  ROM before trusting a README's number (gameslate-perfectdark 0.5.8, gameslate-n64 0.159.30,
+  ROM before trusting a README's number (mabelguide-perfectdark 0.5.8, mabelguide-n64 0.159.30,
   2026-12-23). Read the whole of a placed object's setup entry, and which setup (age, day, time)
   it is in: a thing never reachable there would never tick. A pin with its own flag is never a
   duplicate, however near another is. Compare what was found with what was placed: a pin outside
   its layer's frame is dropped silently, and a `length > 0` test hides that (Zelda, Sonic
   Adventure, 2026-12-23). A "chest" holding an impossible item is some other object
-  (gameslate-ps1, 2026-12-23).
+  (mabelguide-ps1, 2026-12-23).
 - **A checklist's row ids that a decomp doesn't list come from the ROM, held by a gated test.**
   Which map holds which balloon, token or shard is level data. Commit the ids and the place's
   name, no coordinates, and have a test gated on the ROM read the placements again and compare,
@@ -229,13 +229,13 @@ leave the placeholders out of the names, and prove each one with an unequip in a
   map holds), and a placed one with no row is a count that never fills. CI has no ROM, so also hold
   what committed data can: each row's level against the level its save bit belongs to, and the
   count a kong or a world. And a row that says "the Map pins it" names the category to turn on
-  when that category is off by default (gameslate-n64#3, 2026-12-23).
+  when that category is off by default (mabelguide-n64#3, 2026-12-23).
 - **List things in the order the game's own screen does.** A save's numbering (emblem bits, flag
   order) and the stage ids are rarely the order a menu shows: Sonic Adventure's Emblem Results
   page lists a character's stages in its story's order (Casinopolis third, Ice Cap fourth), not
   by stage or emblem number. Read the page's own table from the menus' module (its items' story,
   stage and place, sorted row by row), commit the order as ids, and hold it with a test gated on
-  the disc (gameslate-dreamcast's SA-11, `tools/disc.test.ts`). A RAM dump taken on the page
+  the disc (mabelguide-dreamcast's SA-11, `tools/disc.test.ts`). A RAM dump taken on the page
   holds the same module, to check the table against what the screen drew.
   Then sweep every list built from the same tables, not only the one reported: SA-11 put the
   stage missions in the page's order, but the story checklists still ran in the flag table's
@@ -293,13 +293,13 @@ leave the placeholders out of the names, and prove each one with an unequip in a
   `pin-categories.ts`, which the pack's declarations read too, never as an expression; shared
   builders (`topdown.ts`) set none. `plugin/pin-categories.test.ts` (in every scaffold; it scans
   each game's folder, or `plugin/` in a one-game plugin) refuses anything else, and a
-  map test checks the built pins' categories. The core checks too: `gameslate-plugin validate`
+  map test checks the built pins' categories. The core checks too: `mabel-plugin validate`
   (sdk 0.3.28) fails on registry pins in an undeclared category, and `extract-assets` writes
   extracted ones but prints each category and exits 1 for pins your current asset code built
   (pins in maps an earlier release left are reported, and a rebuild replaces them), so run it
   on a real build before a release. Mark spoilers
   `shownByDefault: false`. Renaming an id leaves maps built by earlier releases on the old id
-  until the player rebuilds them (gameslate-n64, 2026-12-06). When a category's pin `context`
+  until the player rebuilds them (mabelguide-n64, 2026-12-06). When a category's pin `context`
   ends with the answer (how a secret opens), set its `cardSentences` (sdk 0.3.28) to the leading
   sentences the spot card may show; the AI still gets all of it. The core keys on no category
   id (Doom's `secrets`, 2026-12-06). A category's `icon` is one of the sdk's `PIN_GLYPHS` (sdk
@@ -317,13 +317,13 @@ leave the placeholders out of the names, and prove each one with an unequip in a
   walks the categories the pin builder emits: Doom's pickups read "Pump-action Shotgun (Opened)"
   on the demo page until idtech1 0.10.8 (#167). No word yet says found (a secret area): #198.
 - **A pin helper spreads its spec** (`...spec`), never `category: spec.category` by hand, or the
-  pin-categories scan can't see the category (gameslate-n64, 2026-12-06).
+  pin-categories scan can't see the category (mabelguide-n64, 2026-12-06).
 - **An item "a script hands out" is usually in the ROM's data, not only in code.** DK64's 12
   "unpinnable" golden bananas, 10 crowns and 8 keys came from the model scripts (asset table 0xA:
   an arena pad's map exit, a key's `SAVE_FLAG_SET`), the camera paths (table 8: a command point
   that spawns the present actor with a reward index) and a few code anchors (a goal node, a boss on
   its boss map), each placement read from the ROM. Census which flags the save counts that no pin
-  holds, then follow each flag's writer before calling it unpinnable (gameslate-n64, 2026-12-06).
+  holds, then follow each flag's writer before calling it unpinnable (mabelguide-n64, 2026-12-06).
 - **Numbered pins need gapless slots.** If pins are numbered over the set slots after filtering
   out empty ones, refuse a set slot after an empty one: otherwise the labels drift from the slot
   index a counter reports, and a `pinRules` match hides the wrong pin (2026-12-05).
@@ -374,7 +374,7 @@ leave the placeholders out of the names, and prove each one with an unequip in a
   the pipes turn into save bits (one switch raises two pipes, two bits), and the crypt's lid isn't
   in the setup file at all (its coffin spawns it, so the coffin carries the pin). A thing whose
   state the save drops (a water level that drains, a timed pad) still gets a pin, with no state
-  and a card that says why (gameslate-n64, 2026-12-07).
+  and a card that says why (mabelguide-n64, 2026-12-07).
 - **Items a room's scripts place: read the bytecode, follow the record.** Paper Mario places its
   badges, Star Pieces and items from EVT scripts in each room's overlay, not from a data table.
   An EVT command is opcode, argc, args (big-endian words), and a call's first argument is the API
@@ -389,7 +389,7 @@ leave the placeholders out of the names, and prove each one with an unequip in a
   decomp's source text room for room before trusting the counts: it found Tubba's Mystical Key
   chest, whose script gives the key with `AddKeyItem` where the common chest scripts start
   `Set(LVarA, item)`, and showed the source's extra hits were its `dead/` copies and test map
-  (gameslate-n64, 2026-12-07).
+  (mabelguide-n64, 2026-12-07).
 - **A stage's own objectives are the location's, and each of several targets takes its own record
   where the game keeps one.** GoldenEye's watch objectives aren't catalogue missions: the
   extractor lists them as the stage location's `objectives` (the Missions panel's area objectives,
@@ -404,7 +404,7 @@ leave the placeholders out of the names, and prove each one with an unequip in a
   target for its destroy (the tagged object's prop and destroyed state), photo, room and deposit
   criteria, so those pins take their own; a collect (Bond's inventory) or a script's stage flag
   keeps none, so those pins take the objective's and say so in their `context`. Test that the flag
-  and the status agree for every status, and census the pins against the ROM (gameslate-n64,
+  and the status agree for every status, and census the pins against the ROM (mabelguide-n64,
   2026-12-07).
 - **Data a script hands another script is found by the handing, not by scanning for the data.**
   Paper Mario's trees and bushes take their drop lists through `Set(LVar0, config)` and a
@@ -414,7 +414,7 @@ leave the placeholders out of the names, and prove each one with an unequip in a
   other arm and an `EndIf` and nothing else. Count every such bind no `Set` reaches as unread, so
   a pattern you didn't foresee shows up in the census instead of vanishing. A struct the decomp
   declares in a `.c` (`FoliageDropList`) still comes from the probe through `sourceTypes`, and an
-  array's stride from `offsetof(Type, arr[1])` (gameslate-n64, 2026-12-07).
+  array's stride from `offsetof(Type, arr[1])` (mabelguide-n64, 2026-12-07).
 - **A reward's spawn call: check its map against the floor, and whether it counts things or
   events.** Banjo-Kazooie's tooth jiggy sits in `CC/ch/tooth.c` with Clanker's Cavern's code, but
   its coordinates are inside Clanker, another map: only a ROM test standing every reward over a
@@ -442,7 +442,7 @@ leave the placeholders out of the names, and prove each one with an unequip in a
   the instruction's distance into it, and check the opcode so a moved instruction fails loud.
   Unit tests use made-up positions, heights and instructions, kept off the game's own values (a
   ROM test checks the made-up mud hut heights against the real huts), and a ROM test stands each
-  reward over its map's floor (gameslate-n64, 2026-12-07).
+  reward over its map's floor (mabelguide-n64, 2026-12-07).
 - **A position the code passes to a spawn call is read at the call, never copied.** Super Mario
   64's given stars fly to `spawn_default_star(x, y, z)`: x and y in `$f12`/`$f14`, z's bits in
   `$a2` (o32), which IDO sets from `lui` (+ `ori`) + `mtc1` immediates or from `.rodata` by `lui` +
@@ -462,13 +462,13 @@ leave the placeholders out of the names, and prove each one with an unequip in a
   failing: commit each call's order among the function's jals to that callee, count them in the
   ROM, and test that the order follows the cited source lines. Walk back no further than the
   segment's start, never into a branch-likely's delay slot (it runs only when taken), and start
-  the run at any earlier branch's target inside it (gameslate-n64, 2026-12-07).
+  the run at any earlier branch's target inside it (mabelguide-n64, 2026-12-07).
 - **An unknown kind gets its own category, never a known one's.** Items whose kind no run named
   go in an Unidentified category, so a key among them doesn't drop out of the Keys filter.
 - **A pin's id comes from the entity (its flag, its record), never its place in a list,** which moves
   when the reader finds one more (2026-12-25). **Ids are unique across a game's maps:** a waypoint
   matches by id alone, so a shared id let
-  an old waypoint show an unbeaten demon's stone (gameslate-ps3 0.2.12, 2026-12-23).
+  an old waypoint show an unbeaten demon's stone (mabelguide-ps3 0.2.12, 2026-12-23).
 - **A set whose names are no spoiler says `namesSafe: true`** (`minSdk` 0.34.0): cups or planets that
   Missions already names. Every row is then named, found or not, and a row's `revealWhen` is ignored.
 - **A table worked out from the game's scripts has a test listing the script bodies no entry claims,**
@@ -489,7 +489,7 @@ leave the placeholders out of the names, and prove each one with an unequip in a
 - **In a randomizer only a place's own flag ticks it,** never an item held or a count (2026-12-26).
 - **A fact added to a list's row costs a tap:** a row with a place on the Map and nothing more to say opens
   the Map at once, and one with a fact opens itself first. A place the game doesn't name is said by what is
-  near it, using only what every spoiler level may show (gameslate-ps1, 2026-12-26).
+  near it, using only what every spoiler level may show (mabelguide-ps1, 2026-12-26).
 - **Print a list's words before building the maps that carry them,** at their longest and beside the row's
   buttons on a phone: a build cost six minutes to show an overflow (2026-12-26).
 - **An item's card names its pin's place wherever the player stands** ("On the map in ..."): put the
@@ -522,7 +522,7 @@ and check the half days the actor is listed for in the same test. Somebody only 
 is in no main setup, so mark them yourself, hidden until the game puts them there. Run every state's
 pin through the levels as a device that has been nowhere: a place the row names needs `reachedWhen`,
 and a common word that is also an item's name ("Cucco") holds back whoever has it in theirs
-(gameslate-shipofharkinian, 2026-12-27).
+(mabelguide-shipofharkinian, 2026-12-27).
 - **A chain is played through once per way it can go wrong.** Read each person's day from start to finish
   and list every step that can be missed: a thing not handed over, a letter not posted, a fight lost, another
   quest that sends the person away. Each is a row of the test table with its moment, and says where the button
@@ -547,7 +547,7 @@ and a common word that is also an item's name ("Cucco") holds back whoever has i
   `when: { variant }` (as does a chapter; `minSdk` the version with MISSIONS-67), never a `done` that another story meets: that ticks what the
   player never did. Unread, nobody's steps show, so the decoder gives the variant as soon as a game is loaded. Test each story apart,
   `playAsNext(catalogue, { variant })`. What a story can go on without goes in `optional` chapters: a skipped step in a main one holds Next there.
-  Hold it with `playOutOfOrder` (`@gameslate/sdk/testing`): list the needed steps and what each waits for, from the scripts. A chapter ends on a
+  Hold it with `playOutOfOrder` (`@mabelguide/sdk/testing`): list the needed steps and what each waits for, from the scripts. A chapter ends on a
   step the story needs, and one that can't be done before the chapter's others: else Next goes past them for good (2026-12-30).
 - **Compare a mark with its script by the item as well as the number:** games use one number for different things in different stories.
 - **A guide may tie a prize to a place the game doesn't** (Twilight Princess, 2026-12-29): both ours gave each howling

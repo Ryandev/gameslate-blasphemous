@@ -1,4 +1,4 @@
-import type { Catalogue } from '@gameslate/sdk';
+import type { Catalogue } from '@mabelguide/sdk';
 import { AREA_FILTER, areaId, AREAS, ENEMY_NOTES, isReached } from './areas.js';
 
 /* a choice's label has 40 letters at most, and this one's whole name is a boss's */

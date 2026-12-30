@@ -5,7 +5,7 @@ import {
     type MapLandmark,
     type MapLayer,
     type PlaceName,
-} from '@gameslate/sdk';
+} from '@mabelguide/sdk';
 import { need } from '../unity/need.js';
 import type { Point } from '../unity/scene.js';
 import { regionPlaceId } from './areas.js';

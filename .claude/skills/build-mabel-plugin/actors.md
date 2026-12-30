@@ -16,20 +16,20 @@ Read before you read the game's actor list, or put enemies or people on a map or
   rows (a boss's parts, a recoloured kind with other numbers): key by name, keep only the facts
   every row of the name agrees on, and never pick a row. Leave out a drop the game names nowhere
   (a heart, gold) and a `chance` the game works out at each kill from the player's luck: an
-  invented one is worse than none (gameslate-ps1 `enemies.ts`, SOTN-16).
+  invented one is worse than none (mabelguide-ps1 `enemies.ts`, SOTN-16).
 - **A built picture shows on a card only if the actor's note names it** (`picture`): the map finds the
   token by itself, the card doesn't. Test the notes file the build makes: all 15 Zelda bosses had a
-  picture and no card showed one (gameslate-shipofharkinian, 2026-12-26).
+  picture and no card showed one (mabelguide-shipofharkinian, 2026-12-26).
 - **An actor's picture is its map token too:** the map draws a live dot or an actor pin as
   `actors/<actorLabelToSlug(label)>` when that `purpose: 'actor'` image is built, no contract
   needed. A bestiary that keys its pictures by entry (`enemy-list-001`) draws none on the map:
   file the first entry of each name under the name's key, and let a later entry of the name keep
-  its own id (gameslate-ps1 `sotnEnemyPictureIds`, SOTN-38). A token is 28 px, so a tall, thin
+  its own id (mabelguide-ps1 `sotnEnemyPictureIds`, SOTN-38). A token is 28 px, so a tall, thin
   bestiary page reads small: show the maintainer a before and after first.
 - **Actor tokens from a game's own models** (OoT's `zelda/tools/token.ts` in
-  gameslate-shipofharkinian, The Wind Waker's `wind-waker/tools/token.ts` in gameslate-gamecube):
+  mabelguide-shipofharkinian, The Wind Waker's `wind-waker/tools/token.ts` in mabelguide-gamecube):
   an image asset with `purpose: 'actor'` and the id the app makes from the pin's label
-  (import `actorLabelToSlug` from `@gameslate/sdk`; never copy the app's code into a plugin: it is
+  (import `actorLabelToSlug` from `@mabelguide/sdk`; never copy the app's code into a plugin: it is
   GPL). Draw the bind pose, framed to the model's bounds, lit as
   the game lights an actor, and read the light from the game's code, not by eye:
   - TWW's actor palette is Pale's first six bytes (`mActor_C0`, `mActor_K0`), not a background
@@ -74,7 +74,7 @@ Read before you read the game's actor list, or put enemies or people on a map or
     row ("Ganondorf, the Gerudo king" over "The Gerudo king, a man …"). Run
     `plugin/live.test.ts` before committing a new asset kind: it builds every listed asset from
     the fixture archive in the sandbox, which a portrait that threw on a missing object failed
-    (gameslate-shipofharkinian 0.8.11, OOT-23, MM-21).
+    (mabelguide-shipofharkinian 0.8.11, OOT-23, MM-21).
   - The same goes for every map token, not only the pictured people: an actor table ported from
     a guess ("object_gm" for Gorman) points at an object that holds no model, or at one shared
     with a prop or another actor whose skeleton is listed first (2 Ship's Deku Mask, the Goron
@@ -85,7 +85,7 @@ Read before you read the game's actor list, or put enemies or people on a map or
     picture's own entry (one source), and look at a contact sheet of every token. Hold it with
     gated tests that every token draws pixels, that no object with several skeletons goes
     unnamed, and that a person's token draws the picture's pixels; the last two fail on a table
-    that guesses (gameslate-shipofharkinian#2, 2026-12-23). Compare each token's object with the
+    that guesses (mabelguide-shipofharkinian#2, 2026-12-23). Compare each token's object with the
     actor's `ActorProfile`, and the profile's id with the live actor's; one actor can play several
     people, so name by its params.
     A colour the code sets (Zelda, 2026-12-23): read the material's colour combiner before using
@@ -119,7 +119,7 @@ Read before you read the game's actor list, or put enemies or people on a map or
     a video-memory row: its upper half isn't the next run of `g_Clut`. Where the decomp names no
     speaker's table, draw each page in both and look: the wrong one flecks the face with stray
     colours; then pin a hash of each picture looked at in the disc test, so a later swap fails
-    (gameslate-ps1 SOTN-46, 2026-12-22). Name the icon on the person's Ref entry itself, so its
+    (mabelguide-ps1 SOTN-46, 2026-12-22). Name the icon on the person's Ref entry itself, so its
     `revealWhen` keeps the face back with the name.
   - A creature whose own model the code doesn't name (an unmatched actor file) or doesn't read
     alone may have a whole, posed model elsewhere in the game: The Wind Waker's Nintendo Gallery
@@ -132,12 +132,12 @@ Read before you read the game's actor list, or put enemies or people on a map or
   - A part of a map with neither model nor collision may be another stage, not an actor's work
     (Outset's hilltop is the Fairy Woods, `A_mori`): check the room's actors and its distant
     (LOD) model before writing that an actor draws it.
-  - Time a batch of renders in the asset sandbox (`AssetSandbox` from `@gameslate/sdk/host`, on
+  - Time a batch of renders in the asset sandbox (`AssetSandbox` from `@mabelguide/sdk/host`, on
     the PC), not in vitest: QuickJS ran 134 figurines in 179 s against V8's 6 s. An asset gets 600 s
     (`ASSET_LIMITS.callMs`; read the constant, not a doc), so a batch that long is legal, but split
     a slow one (an asset a hall) so a Build shows progress and one failure costs little. For a
     look on the PC, bundle a scratch script with esbuild into one `.mjs` and run it with the
-    deployed node (`~/.local/share/gameslate/node/bin/node`), no `node_modules` copied; gate each
+    deployed node (`~/.local/share/mabel/node/bin/node`), no `node_modules` copied; gate each
     batch inside its own ssh command (`pgrep -f "gamescope --backend headless|dolphin-emu" &&
     exit`), as a check only printed let an 11 s render run beside another agent's headless game
     (2026-12-16). A gated test's
@@ -150,7 +150,7 @@ Read before you read the game's actor list, or put enemies or people on a map or
   the second eye, and a face left to a default has its eyes shut. Read Draw, OverrideLimbDraw and
   PostLimbDraw to the end: they hide limbs, swap them and add pieces, and a hidden limb still takes
   its place in the flex skeleton's matrix list. Have the archive test list every segment left
-  unnamed and pin every face you guessed (gameslate-shipofharkinian 0.8.15, 2026-12-23).
+  unnamed and pin every face you guessed (mabelguide-shipofharkinian 0.8.15, 2026-12-23).
 - **A decomp's object-type table is the best enemy filter.** Bomberman Hero's `gObjInfo` (a homing
   bomb target, hurts on touch, scores points) told enemies from blocks, switches, pickups and
   spawners where guessing from RAM bytes had failed (2026-12-08: 13 types became 26). Look for the
@@ -247,16 +247,16 @@ Read before you read the game's actor list, or put enemies or people on a map or
   type table's developer tags name families, not "enemy"; a touch-damage byte and a score byte
   each turned out to cover pickups too. Pin what a code path names (the pickup switch's cases,
   checked through its jump table in the ROM), and leave enemies off with the blocker written down
-  rather than guess them from tags or from what hurts (gameslate-n64, 2026-12-07).
+  rather than guess them from tags or from what hurts (mabelguide-n64, 2026-12-07).
 - **Before calling a figure on screen an enemy, check it isn't the player.** A README called a
-  figure beside the player an enemy; it was the player's own model (gameslate-n64, 2026-12-07).
+  figure beside the player an enemy; it was the player's own model (mabelguide-n64, 2026-12-07).
 - **Find the camera to check actors against the screen.** The look-at and eye are the float
   triples a few hundred to a few thousand units above the player across snapshots (Bomberman Hero:
   0x8016E140 and 0x8016E14C). Projecting live objects through them onto `screen.png` makes "is this
   type an enemy" a quick check across a whole TAS. "Moved since placed" (a live object against its
   placement record, a few units' slack for types that spawn offset) is the cheap motion test; a
   type counts as an enemy only when both agree, and bosses (still bodies, moving attacks) stay out
-  (gameslate-n64, 2026-12-07).
+  (mabelguide-n64, 2026-12-07).
 - **Tell an actor's kind by what its own files do, not by its name.** Five ship names share
   `daObj_Ikada_c`, which picks its collision by a params field; the submarines are the kind whose
   collision on the disc carries the exit the decomp sends into the submarine stage
@@ -264,9 +264,9 @@ Read before you read the game's actor list, or put enemies or people on a map or
   through another stage (Outset's fairy fountain, through the Fairy Woods) has no doorway on the
   world map: leave its pin out, name it in the gated disc test and the README's Limitations,
   never pin it at a guessed spot
-  (gameslate-gamecube, 2026-12-16).
+  (mabelguide-gamecube, 2026-12-16).
 - **Where the executable keeps C++ RTTI, the class names tell look-alike objects apart.** Read the
-  most derived one: a first guess from shape was the base class (gameslate-xbox360, 2026-12-23).
+  most derived one: a first guess from shape was the base class (mabelguide-xbox360, 2026-12-23).
 - **Some enemies have a beaten flag of their own:** read the actor's Init, not only the
   room-clear flag (Zelda 0.8.19, 2026-12-23).
 - **Look for the game's own list of characters before using the disc's placements,** and filter it by
@@ -278,7 +278,7 @@ Read before you read the game's actor list, or put enemies or people on a map or
   the one being fought and draws its bar over the others, so send it only
   once the fight is on (the game's own bar, the first hurt, the monster awake). Before marking one,
   check for copies (a bar tells the real Fool's Idol from its decoys), a boss's parts and leftover
-  pieces, and scenes that hide who it is; test each (gameslate-ps1, -ps3, 2026-12-24 and 25).
+  pieces, and scenes that hide who it is; test each (mabelguide-ps1, -ps3, 2026-12-24 and 25).
 - **Every enemy and boss has a tip on its card: how to beat it,** in two or three short sentences
   (`actorNotes`), from the first release. Both fresh judges put a card without one at or near the
   top of their faults (2026-12-25). Every test passes on a wrong tip: over a dozen of Zelda's 136 were,
@@ -333,4 +333,4 @@ Read before you read the game's actor list, or put enemies or people on a map or
   an enemy that is everywhere. Held-back enemies aren't drawn or counted, so no line says "see who waits there"
   (Blasphemous, 2026-12-27).
 - **"Drawn" doesn't mean "a person":** compare the marks with the screen in a room that has statues and doors, and on a
-  black one while a room loads, not only in a town (gameslate-ps1 CC-32, LOM-29, 2026-12-29).
+  black one while a room loads, not only in a town (mabelguide-ps1 CC-32, LOM-29, 2026-12-29).

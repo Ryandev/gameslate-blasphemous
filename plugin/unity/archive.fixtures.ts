@@ -1,4 +1,4 @@
-import type { InputFile } from '@gameslate/sdk';
+import type { InputFile } from '@mabelguide/sdk';
 
 /*
  * A small Unity archive written by hand for the tests, in the format `data.unity3d` has: no byte of

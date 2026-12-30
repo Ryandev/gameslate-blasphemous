@@ -20,7 +20,7 @@ const RESOLVE_PERIOD_MS = 1000;
 const MOST_LOG_BYTES = 20 * 1024 * 1024;
 const GAME_FAILED_TO_START = 127;
 
-const folder = path.join(os.homedir(), '.local/share/gameslate-dev/blasphemous-probe');
+const folder = path.join(os.homedir(), '.local/share/mabel-dev/blasphemous-probe');
 
 class ProbeLog {
     private readonly started = performance.now();

@@ -1,4 +1,4 @@
-import { guard, type InputFile } from '@gameslate/sdk';
+import { guard, type InputFile } from '@mabelguide/sdk';
 import { ByteReader } from './byte-reader.js';
 import { lz4Decompress } from './lz4.js';
 import { need } from './need.js';

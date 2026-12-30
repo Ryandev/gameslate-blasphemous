@@ -12,9 +12,9 @@ Read when you write a walkthrough, a Ref manual or hint text.
   that taught:
   - Write a master walkthrough in your own words first, in the repo's git-ignored
     `private/<game>/master.md`, from sources kept beside it in `private/<game>/sources/`; cut
-    the catalogue's short steps from it, and run `gameslate-plugin overlap` on both.
+    the catalogue's short steps from it, and run `mabel-plugin overlap` on both.
   - Gather sources from at least three independent sites (`private/<game>/sources/<site>/`
-    or `<site>-<page>.txt`): `gameslate-plugin overlap` fails with fewer. Why: on 2026-12-15
+    or `<site>-<page>.txt`): `mabel-plugin overlap` fails with fewer. Why: on 2026-12-15
     The Wind Waker's guide was written from 113 pages of one wiki, and a fact the review
     doubted had nothing to be checked against.
     `overlap` matches six words exactly, so a source's sentence with one word swapped ("Wait
@@ -27,17 +27,17 @@ Read when you write a walkthrough, a Ref manual or hint text.
   - **Read the game's own booklet first, the US one where there are several.** It gives the page
     order, the topics a new player needs and what needn't be held back; the code then settles each
     fact. Symphony of the Night's Ref was written from guides, and the booklet, read last, still
-    added what each sub-weapon does and what ends poison, a curse and stone (gameslate-ps1
+    added what each sub-weapon does and what ends poison, a curse and stone (mabelguide-ps1
     SOTN-103 to SOTN-105, 2026-12-25).
   - **Two playable characters: check each item fact in both characters' code**, and say whose it is
     on any card both can see. Alucard's Holy Water card described Richter's flames, and a cost was
-    given for one where the other's differs (gameslate-ps1, 2026-12-25).
+    given for one where the other's differs (mabelguide-ps1, 2026-12-25).
   - **Read which release a guide walks before counting it.** A guide site files a guide under
     every platform the game came out on; the guide's own header says which it covers ("Platform:
     Wii"). Sonic Unleashed's three GameFAQs walkthroughs, filed under PlayStation 3, all cover the
     Wii and PS2 game, whose stages, fights and enemies differ from the Xbox 360's. A fact the
     releases share (the story, a boss's name and country) counts where a source on the pack's own
-    release agrees; a tip, a button, a stage list or a first appearance doesn't (gameslate-xbox360
+    release agrees; a tip, a button, a stage list or a first appearance doesn't (mabelguide-xbox360
     SU-22, 2026-12-21).
   - **Fetch sources that serve plain pages, and never work around a bot wall.** GameFAQs,
     StrategyWiki, the Fandom and wiki.gg wikis, IGN, Neoseeker and SuperCheats answer a script
@@ -52,17 +52,17 @@ Read when you write a walkthrough, a Ref manual or hint text.
     guides, each with OCR text beside it (the "find a scanned guide's text" pitfall below): for
     Banjo-Kazooie, with StrategyWiki, the Fandom wiki, GameFAQs and TCRF all walled, the US and
     PAL booklets, Nintendo Power's and Prima's guides and a magazine tips book made five sites
-    with Wikipedia (gameslate-n64, 2026-12-21).
+    with Wikipedia (mabelguide-n64, 2026-12-21).
   - **Check a controls table's buttons.** A wiki draws them as pictures, so its saved `.txt` has
     empty cells: read the `.htm`'s `<img alt>` (StrategyWiki's "A button", the Sonic Wiki Zone's
     "XboxA"). A scanned manual's OCR turns the PlayStation's face buttons into `@`, `®` and `©`:
     tell them apart by the moves that share a sign, and count a row as agreeing only where the sign
     is legible. A control the sources don't name alike three ways is left out of the pack's controls
-    text and named in the README's Limitations (gameslate-xbox360's How to Play, SU-21, 2026-12-21).
+    text and named in the README's Limitations (mabelguide-xbox360's How to Play, SU-21, 2026-12-21).
   - **Directions: draw the rooms, trace the route, and start each step where the last one ended.** A
     step in Symphony of the Night sent the player up a dead end until it was checked against the
     disc's layouts, which a test now holds the words to. Name a lever by what it starts ("Lever:
-    starts the elevator"), and a tip that needs an item says "if you have it" (gameslate-ps1
+    starts the elevator"), and a tip that needs an item says "if you have it" (mabelguide-ps1
     SOTN-70, SOTN-75, 2026-12-24).
     A way through a room is read from every door of it and every moving platform's path points, the next
     rooms' included, not from the one platform the question names: Woodfall Temple's boss key step named
@@ -71,7 +71,7 @@ Read when you write a walkthrough, a Ref manual or hint text.
     reach, gate each part of The Story So Far, and the people and enemies first met in it, on the
     flag the game sets when that part opens (Sonic Unleashed: each country's open-on-the-globe
     flag, the last battle on the final boss's clear), and test a save just past each flag: its
-    part opens, the next stays back (gameslate-xbox360 `manual.ts`, SU-19). Where the sources
+    part opens, the next stays back (mabelguide-xbox360 `manual.ts`, SU-19). Where the sources
     disagree on the order parts open in, each part's text stands alone: no "with the professor
     free" in a part that may open before the rescue. Pin each person's first part in the test as
     a literal, not through the lookup the code makes.
@@ -81,7 +81,7 @@ Read when you write a walkthrough, a Ref manual or hint text.
     waits for the next proven one (Banjo-Kazooie's Brentilda, past the first note door, waits
     for Treasure Trove Cove's entrance beyond it). Title a gated person "Name, the description"
     ("Chimpy, the monkey") where the bare name is an always-drawn mission title, or
-    `spoilerProblems` flags the mission (gameslate-n64 `manual.ts`, BKREF-02, BKREF-03). Then
+    `spoilerProblems` flags the mission (mabelguide-n64 `manual.ts`, BKREF-02, BKREF-03). Then
     test always-shown text by each gated entry's own name (the title before the comma), less the
     names the pack draws at every level anyway (item labels, counters, mission titles): a test
     by full title passed "Mumbo's spells" and a bare "Snacker" (BKREF-05, the test-quality lens).
@@ -90,7 +90,7 @@ Read when you write a walkthrough, a Ref manual or hint text.
     chapter's first value, a partner at the value named for their joining (taken with their
     party slot, unproven), a boss at its `DEFEATED_` value and a freed helper at the chapter's
     rescue value: add the names to the addresses spec's `constants` and regenerate, never type
-    the numbers, and write them out as literals in the test (gameslate-n64 `paper-mario-64/manual.ts`,
+    the numbers, and write them out as literals in the test (mabelguide-n64 `paper-mario-64/manual.ts`,
     PMREF-02, PMREF-03). Title a chapter's part apart from its mission ("Chapter 1 begins"): the
     mission title is drawn before the part opens, so `spoilerProblems` reads it as naming the part.
   - **A pack that already holds its levels back opens the manual's parts by the same reveal.**
@@ -102,7 +102,7 @@ Read when you write a walkthrough, a Ref manual or hint text.
     once freed, and the gap goes in the README's Limitations; don't add a memory read for the
     manual alone. In the playthrough sweep, count the gated missions' titles (the level names)
     among the names held back, not only the manual's people, and check the ending's words in
-    gated text too: the last part opens before the fight (gameslate-n64
+    gated text too: the last part opens before the fight (mabelguide-n64
     `donkey-kong-64/manual.ts`, DK64-02, DK64-05). A booklet's level pages are prose like its
     Story: parts written from them kept their order and adjectives ("grimy", "rusty", "edge
     round") at 0 `overlap` runs, so give the writer facts per level, not the page.
@@ -112,7 +112,7 @@ Read when you write a walkthrough, a Ref manual or hint text.
     lifts the group. Test both: the shipped state (flags absent) holds it back, a state with the
     flags read opens it just past its flag. A game whose arcs run in any order and whose sources
     don't agree three ways on which quest opens each arc may hold them all on the final story's
-    own quest while it is unread (Legend of Mana, gameslate-ps1 `manual.ts`, LOM-02), but that
+    own quest while it is unread (Legend of Mana, mabelguide-ps1 `manual.ts`, LOM-02), but that
     gate would open unplayed arcs once read: add a test that fails when the group is lifted
     while the arcs share one gate. The people the game's own manual
     introduces are safe to name from the start, at the manual's depth: their twists go in the
@@ -132,7 +132,7 @@ Read when you write a walkthrough, a Ref manual or hint text.
     stars that door asks, `savedStars`, read in a run), so a misread bit opens a part only for a
     player who already holds those stars; test each part opening alone just past its gate, and
     staying back with its bit but one star fewer, and with the stars but no bit
-    (gameslate-n64 `plugin/super-mario-64/manual.ts`, SM64REF-02).
+    (mabelguide-n64 `plugin/super-mario-64/manual.ts`, SM64REF-02).
   - **A booklet's prologue can be wrong about the game; the pack's own data can't be.** Super
     Mario 64's booklet says the Toads are missing, and three sources repeat the prologue, but the
     castle is full of Toads and the pack pins the ones that give stars. Before the manual says
@@ -141,12 +141,12 @@ Read when you write a walkthrough, a Ref manual or hint text.
     Boo's Haunt" names a gated "Big Boo", and `spoilerProblems` flags it though the name is no
     secret: title the entry "Big Boo, the ghost of the house" (or "Boos", "Whomps"). The
     reveal-word test that skips names drawn anyway pins the skipped list as a literal, so a new
-    label can't quietly drop a gated name from the check (gameslate-n64 SM64REF-05).
+    label can't quietly drop a gated name from the check (mabelguide-n64 SM64REF-05).
   - **Test the manual over a playthrough, not one list.** Build the saves a step at a time
     (each the last plus one item, pearl or boss bit, decoded from fake memory as the live pack
     reads it), pin which part each step opens and the step each person is first named at, then
     assert at every step that no entry shown names a person, enemy or twist whose own gate isn't
-    met there (gameslate-gamecube `guide/manual.test.ts`, TWW-54). It catches a boss tip naming
+    met there (mabelguide-gamecube `guide/manual.test.ts`, TWW-54). It catches a boss tip naming
     an ally met later (Gohma's fight and Valoo), which an always-shown twist list never reads. A
     How to Play entry for an item takes the item (`item: id`, found once held) and no
     `revealWhen`: a gated title becomes an unseen name, and `spoilerProblems` then flags every
@@ -161,7 +161,7 @@ Read when you write a walkthrough, a Ref manual or hint text.
     Number the criteria with the game's own spec prefix (TWW-51), written in its spec: a prefix
     no spec defines (TWWREF) is traced by nothing (the test-quality lens, 2026-12-21).
   - **Read a booklet's prose against your text by hand, a sentence at a time.** `overlap` counts
-    shared runs of six words; run `gameslate-plugin overlap <sourcesDir> <files> --paraphrase`
+    shared runs of six words; run `mabel-plugin overlap <sourcesDir> <files> --paraphrase`
     too: it lists each sentence of ours with 0.6+ of its content words (4+) in one source
     sentence, beside that sentence, for you to read. It is noisy and never fails, so it points
     at what to read and clears nothing. A retelling that keeps the booklet's order, images and one fact per
@@ -170,10 +170,10 @@ Read when you write a walkthrough, a Ref manual or hint text.
     phrase ("the dark one", "golden power"). The same goes for a control hint cut from the
     booklet's page ("sail with the wind behind you"). Why: The Wind Waker's first Backstory
     passed `overlap` at 0 runs and the data-licensing lens still found it the booklet's prologue
-    sentence by sentence (gameslate-gamecube, 2026-12-21). A translation passes both checks at
+    sentence by sentence (mabelguide-gamecube, 2026-12-21). A translation passes both checks at
     0 too, as they compare words in one language: Vagrant Story's first story parts were the
     Japanese Wikipedia's plot rendered into English clause by clause, in its order and with its
-    images, and only the data-licensing lens caught them (gameslate-ps1, 2026-12-22). Take
+    images, and only the data-licensing lens caught them (mabelguide-ps1, 2026-12-22). Take
     only facts from a source in another language, and write each part as a recap of where
     things stand, not as the article's run of events. Synonyms hide an English source's frame
     the same way: the rewrite still followed the English article's sentences ("escapes with his
@@ -181,19 +181,19 @@ Read when you write a walkthrough, a Ref manual or hint text.
     guide's bios, field by field. After `overlap`, read each story sentence beside the article's
     plot and the guide's bios, and recast any that keep their who-with-whom order. Characters written from a booklet's
     blurbs go the same way ("not a Belmont by blood"): give the writer a list of facts per
-    person (gameslate-ps1 SOTN-44).
+    person (mabelguide-ps1 SOTN-44).
     Per-character plot sections are the trap's commonest shape: Japanese Wikipedia's ストーリー
     entries and Italian Wikipedia's Trama per character are each a ready-made "start of the
     story" part, and Sonic Adventure's first draft rendered them clause by clause ("lives alone
     … bored … a bird crashes into her"; "one night Froggy grew a tail, swallowed the lucky stone
-    … ran off") while passing `overlap` at 0 (gameslate-dreamcast SA-15, 2026-12-22). Read
+    … ran off") while passing `overlap` at 0 (mabelguide-dreamcast SA-15, 2026-12-22). Read
     every `*-start` part beside that wiki's entry for the character, and keep to one state
     sentence plus at most one fact where a source tells the part as a run of events.
   - **Write the pack's skeleton first, then brief the writer.** Lay out the chapters and steps
     with every `done`, `needs`, `pinId`, `locationId` and `revealWhen` wired and `'TODO'` text,
     plus a guide test that fails while any `TODO` is left; the writer fills only text, so the
     wiring stays the game's and the test says when it's finished. Give the brief the facts the
-    decomp or disc already settled, marked as overriding any source (gameslate-ps1 SOTN-30).
+    decomp or disc already settled, marked as overriding any source (mabelguide-ps1 SOTN-30).
   - **Before writing a Where line, ask the disc where the thing is.** A probe of each stage's
     layout (Symphony of the Night's relic orbs, entity 0x0B) gave the zone of 20 relics, where
     the pack's old Where lines, written from memory, had never been checked against anything,
@@ -211,17 +211,17 @@ Read when you write a walkthrough, a Ref manual or hint text.
     the bare boss name ("Olrox") makes its own zone's name ("Olrox’s Quarters") in a chapter
     title or chip read as a leak; title the step by the act or the room ("Olrox’s arena").
   - **A step's first sentence names the place its way starts from,** never "the arena" of the step before:
-    the player reads it alone, from anywhere. Hold it with a test over every step (gameslate-ps1's
+    the player reads it alone, from anywhere. Hold it with a test over every step (mabelguide-ps1's
     `guide/guide.test.ts`, SOTN-154, 2026-12-27).
   - **A dungeon goes room by room,** each room's floor and door named, with every key's finding and spending, one
     step per thing the save keeps. For each door read what opens it (a cleared room bars it), and for each foe
     what hurts it, in the game's source. Then **a second reader follows every step against a guide and the
     source**, counting keys: two fresh readers who only read the texts passed ten wrong lines (a sword for a foe
-    only fire kills, a torch not yet lit). What the archive tells, a test holds (gameslate-shipofharkinian's
+    only fire kills, a torch not yet lit). What the archive tells, a test holds (mabelguide-shipofharkinian's
     `dungeon-steps-archive.test.ts`, 2026-12-28).
   - **A chapter's chip is offered while the chapter is open:** `when` = in one of its zones, the
     story chapter before it done (begun) and its own last tracked step not done, with the
-    chapter's own `revealWhen`, built from the walkthrough so the two can't drift (gameslate-ps1
+    chapter's own `revealWhen`, built from the walkthrough so the two can't drift (mabelguide-ps1
     `guide/chips.ts`). Without the "begun" half, a zone shared by several chapters offers all
     their chips on the first visit, each prompt claiming relics the player doesn't hold. Test
     a new game's first zones offer none of the later chapters' chips.
@@ -264,7 +264,7 @@ Read when you write a walkthrough, a Ref manual or hint text.
     the walkthrough through the climax with them gone.** Assert that Next stays and no step, quest or name
     is undone. The Wind Waker empties the bow's slot on its last roof and hands back the first fight's
     things for each rematch, so ask what was ever got, by the game's own record of it, or for what was done
-    with the thing (gameslate-gamecube's `guide/conditions.ts` `held`, 2026-12-27).
+    with the thing (mabelguide-gamecube's `guide/conditions.ts` `held`, 2026-12-27).
   - **A step ticked by a scene has a second way to be done:** what can only be had after it. Play the steps
     with every scene left out: Next is always past the step just done (2026-12-27).
   - A step's pin is looked up on its `locationId`'s map, the chapter's unless the step names
@@ -272,7 +272,7 @@ Read when you write a walkthrough, a Ref manual or hint text.
   - **In a game with days or cycles, check each person and object on every day,** and write each
     step for a player who has just reset the cycle: what is shut again, what they keep. A `done`
     marks what a reset wipes apart from what the save keeps (`thisCycle` in
-    gameslate-shipofharkinian's Majora's Mask `walkthrough.ts`), or a finished step comes back.
+    mabelguide-shipofharkinian's Majora's Mask `walkthrough.ts`), or a finished step comes back.
   - **Before calling a step untracked, look at the scene switch flags the pack already streams:**
     a door opened or a web burnt is often one of them (2026-12-25).
   - The guide describes the plain game: a run whose variant is `shuffled` (or undeclared) gets
@@ -286,7 +286,7 @@ Read when you write a walkthrough, a Ref manual or hint text.
   the exceptions, each with why). What gets used up is in `needs` even when an earlier step gave it.
   Why: Majora's Mask sent the maintainer to break ice "with bombs from West Clock Town" with only the
   bow under Needs and no step to buy a Bomb Bag; the same test then found 20 more
-  (gameslate-shipofharkinian's `plugin/step-needs.test.ts`, 2026-12-27).
+  (mabelguide-shipofharkinian's `plugin/step-needs.test.ts`, 2026-12-27).
   - Holding an item's slot isn't having any left: a step that uses bombs reads the count, not the bag.
   - "Ticked by something later" needs proof that the later thing can't be reached without the item.
 - **For each step, ask who or what must already have happened for this person, door or fight to be
@@ -323,7 +323,7 @@ Read when you write a walkthrough, a Ref manual or hint text.
   split by difficulty (bomb, poster and golem counts, where the crystal is), so say which
   difficulty a fact holds for, or leave the number out. Drop `obj_N` ids from hint text: the
   player never sees them. Then compare the hints with the walkthrough texts and reword any run
-  of six or more words they share: `gameslate-plugin overlap private/<game>/sources <files>`
+  of six or more words they share: `mabel-plugin overlap private/<game>/sources <files>`
   lists each run with its line and source, and exits 1 while any is left; with `--paraphrase`
   it lists the sentences that follow a source sentence with words swapped, to read (#209). Keep the texts in the
   repo's git-ignored `private/` (or a scratch folder), never anywhere else in the repo or a
@@ -368,10 +368,10 @@ Read when you write a walkthrough, a Ref manual or hint text.
   wrapped past 200). The code is loaded linearly from ROM 0x1000, so a gated test can decode each
   quoted instruction in the player's ROM (see "by what it does", below). State a threshold table as the rule it encodes ("gold
   needs every stage at 5": the first threshold is the stage count × 5) and leave its other values
-  out: they are gameplay values (gameslate-n64, 2026-12-07).
+  out: they are gameplay values (mabelguide-n64, 2026-12-07).
 - **In written Ref text, "Name: fact" notes break a reader's sentence chain.** A list of
   "<person>: <what they do>" lines reads as a table, not a story: write sentences that follow
-  on from each other (gameslate-ps1 0.4.23, the Chrono Trigger rewrite, 2026-12-22).
+  on from each other (mabelguide-ps1 0.4.23, the Chrono Trigger rewrite, 2026-12-22).
 - **An obstacle's `needs` opens its card by itself**, whatever `done` says: "Open to you" once every
   item listed is held. Something only an adult, a form or a full magic bar can use goes in a row
   that shows once held, and in `done` with its limit, never in `needs` (2026-12-26).
@@ -387,7 +387,7 @@ Read when you write a walkthrough, a Ref manual or hint text.
   - `pad` is the pad the game's own text talks about; keyboard and mouse text gets none.
   - One row a use, its gate kept, so a button never tells of a move the player hasn't got.
   - Take each form's buttons from its own step function in the decomp, one proof a row (copy
-    gameslate-ps1's `controls-decomp.test.ts`), else from the repo's record. Unknown: leave the row
+    mabelguide-ps1's `controls-decomp.test.ts`), else from the repo's record. Unknown: leave the row
     without, never guess.
   - A row for one form or one place needs a `when` that says so, or it reads as the button's main use.
   - Characters or forms with their own moves are an entry each with its own `pad`.
@@ -409,7 +409,7 @@ Read when you write a walkthrough, a Ref manual or hint text.
     Look again after each new gate: holding back one name left a page of eleven "?" cards.
   - Set it beside the last game's manual, page by page, and look over maps built by the last release.
     That found pages with no opening line, and an Enemies page that is empty until a rebuild. A test
-    holds the opening line (`ref-pages.test.ts` in gameslate-shipofharkinian).
+    holds the opening line (`ref-pages.test.ts` in mabelguide-shipofharkinian).
   - A page's `revealWhen` counts what is held, not only what the story did, or an item found out of
     order leaves its page hidden (2026-12-26). And it survives a fight that swaps or takes the player's
     items: put each new page through the test that takes things away (The Wind Waker, 2026-12-27).

@@ -1,5 +1,5 @@
 {
-  "name": "gameslate-blasphemous",
+  "name": "mabelguide-blasphemous",
   "version": "0.4.0",
   "private": true,
   "type": "module",
@@ -9,9 +9,9 @@
     "typecheck": "tsc --noEmit",
     "lint:caps": "node tools/lint-caps.mjs",
     "test": "vitest run",
-    "build": "gameslate-plugin build plugin --out dist/blasphemous --tested-with 2.4.2",
-    "validate": "gameslate-plugin validate dist/blasphemous",
-    "support": "gameslate-plugin support plugin --built dist/blasphemous",
+    "build": "mabel-plugin build plugin --out dist/blasphemous --tested-with 2.4.2",
+    "validate": "mabel-plugin validate dist/blasphemous",
+    "support": "mabel-plugin support plugin --built dist/blasphemous",
     "check": "node tools/wait-for-quiet.mjs -- yarn run check:run",
     "check:run": "yarn typecheck && yarn lint:caps && yarn test && yarn build && yarn validate && yarn support",
     "check-and-commit": "node tools/check-and-commit.mjs",
@@ -22,7 +22,7 @@
     "probe:compare": "esbuild tools/probe/compare-main.ts --bundle --platform=node --format=esm --outfile=dist/probe/compare.mjs --log-level=warning && node dist/probe/compare.mjs"
   },
   "dependencies": {
-    "@gameslate/sdk": "^0.54.0"
+    "@mabelguide/sdk": "^0.58.0"
   },
   "devDependencies": {
     "@eslint/js": "^9",

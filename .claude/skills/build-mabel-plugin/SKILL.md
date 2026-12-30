@@ -1,11 +1,11 @@
 ---
-name: build-gameslate-plugin
-description: Build a GameSlate plugin for a game, from choosing how to read its state through memory addresses, packs, asset extractors, tests and release. Use when adding a game, reading a new value from a game, or making a plugin's map assets.
+name: build-mabel-plugin
+description: Build a Mabel plugin for a game, from choosing how to read its state through memory addresses, packs, asset extractors, tests and release. Use when adding a game, reading a new value from a game, or making a plugin's map assets.
 ---
 
-# Building a GameSlate plugin
+# Building a Mabel plugin
 
-A plugin teaches GameSlate one or more games. It runs in GameSlate's sandbox (QuickJS: no files, no
+A plugin teaches Mabel one or more games. It runs in Mabel's sandbox (QuickJS: no files, no
 network, no Node APIs) and gets only what the core hands it: a game's memory (`GameMemory`) for live
 state (plus `memory.log?.(...)` for session-deduplicated diagnostic lines), and the player's own files (`InputFile`s) for assets. Work through the steps in order. Don't
 skip verification: a wrong address that looks plausible is worse than no address.
@@ -62,7 +62,7 @@ belongs to, and here only when every plugin needs it.
    finding: committed game text, traced positions or table values, unknown shown as 0, an
    untraced address.
 2. **`yarn audit:deps`**, and accept nothing without a reason and an expiry (§8).
-3. **Pins traced**: every `image` build's `sha1` is from `gameslate drive sha1` (or a run's
+3. **Pins traced**: every `image` build's `sha1` is from `mabel drive sha1` (or a run's
    `run.json` `dataTrackSha1`), named in full in the game's README on a line saying so (§4, "Pin
    the build"; `plugin/pin-provenance.test.ts` checks the line).
 4. **Labels match the evidence**: each build's `verification` is the run the README's
@@ -80,7 +80,7 @@ belongs to, and here only when every plugin needs it.
    `for` says what was used in a few words. Keep `THIRD_PARTY_NOTICES.md` for the licence texts:
    the card links it from the same dropdown.
 7. **`minSdk` only when needed** (sdk ≥0.14.0, SETTINGS-69): set `minSdk` in
-   `plugin/manifest.json` only for a feature the sdk README marks "requires `@gameslate/sdk`
+   `plugin/manifest.json` only for a feature the sdk README marks "requires `@mabelguide/sdk`
    ^0.14.0" or later, to that version. Never set it to the sdk you build with: an older core
    would refuse a plugin that uses nothing new. A core older than 0.14.0 refuses a manifest with
    the key, so the schema refuses a `minSdk` below 0.14.0: older features need no `minSdk`.
@@ -97,7 +97,7 @@ Decide before writing code, and write the decision in the README.
 | an open-source port (Ship of Harkinian, dsda-doom) | its process memory | `offsetof` / `sizeof` from its own headers, compiled for its ABI |
 | a console game in an emulator (N64) | the emulated RAM (the core finds it; big-endian, KSEG0 `0x80…` addresses) | a decompilation built **byte-identical** to the player's ROM; else a TAS replay's snapshots against the screen (`memory-offsets.md`) |
 | a console game in an emulator (PS1) | the emulated 2 MB RAM (the core's psx platform finds it by the boot EXE's code; **little-endian**, KSEG0 `0x80…` or KSEG1 `0xA0…` addresses) | a decomp building the boot EXE byte-identical (an `offsetof` probe for `mipsel`); else leads (GameShark, RA) checked against a TAS replay's snapshots in BizHawk where TASVideos has a movie for the build, an attract run's where it hasn't (`memory-offsets.md`, the PS1 row) |
-| a console game in an emulator (GameCube) | MEM1's 24 MiB in RetroArch's Dolphin core (the core's gamecube platform finds it by Dolphin's shared-memory object; **big-endian**, cached `0x80…` addresses) | a dtk decomp's `symbols.txt` and an `offsetof` probe of its C++ headers for `powerpc-eabi`, confirmed on screen with shared saves (`memory-offsets.md`, the GameCube row; gameslate-gamecube's Wind Waker is the worked example) |
+| a console game in an emulator (GameCube) | MEM1's 24 MiB in RetroArch's Dolphin core (the core's gamecube platform finds it by Dolphin's shared-memory object; **big-endian**, cached `0x80…` addresses) | a dtk decomp's `symbols.txt` and an `offsetof` probe of its C++ headers for `powerpc-eabi`, confirmed on screen with shared saves (`memory-offsets.md`, the GameCube row; mabelguide-gamecube's Wind Waker is the worked example) |
 | a Unity game on Mono (`Managed/Assembly-CSharp.dll`) | its classes and fields by name | `memory.mono.find()`; `memory-offsets.md`, "Unity games on Mono" |
 | a closed PC game | its process memory | leads (LiveSplit autosplitters, RetroAchievements code notes), verified live, read by signature (`memory.scan()`) |
 | protected by anti-cheat (VAC, EAC) | **nothing** | don't: use its mods or console, or skip it |
@@ -105,17 +105,17 @@ Decide before writing code, and write the decision in the README.
 ## 2. Scaffold
 
 ```sh
-yarn dlx -p @gameslate/sdk gameslate-plugin init my-plugin --id my-plugin --name "My Plugin"
+yarn dlx -p @mabelguide/sdk mabel-plugin init my-plugin --id my-plugin --name "My Plugin"
 ```
 
 Then `yarn install && yarn run check`. `check` runs the typecheck, the tests, the build and
 `validate`, and it's what CI runs. Commit only through
 `yarn check-and-commit -m "type(scope): description" <path>...`, which runs the check and commits
 just those paths only when it exits 0: a commit chained with `;` after a check killed with 129
-went in anyway (gameslate-n64, 2026-12-06). Two traps: when a parent folder has its own
+went in anyway (mabelguide-n64, 2026-12-06). Two traps: when a parent folder has its own
 `package.json`, give the new folder an empty `yarn.lock` before `yarn install`; and `init`'s
 `git init` may name the branch `master`, so rename it (`git branch -M main`) before the first push
-(gameslate-blasphemous, 2026-12-23). You get:
+(mabelguide-blasphemous, 2026-12-23). You get:
 
 - `plugin/manifest.json`: the plugin's id, name, version, `sdkApi`, and `games[]`;
   `name` heads the plugin's card in Settings, so it's what the player knows it as: a console
@@ -126,7 +126,7 @@ went in anyway (gameslate-n64, 2026-12-06). Two traps: when a parent folder has 
   emulator) goes in the README;
 - `plugin/live.ts`: the plugin module, with its packs and memory sources. Put the decoder in
   `plugin/decode.ts` and the offsets in `plugin/offsets.ts`, both imported by `live.ts`. When a
-  plugin supports multiple games (like `gameslate-n64`), give each game its own folder
+  plugin supports multiple games (like `mabelguide-n64`), give each game its own folder
   `plugin/<game-id>/` (`source.ts`, `pack.ts`, `addresses.ts`, `map.ts`, `assets.ts`, etc.) and
   keep only `manifest.json`, `live.ts`, `assets.ts` and shared helpers at `plugin/` root. The
   bundler follows the imports.
@@ -151,7 +151,7 @@ went in anyway (gameslate-n64, 2026-12-06). Two traps: when a parent folder has 
   2026-12-11 the template had no lint, and a plugin scaffolded from it shipped `as` casts the
   core refuses;
 - CI (`yarn install --immutable`, then `yarn run check`; the release workflow runs the whole
-  check before it publishes), and `.claude/skills/`: this skill and `verify-gameslate-plugin`;
+  check before it publishes), and `.claude/skills/`: this skill and `verify-mabel-plugin`;
 - `.claude/rules/`: the core's rules a plugin repo needs (data licensing, memory offsets, fail
   loud, testing, TypeScript), word for word; the core's template test holds them to the core's,
   and `yarn plugins:claude --write` in the core brings an existing repo's copies up to date;
@@ -175,7 +175,7 @@ went in anyway (gameslate-n64, 2026-12-06). Two traps: when a parent folder has 
   from the environment or the git-ignored `.env.local`, never a default in tracked code. Name a
   player's file `<GAME>_ROM` (a ROM, an executable, an archive) and a snapshot folder
   `<GAME>_SNAPSHOTS` (a TAS or attract series), list each in the example with a made-up path, and
-  gate the test that reads it on it. gameslate-n64's tests read about 40 such variables while its
+  gate the test that reads it on it. mabelguide-n64's tests read about 40 such variables while its
   README named 8 (2026-12-12).
 
 Each manifest game has:
@@ -184,7 +184,7 @@ Each manifest game has:
 The build fills in the code files' hashes. Never edit those by hand.
 
 **Against an unreleased SDK** (you're changing the SDK too): `yarn pack` in the SDK, then depend
-on the tarball (`"@gameslate/sdk": "file:../gameslate-sdk.tgz"`). With Yarn's PnP, `link:` skips
+on the tarball (`"@mabelguide/sdk": "file:../mabel-sdk.tgz"`). With Yarn's PnP, `link:` skips
 the SDK's own dependencies and type-checks its sources, so don't use it.
 
 ## 3. The pack: what the game means
@@ -255,7 +255,7 @@ evaluator in the SDK decides "done", "collected" and "available". Rules:
   (`{ all: [{ flag }, { counter, gte }] }`) and `detail` is a sentence under the label; both need
   `minSdk` 0.21.0.
 
-**What to put in a pack** (Mario Kart 64 and Star Fox 64 in gameslate-n64 are worked examples):
+**What to put in a pack** (Mario Kart 64 and Star Fox 64 in mabelguide-n64 are worked examples):
 
 - **Inventory:** what the player holds or chose (driver, held item), as `slotGrid`s; the run's
   numbers (place, lap, time, shields) as `counters` layouts. A grid of choices with one current
@@ -278,13 +278,13 @@ evaluator in the SDK decides "done", "collected" and "available". Rules:
 
 ## 7. Verify live and document support
 
-Use the `verify-gameslate-plugin` skill. It drives the game to a known moment, reads what your
-plugin reports, screenshots the game and GameSlate, and checks them against `verify.json`. Until a build
+Use the `verify-mabel-plugin` skill. It drives the game to a known moment, reads what your
+plugin reports, screenshots the game and Mabel, and checks them against `verify.json`. Until a build
 passes, say so in the README ("unverified: offsets from leads") and keep it out of a release.
 
 Every game ships a `<game>/README.md` (`plugin/<game-id>/README.md` in a multi-game plugin, or
 `plugin/README.md` in a single-game plugin, as the template's example game has) whose YAML frontmatter conforms to
-`@gameslate/sdk`'s `GameSupportSchema` (pinned `builds` + verification tier; `map` status,
+`@mabelguide/sdk`'s `GameSupportSchema` (pinned `builds` + verification tier; `map` status,
 `assetSource`, `geometry`, `layers`, `controls`, live `player`/`actors`, `pins`; and `panels` for
 vitals, inventory, missions, reference, timelines, and AI) followed by the five required headings
 in order. Four `map.pins` flags each name a kind of pin, so set the one that fits rather than
@@ -325,11 +325,11 @@ get), missions and counters with no condition the state can satisfy, the caveats
 `## Vitals...`, and `supportedBuildIds` and the frontmatter's `false`/`none` entries. Until
 0.3.32 this section was `## Known Gaps`, free-form (the maintainer, 2026-12-06).
 
-Keep `<!-- gameslate:support-table:start -->` … `<!-- gameslate:support-table:end -->` in the
+Keep `<!-- mabel:support-table:start -->` … `<!-- mabel:support-table:end -->` in the
 repo's top-level `README.md` and run:
 
 ```sh
-gameslate-plugin support plugin --built dist/<id> --write
+mabel-plugin support plugin --built dist/<id> --write
 ```
 
 After changing Ref sections or Items, build, then run `yarn support --write` and update the pack
@@ -374,7 +374,7 @@ beside each other and uploads them:
   naming the zip (by name, resolved against the URL the player gives) and its sha256. Upload it with every release:
   without it, players can't add the plugin by URL or get updates.
 
-**How players get it.** In GameSlate's settings (the cog), "Add plugin" takes
+**How players get it.** In Mabel's settings (the cog), "Add plugin" takes
 `https://github.com/<owner>/<repo>/releases/latest/download/manifest.json`. The core shows the
 plugin's games and permissions, then downloads the zip, refuses it unless its sha256 matches, checks
 the zip's own manifest is the published one, and unpacks it. It re-reads that URL about hourly: a
@@ -387,7 +387,7 @@ means every player is asked again: say why in the release notes. So does a new b
 `builds`, or a changed build id or name. A plain zip URL works too
 (validated the same way, its `.zip.sha256` used when present), but gets no updates.
 
-GameSlate also builds a few plugins in as presets, from `plugins.lock.json` (the release URL and the
+Mabel also builds a few plugins in as presets, from `plugins.lock.json` (the release URL and the
 zip's sha256).
 
 ## Security: what a plugin must never do
@@ -419,13 +419,13 @@ looks like it is trying loses players' trust for every plugin, so:
 ## Pitfalls seen in real plugins
 
 **Add to this list as you go.** When a review, a route or a live run catches something a future
-game could repeat, add it here (in `@gameslate/sdk`'s `template/claude/skills`, then copy it into
+game could repeat, add it here (in `@mabelguide/sdk`'s `template/claude/skills`, then copy it into
 the plugin repos) in the same change as the fix. The next game should not have to find it again.
 
 - **Two things the plugin's full check refuses late.** A new file with a `/*! Derived from` header
   must be named in `THIRD_PARTY_NOTICES.md`, and a README's Limitations run in the order Not
   tracked, Not shown, Can be wrong, Not supported. Run `yarn support` and the notices test before
-  the full check (gameslate-n64#3, 2026-12-23).
+  the full check (mabelguide-n64#3, 2026-12-23).
 - **Raise the sdk past several minors in one change, then read the build's warnings too.** A
   raise brings checks the pack never met: The Wind Waker's move from 0.7 to 0.12 failed
   `spoilerProblems` on a Missions heading and a chip naming a held-back chapter, and `validate`
@@ -438,11 +438,11 @@ the plugin repos) in the same change as the fix. The next game should not have t
   it was skipped for an evidence build, and the PC's daemon refused the plugin (2026-12-14).
 - **`check-and-commit` takes only `-m`.** It has no `-F`: put a long message in `-m "$(cat file)"`.
 - **A README's frontmatter feeds the support table.** Changing a build status (`unit_only` →
-  `tas_verified`) or a feature flag (`npcs`, `enemies`) fails the check until `gameslate-plugin support plugin --built dist/n64
+  `tas_verified`) or a feature flag (`npcs`, `enemies`) fails the check until `mabel-plugin support plugin --built dist/n64
   --write` regenerates the root README; stage that README in the same commit.
 - **Run the support check in `check` once the repo has a support table.** Add `"support":
-  "gameslate-plugin support plugin --built dist/<id>"` and `&& yarn support` to `check`. Without
-  it, gameslate-n64's README frontmatter said Harvest Moon 64 had no missions for a release after
+  "mabel-plugin support plugin --built dist/<id>"` and `&& yarn support` to `check`. Without
+  it, mabelguide-n64's README frontmatter said Harvest Moon 64 had no missions for a release after
   it gained 16, and three hand-edited table rows drifted from what the generator writes (2026-12-04).
   Change a pack's missions, items or map, then rerun it with `--write`.
 - **Code that follows a decomp's routines step by step is derived from it**, even with no lines
@@ -456,7 +456,7 @@ the plugin repos) in the same change as the fix. The next game should not have t
   a fresh agent rewrite it from a prose spec. A census of the ROM keeps that spec small: every
   DK64 stream has FLG 0 or FNAME, so accept those and throw on the rest (DK64 review,
   2026-12-05).
-- **No type assertions.** `gameslate-plugin build` (sdk >= 0.3.34) refuses `x as T` and `<T>x`
+- **No type assertions.** `mabel-plugin build` (sdk >= 0.3.34) refuses `x as T` and `<T>x`
   in your bundled code, naming file:line; `as const` is the one allowed (tests, `.d.ts` and
   `node_modules` aren't read). An assertion trusts a shape nothing checked (one reached DK64,
   2026-12-06). Narrow instead (`typeof`, `in`, a type guard), give the value its type where it's
@@ -495,12 +495,12 @@ the plugin repos) in the same change as the fix. The next game should not have t
   a block per grade) was first rewritten in TypeScript branch for branch; review-data-licensing
   called it a port. The emblem numbers it gives are facts: commit them as a table (character,
   stage → number), with a test that they cover the range once, and write the layout in prose
-  ("B a block of 32 past A"), not the routine (gameslate-dreamcast 0.2.7, 2026-12-20).
+  ("B a block of 32 past A"), not the routine (mabelguide-dreamcast 0.2.7, 2026-12-20).
 - **A `pgrep -f` wait loop matches itself.** `until ! pgrep -f mutate.py; do sleep 3; done` has
   "mutate.py" in its own command line, so it never ends, and a watchdog gated on the same pgrep
   ("kill any vitest older than 60 s while mutate.py runs") went on killing every agent's
   `yarn check` for 17 hours. Wait on the PID you started (`wait $pid`, or `kill -0 $pid` in the
-  loop), and stop a watchdog when its job ends (gameslate-n64, 2026-12-06).
+  loop), and stop a watchdog when its job ends (mabelguide-n64, 2026-12-06).
 - **Never add an `rm` for a path you didn't make,** even one you think isn't there: a PS1 agent's
   command carried one for a folder in the home folder, and only a permission check stopped it
   (2026-12-24).

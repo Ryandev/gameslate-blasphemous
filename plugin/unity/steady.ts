@@ -1,4 +1,4 @@
-import type { GameMemory } from '@gameslate/sdk/plugin';
+import type { GameMemory } from '@mabelguide/sdk/plugin';
 import { Unread } from './objects.js';
 
 /** This many polls (five seconds) from a failed look, with none finished since, are no longer the

@@ -450,21 +450,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@gameslate/sdk@npm:^0.54.0":
-  version: 0.54.0
-  resolution: "@gameslate/sdk@npm:0.54.0"
-  dependencies:
-    "@jitl/quickjs-wasmfile-release-sync": "npm:0.31.0"
-    esbuild: "npm:^0.24.0"
-    quickjs-emscripten-core: "npm:0.31.0"
-    typescript: "npm:^5.7.2"
-    zod: "npm:^3.24.1"
-  bin:
-    gameslate-plugin: ./bin/gameslate-plugin.mjs
-  checksum: 10c0/cac25521dff8230f099e499b33ec3d2c53b5f3dc9974d865bc3e04420861ef5a08be963c0f8c5f868eef034d143b20438ec3d6d641b73f5799e6e27de51abdec
-  languageName: node
-  linkType: hard
-
 "@humanfs/core@npm:^0.19.2":
   version: 0.19.2
   resolution: "@humanfs/core@npm:0.19.2"
@@ -550,6 +535,21 @@ __metadata:
     "@jridgewell/resolve-uri": "npm:^3.1.0"
     "@jridgewell/sourcemap-codec": "npm:^1.4.14"
   checksum: 10c0/4b30ec8cd56c5fd9a661f088230af01e0c1a3888d11ffb6b47639700f71225be21d1f7e168048d6d4f9449207b978a235c07c8f15c07705685d16dc06280e9d9
+  languageName: node
+  linkType: hard
+
+"@mabelguide/sdk@npm:^0.58.0":
+  version: 0.58.0
+  resolution: "@mabelguide/sdk@npm:0.58.0"
+  dependencies:
+    "@jitl/quickjs-wasmfile-release-sync": "npm:0.31.0"
+    esbuild: "npm:^0.24.0"
+    quickjs-emscripten-core: "npm:0.31.0"
+    typescript: "npm:^5.7.2"
+    zod: "npm:^3.24.1"
+  bin:
+    mabel-plugin: ./bin/mabel-plugin.mjs
+  checksum: 10c0/f8b67f468c4d146884e9d2792b4e2676eb474e7a866600e88f7de7171144fb73034ac8b213b70b9b8ed4b29e86223049c4090547bc021d95764e46ec11be29f8
   languageName: node
   linkType: hard
 
@@ -1544,23 +1544,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"gameslate-blasphemous@workspace:.":
-  version: 0.0.0-use.local
-  resolution: "gameslate-blasphemous@workspace:."
-  dependencies:
-    "@eslint/js": "npm:^9"
-    "@gameslate/sdk": "npm:^0.54.0"
-    "@types/node": "npm:^22.10.0"
-    esbuild: "npm:^0.24.2"
-    eslint: "npm:^9"
-    typescript: "npm:~5.7.0"
-    typescript-eslint: "npm:^8"
-    vite: "npm:^6.4.6"
-    vitest: "npm:~5.1.2"
-    zod: "npm:^3.24.1"
-  languageName: unknown
-  linkType: soft
-
 "glob-parent@npm:^6.0.2":
   version: 6.0.2
   resolution: "glob-parent@npm:6.0.2"
@@ -1718,6 +1701,23 @@ __metadata:
   checksum: 10c0/402fa16a1edd7538de5b5903a90228aa48eb5533986ba7fa26606a49db2572bf414ff73a2c9f5d5fd36b31c46a5d5c7e1527749c07cbcf965ccff5fbdf32c506
   languageName: node
   linkType: hard
+
+"mabelguide-blasphemous@workspace:.":
+  version: 0.0.0-use.local
+  resolution: "mabelguide-blasphemous@workspace:."
+  dependencies:
+    "@eslint/js": "npm:^9"
+    "@mabelguide/sdk": "npm:^0.58.0"
+    "@types/node": "npm:^22.10.0"
+    esbuild: "npm:^0.24.2"
+    eslint: "npm:^9"
+    typescript: "npm:~5.7.0"
+    typescript-eslint: "npm:^8"
+    vite: "npm:^6.4.6"
+    vitest: "npm:~5.1.2"
+    zod: "npm:^3.24.1"
+  languageName: unknown
+  linkType: soft
 
 "magic-string@npm:^1.4.5":
   version: 1.5.3

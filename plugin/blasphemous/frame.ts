@@ -1,4 +1,4 @@
-import { extent } from '@gameslate/sdk';
+import { extent } from '@mabelguide/sdk';
 import type { Rect } from './cell-map.js';
 
 /** The square every drawing and picture of the map shares, and where the map's units go in it. */

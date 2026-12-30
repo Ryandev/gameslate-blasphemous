@@ -5,7 +5,7 @@ import {
     MonoQuerySchema,
     type GameState,
     type MonoAnswer,
-} from '@gameslate/sdk';
+} from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { need } from '../unity/need.js';
 import { UnityGame } from '../unity/game-files.js';

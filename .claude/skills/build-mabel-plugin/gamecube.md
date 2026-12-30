@@ -7,7 +7,7 @@ Read for a GameCube game.
   stage's light palette, not the file: drawn with the file's own registers whole dungeons came
   out black), so read the material's TEV stages, load the registers the game loads, and bake
   each material's texture through them at full light, leaving each corner the share of that
-  light its colour lets through (gameslate-gamecube's `tev.ts`, `scenery.ts`). Place each room's
+  light its colour lets through (mabelguide-gamecube's `tev.ts`, `scenery.ts`). Place each room's
   models where the stage puts them (TWW's MULT: sea islands and some dungeon rooms are modelled
   about their own origin), and cut a top-down render to the floor's collision: a ceiling more
   than a step over the ground hides the room.
@@ -16,7 +16,7 @@ Read for a GameCube game.
   setting the baker doesn't evaluate instead of treating it as an add: on the US disc two
   places' materials used comparison stages (Jabun's Cave, Mother and Child Isles), found only by
   a whole-disc run. Run the gated disc test over every listed asset on the PC before landing.
-   **A disc's archives (The Wind Waker in gameslate-gamecube, 2026-12-15).** A GameCube game's
+   **A disc's archives (The Wind Waker in mabelguide-gamecube, 2026-12-15).** A GameCube game's
    menu pictures are BTI files in a RARC archive (`res/Msg/itemicon.arc`); the decomp's tables
    name each file (`d_item_data.cpp`'s `item_texture_tbl`, `d_menu_collect.cpp`'s `triTex`), so
    commit the names, find each by its name in the archive (exactly one match, or throw) and decode
@@ -33,9 +33,9 @@ Read for a GameCube game.
 
 ## Pitfalls seen in real plugins: GameCube
 
-- **A GameCube decomp's probe is C++ and its symbols are dtk's.** `gameslate-plugin addresses`
+- **A GameCube decomp's probe is C++ and its symbols are dtk's.** `mabel-plugin addresses`
   reads ld maps and splat files, not dtk's `symbols.txt` (`name = .bss:0x…; // size:0x…`), so
-  The Wind Waker got its own runner (gameslate-gamecube's `tools/probes/tww-probe.mjs`, 2026-12-14):
+  The Wind Waker got its own runner (mabelguide-gamecube's `tools/probes/tww-probe.mjs`, 2026-12-14):
   `clang --target=powerpc-eabi -x c++ -std=c++98 -nostdinc -nostdinc++` with the decomp's include
   folders and its `VERSION` define, `-Dprivate=public -Dprotected=public` to name private fields,
   and empty stubs for the build-generated `res/…` headers. Read back only the probe's own
@@ -48,4 +48,4 @@ Read for a GameCube game.
   offsets for memory's. Each Wind Waker `.gci` holds three Quest Logs at different points: one
   file, three saves to choose from (2026-12-14). A shared card answers some questions free (its
   save titles name the chapter), and one save can hold two copies of the state: read the later
-  (gameslate-ps1, 2026-12-23).
+  (mabelguide-ps1, 2026-12-23).

@@ -1,4 +1,4 @@
-import type { Catalogue, CollectibleSet } from '@gameslate/sdk';
+import type { Catalogue, CollectibleSet } from '@mabelguide/sdk';
 import { foundFlag } from './found-flag.js';
 import type { ItemKind } from './names.js';
 

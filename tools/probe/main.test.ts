@@ -36,7 +36,7 @@ describe('the probe as a program', () => {
             const home = path.dirname(probe);
             const { status, stdout } = run(home, 'sh', '-c', 'echo "$1"; exit 3', 'sh', 'a b');
             expect({ status, stdout }).toEqual({ status: 3, stdout: 'a b\n' });
-            const folder = path.join(home, '.local/share/gameslate-dev/blasphemous-probe');
+            const folder = path.join(home, '.local/share/mabel-dev/blasphemous-probe');
             const [log = ''] = fs.readdirSync(folder);
             const lines = fs.readFileSync(path.join(folder, log), 'utf8').trim().split('\n');
             expect(lines.map(l => l.replace(/"s":[\d.]+,/, ''))).toEqual([

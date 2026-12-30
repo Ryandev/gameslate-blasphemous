@@ -2,7 +2,7 @@
 
 Read for a Dreamcast game.
 
-   **A HUD's sprites (Sonic Adventure in gameslate-dreamcast, 2026-12-21).** A Dreamcast game's
+   **A HUD's sprites (Sonic Adventure in mabelguide-dreamcast, 2026-12-21).** A Dreamcast game's
    HUD pictures are PVR textures in a PVM (often PRS-packed, `CON_REGULAR_E.PRS`), drawn through
    Ninja sprites: take each picture from the sprite the HUD draws, not by cropping by eye. The
    sprite's `NJS_TEXANIM` (twenty bytes, every field a Sint16: `texid` is one too) gives the texture
@@ -39,4 +39,4 @@ Read for a Dreamcast game.
   SH-4 compiler: `offsetof` over the decomp's headers with `gcc -m32` (no field wider than 4
   bytes lays out alike), then match the bits to a screen that lists them (Emblem Results), in
   that screen's order: it listed Sonic's stages in story order, not by stage number
-  (gameslate-dreamcast, 2026-12-20).
+  (mabelguide-dreamcast, 2026-12-20).

@@ -1,4 +1,4 @@
-import { guard } from '@gameslate/sdk';
+import { guard } from '@mabelguide/sdk';
 import type { UnityGame } from '../unity/game-files.js';
 import { CLASS } from '../unity/serialized-file.js';
 import { readTexture, type Texture } from '../unity/texture.js';

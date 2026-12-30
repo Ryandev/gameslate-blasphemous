@@ -1,4 +1,4 @@
-import type { UnityPlace } from '@gameslate/sdk';
+import type { UnityPlace } from '@mabelguide/sdk';
 
 /*
  * Whether an enemy can be seen. The game's list of the living holds those it has made and switched

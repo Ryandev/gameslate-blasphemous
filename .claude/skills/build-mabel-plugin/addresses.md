@@ -37,7 +37,7 @@ executable's file name or the ROM's title) and, since contract 5, its `kind`:
 - `image`: a game read inside an emulator, matched by its header id **and** the image's `sha1`.
   For an N64 ROM it is the sha1 of the **big-endian (`.z64`) bytes**, whatever order your dump is
   in (No-Intro's and TASVideos' ROM sha1); for a PS1 disc, of the data track file. Take both the
-  id and the sha1 from `gameslate drive sha1 <rom|disc.cue>`, which prints them as the core reads
+  id and the sha1 from `mabel drive sha1 <rom|disc.cue>`, which prints them as the core reads
   them (don't paste `drive tas`'s `romSha1`: it is the file's own sha1, which differs for a
   `.v64` or `.n64` dump). The core hashes
   the image the emulator loaded and refuses a different one, with the reason shown to the player.
@@ -64,12 +64,12 @@ nobody has dumped here), use the decomp's own name for that ROM and say so in th
 and (sdk 0.4.5) `validate` reports a listed build no source reads (`build: …`), since a stray
 build still asks every player for a permission it never uses.
 
-**Memory is read only from games launched through GameSlate.** The core reads a process only
-when it descends from a `gameslate run --` launch wrapper that is connected to the daemon
-(Steam launch options `~/.local/bin/gameslate run -- %command%`, or `n64-gameslate` and
-`ps1-gameslate` for ChimeraOS's N64 and PS1 launchers). A game started any other way shows "Launch <game> through GameSlate
-to read it" in the app instead. Test live runs that way too: `gameslate-plugin verify` starts
-the emulator through the spec's `gameslate` wrapper by default.
+**Memory is read only from games launched through Mabel.** The core reads a process only
+when it descends from a `mabel run --` launch wrapper that is connected to the daemon
+(Steam launch options `~/.local/bin/mabel run -- %command%`, or `n64-mabel` and
+`ps1-mabel` for ChimeraOS's N64 and PS1 launchers). A game started any other way shows "Launch <game> through Mabel
+to read it" in the app instead. Test live runs that way too: `mabel-plugin verify` starts
+the emulator through the spec's `mabel` wrapper by default.
 
 **Read a flag array at its declared length.** A flag or event array (`weekEventReg[100]`,
 `eventChkInf[14]`) is read whole, at the length the source declares (`sizeof` or the array's
@@ -78,8 +78,8 @@ in the array's last byte and sees it read. Why: until 2026-12-21 2ship2harkinian
 weekEventReg's 100 bytes, so Snowhead's and Great Bay's cleared flags (bytes 33 and 55) always
 read 0, and the temples counted cleared only by their remains.
 
-0. **Check GameSlate can attach before writing a reader:** start the game in the emulator and
-   `gameslate drive peek <pid> <a code address>:4`; the word must equal the ROM's bytes for that
+0. **Check Mabel can attach before writing a reader:** start the game in the emulator and
+   `mabel drive peek <pid> <a code address>:4`; the word must equal the ROM's bytes for that
    function (the symbol file's `rom:` offset). Paper Mario needed two core fixes here: its boot
    chip (CIC-6103) loads the game 1 MB below the header's entry point, and its low memory has no
    `osMemSize`.
@@ -95,7 +95,7 @@ read 0, and the temples counted cleared only by their remains.
 - RA notes are per game, not per revision. Struct offsets carry across revisions; absolute
   addresses don't.
 - **N64 GameShark / Action Replay codes** (`80AAAAAA 00VV`, `81AAAAAA VVVV`) are big-endian guest
-  addresses as written. `gameslate drive codes <snapshot dir> <cheats.txt>` reads every value a
+  addresses as written. `mabel drive codes <snapshot dir> <cheats.txt>` reads every value a
   list names across a TAS series. Lists are per revision, and a code writes the smallest width
   that works (Banjo-Kazooie's health code is the low byte of an s32): find the field's start.
   Project64's `Config/Cheats/*.cht` files are per revision; `drive codes` reads them with
@@ -131,7 +131,7 @@ confirmed by a run stays in the code, off. Group such reads by the run that woul
 shipped on, and `<GAME>_ALL_GROUPS`), and give the state function a `tracked` set defaulting to
 the shipped one. An untracked group's counters, flags and items are left **out** of the state,
 never `0` or `false`. A run then lifts a group by adding it to the set, with its evidence in the
-README, in one change. gameslate-ps1 is the worked example.
+README, in one change. mabelguide-ps1 is the worked example.
 
 - **A group covers what rests on its addresses**: a location, a phase split (a world map's
   submenus, a deployment screen) or a flag stays out with it. Leave the phase at what the backed
@@ -146,7 +146,7 @@ README, in one change. gameslate-ps1 is the worked example.
   only its own values appear and `inventory` stays out; one checks the README has a row for each
   group still off. A group turned on needs its reads in `plugin/live.test.ts`'s fake memory too.
   A planned proof that fails leaves the group off: count the cases that disagree
-  and write that down (gameslate-ps3, gameslate-ps1, 2026-12-23). Don't put a run off as a
+  and write that down (mabelguide-ps3, mabelguide-ps1, 2026-12-23). Don't put a run off as a
   formality: five reads kept off as unproved in Chrono Cross and Final Fantasy Tactics were wrong
   (2026-12-24).
 - **The README says so**: a `### Untracked` table, one `| \`group\` |` row per group still off with
@@ -158,13 +158,13 @@ README, in one change. gameslate-ps1 is the worked example.
   game README's `## Caveats` (before `## Limitations`, one line each, linking to it) and a test
   that requires the line; it is never called verified. The line comes off after a screen check,
   recorded in `## Verification`, in the same change. A lead or an ambiguous read stays off.
-  gameslate-gamecube's Wind Waker (`source.test.ts`, TWW-46) is the worked example.
+  mabelguide-gamecube's Wind Waker (`source.test.ts`, TWW-46) is the worked example.
 
-Why: the gameslate-ps1 v0.3.1 review (2026-12-14) found Chrono Trigger, Xenogears and Final Fantasy
+Why: the mabelguide-ps1 v0.3.1 review (2026-12-14) found Chrono Trigger, Xenogears and Final Fantasy
 Tactics shipping values read from a decomp or a guess with no run behind them.
 
 **Reading:** read whole blocks (the save struct in one read) where the values sit together.
-Sample with `seqlockSample(readFrameCounter, readPayload)` (from `@gameslate/sdk/plugin`) so a
+Sample with `seqlockSample(readFrameCounter, readPayload)` (from `@mabelguide/sdk/plugin`) so a
 frame isn't half old and half new: it rereads until the game's frame counter is the same before
 and after. A game without a frame counter you can read has nothing to sample against: read once
 per poll. Numbers are explicit about width, sign and byte order (`readUInt16BE` for N64,
@@ -184,7 +184,7 @@ per poll. Numbers are explicit about width, sign and byte order (`readUInt16BE` 
   that's the game's own code naming each flag, the "code that sets it" of the ship-untested rule.
   Read them on the PC and commit the numbers only, never the script text, with a test gated on the
   script folder that checks the committed numbers against it (`data-licensing.md`: a table of what
-  a flag means is checked against the player's files; gameslate-ps3's `scripts.test.ts`, 2026-12-22). Search the disc's files for script folders before hunting flags by save diffs.
+  a flag means is checked against the player's files; mabelguide-ps3's `scripts.test.ts`, 2026-12-22). Search the disc's files for script folders before hunting flags by save diffs.
   Before trusting "the flag is the item's number", look for the same numbers in the scripts, and
   prove it by a pickup: Demon's Souls' flag was the placed object's number, not the item lot's.
   Trace every flag a run changes, not only the expected one: that is what showed the lot number

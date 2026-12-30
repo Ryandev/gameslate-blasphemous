@@ -1,4 +1,4 @@
-import { guard, guardNotNull } from '@gameslate/sdk';
+import { guard, guardNotNull } from '@mabelguide/sdk';
 import { fieldOf, type Fields, type Mono } from './mono.js';
 
 /*

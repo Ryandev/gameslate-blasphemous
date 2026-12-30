@@ -3,7 +3,7 @@
 Read before you shade a map's ground by height, relative to the player.
 
 - **Hand over heights and the app shades the ground by the player's own** (Sonic Adventure,
-  gameslate-dreamcast, 2026-12-23; spec MAP-65 to MAP-92):
+  mabelguide-dreamcast, 2026-12-23; spec MAP-65 to MAP-92):
   - Type the drawing `FloorplanDrawingOutput` and set
     `drawing.heights = { data: encodeHeights({ triangles, walls }), reach }`: triangles in the
     drawing's x and y with the height in the game's units, each wall a line with its bottom and

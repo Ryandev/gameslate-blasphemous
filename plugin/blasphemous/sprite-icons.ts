@@ -1,4 +1,4 @@
-import { guard, type AssetOutput } from '@gameslate/sdk';
+import { guard, type AssetOutput } from '@mabelguide/sdk';
 import type { UnityGame } from '../unity/game-files.js';
 import { need } from '../unity/need.js';
 import type { SerializedFile } from '../unity/serialized-file.js';

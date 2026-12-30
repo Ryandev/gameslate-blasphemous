@@ -3,7 +3,7 @@ import {
     ActorNotesFileSchema,
     evaluate,
     type ActorFacts,
-} from '@gameslate/sdk';
+} from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { UnityGame } from '../unity/game-files.js';
 import { FakeGame, type FakeThing } from '../unity/game.fixtures.js';

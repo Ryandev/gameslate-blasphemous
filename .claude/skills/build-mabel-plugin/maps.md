@@ -9,7 +9,7 @@ Anything with a place to move through, a track or a board still gets one.
 - **Check a gap's proposed cause against the disc before building it.** A ticket's "the game
   skips cells flagged X" is a guess until the files bear it out: SotN's 942-of-945 rooms was put
   down to the hidden-on-map layer flag, and every room with that flag lies off the drawn map, so
-  the fix would have dropped nothing. Hold the finding in a disc-gated test (gameslate-ps1
+  the fix would have dropped nothing. Hold the finding in a disc-gated test (mabelguide-ps1
   `rooms.test.ts`) and say what is still unknown, rather than tune a filter to hit the number.
 - **Name a map's places as text, not pins (sdk 0.12.0):** a place's name over a map that spans
   several (a castle's zones, a sea's squares, a world's regions) goes in the map layer's
@@ -41,7 +41,7 @@ Anything with a place to move through, a track or a board still gets one.
   a list by how many there were, so Woodfall Temple's 1F read "2F" and "B1/1F" though a criterion
   said "as the game names them"; the maintainer saw it in play (2026-12-25).
 - **A place's floors share one `affine`,** so a stair stands at the same spot on both and one floor can be
-  laid over the next as the player changes floor (planned: Ryandev/gameslate#597). Only places that
+  laid over the next as the player changes floor (planned: mabelguide/mabelguide#597). Only places that
   aren't above each other (Zelda's grottos, one scene of separate caves) take one each.
 - **Hide what the player hasn't explored (sdk 0.7.0):** a floorplan layer's `cells` names the cell
   each path draws (one id a path), and the map layer's `exploredWhen` gives each cell id its
@@ -61,7 +61,7 @@ Anything with a place to move through, a track or a board still gets one.
   too, and a flag that can't be read hides nothing (Demon's Souls DES-49, 2026-12-25).
   Test it at levels 1 to 3 with the core's own rule, `cellViewFor(layer, state, level)(cell)`
   (sdk 0.7.3; never a copy of it), on hand-made map bytes, the bought map's bit alone and an
-  unread map among the rows (gameslate-ps1 `map.test.ts`, SOTN-15).
+  unread map among the rows (mabelguide-ps1 `map.test.ts`, SOTN-15).
 - **A nav graph is one map floor's** (`{ kind: 'nav', id: <layerId>, graph }`, written as
   `navs/<layerId>.json`). Stairs or a door to another floor is a link with `toLayer: <layerId>`:
   `to` is then an area of that floor's graph and `dest` where the player arrives there (the top
@@ -83,7 +83,7 @@ Anything with a place to move through, a track or a board still gets one.
   drop with nothing over it, on a README's word that a climb "isn't in the scene data" (2026-12-25).
 - **Build the graph by the engine's movement rules, not the sectors at rest.** A guide that
   orders keys or says what an exit needs reads them off the graph, so a missed way reads as "no
-  set of keys reaches it". Three the first Doom graph missed (gameslate-idtech1 0.10.5, DOOM-19):
+  set of keys reaches it". Three the first Doom graph missed (mabelguide-idtech1 0.10.5, DOOM-19):
   - a lift is a height range, from its rest down to the lowest floor beside it (the engine's own
     rule), so a crossing tries the rest floors first, then the lift's floor level with the other
     side; one resting shut against its ceiling is a way through, not a wall;
@@ -104,7 +104,7 @@ Anything with a place to move through, a track or a board still gets one.
   Majora's Mask's maps, which have a day clock too, are drawn the same way (design rule 7,
   consistency). Say so in the README's Limitations, and put what the hour changes (a night-only
   spot) in pins or conditions instead. Why: The Wind Waker's map polish ticket
-  (gameslate-gamecube#11, 2026-12-16) was closed on these grounds.
+  (mabelguide-gamecube#11, 2026-12-16) was closed on these grounds.
 
 ## Pitfalls seen in real plugins: Maps
 
@@ -123,7 +123,7 @@ Anything with a place to move through, a track or a board still gets one.
   Without it, indoor maps drew the roof (Sonic Adventure's Egg Carrier and
   Casinopolis). A gap in a level's ground may be ground its objects add: find the call that adds
   to the collision world, then those kinds in the placement files. Take the addresses from the
-  symbols of the build you read (gameslate-dreamcast 0.2.18, 2026-12-23).
+  symbols of the build you read (mabelguide-dreamcast 0.2.18, 2026-12-23).
 - **Check a built map against the game's own list of checks, and read every played setup.**
   Ship of Harkinian's map lacked 108 of the 265 chests and Gold Skulltulas its check notes listed
   (2026-12-08, unnoticed since the pins were first built). Rooms were read only in their main
@@ -135,13 +135,13 @@ Anything with a place to move through, a track or a board still gets one.
   at runtime (`BoardSpaceTypeSet`): pins taken from the file's Star spaces missed four places the
   star can stand (DK's board has two the file calls something else; Yoshi's two are invisible in
   the file). Take candidates from the code that sets the state, and read the live value to show
-  the current one (gameslate-n64, 2026-12-07).
+  the current one (mabelguide-n64, 2026-12-07).
 - **A map panel is turned off only by the maintainer** (`panels: { map: false }`, 2026-12-04), even
   where a plan row seems to allow it: Stadium's battles need no map, but its GB Tower runs Game Boy
   games with an overworld. Keep the map `open` and say in the README why nothing is drawn.
 - **Declare `'map_2d'` on `source.capabilities`, not only in the registry manifest.** Five N64
-  games shipped map extractors and `map_2d` in `gameslate-registry` while omitting `'map_2d'` from
-  `source.capabilities` in `source.ts`. `gameslate-plugin support` cross-checks `map.status`
+  games shipped map extractors and `map_2d` in `mabelguide-registry` while omitting `'map_2d'` from
+  `source.capabilities` in `source.ts`. `mabel-plugin support` cross-checks `map.status`
   against `source.capabilities` so the two cannot drift.
 - **Map from the collision data, not the display meshes.** Wave Race 64's land sat in compressed
   display lists with untraced matrices, but its collision walls and ground triangles were already
@@ -282,7 +282,7 @@ Anything with a place to move through, a track or a board still gets one.
   the replay: a floor exactly under a standing player's height is proof. Check every word on every
   map against the ROM in a gated test: one entry (0B) repeats another map's offset into its own
   texture data, so list such strays by map with the word they hold, and throw when the slot holds
-  anything else or another map has one (gameslate-n64, 2026-12-06).
+  anything else or another map has one (mabelguide-n64, 2026-12-06).
 - **A drawing several locations share is built once, by one asset.** A layer may draw a
   floorplan another asset of the same game builds (MAP-21, a core with sdk 0.7.3): the core
   writes the location once that floorplan is written this run (or kept with an up-to-date asset),
@@ -291,9 +291,9 @@ Anything with a place to move through, a track or a board still gets one.
   `maps/castle.svg`, not rebuilt in each zone (Symphony of the Night did that before 0.7.3). Keep
   the drawing's asset free of layers naming the zones' drawings: two assets each waiting on the
   other's floorplan both fail. A core older than this fails every asset whose layer names
-  another's floorplan, so require `@gameslate/sdk` ^0.7.3 once you rely on it. One asset holding
+  another's floorplan, so require `@mabelguide/sdk` ^0.7.3 once you rely on it. One asset holding
   the world and all its sectors is fine too (The Wind Waker's Great Sea, 49 sectors built in under
-  a second in the sandbox, gameslate-gamecube, 2026-12-16). Either way, test the rule: the gated
+  a second in the sandbox, mabelguide-gamecube, 2026-12-16). Either way, test the rule: the gated
   disc test runs every listed asset and asserts `builtAssetProblems(assets)` is empty (sdk 0.7.3:
   the core's writer's own rule, never a copy of it). `isValidAssetOutput` checks one output at a
   time and can't see a layer's floorplan: ps1 0.4.3 passed it and built 4 of Symphony of the
@@ -305,10 +305,10 @@ Anything with a place to move through, a track or a board still gets one.
   filled or closed shape covering its whole area (Symphony of the Night: each room's rectangle),
   or its part of the picture never shows. Frame the picture as the layer's floorplan (the same
   viewBox square), so pins and the player line up; draw a 2D game's tiles at no more than one
-  picture pixel a game pixel, averaged down to a size a phone decodes whole (gameslate-ps1 caps
+  picture pixel a game pixel, averaged down to a size a phone decodes whole (mabelguide-ps1 caps
   at 3072 px). Read the tiles where the game puts them in video memory (its loader's strip table),
   not where a file seems to hold them: SotN's colour tables sit among the stage's tile strips,
-  and a save room's walls come from `F_GAME.BIN` (gameslate-ps1, 2026-12-17). Lay a room's
+  and a save room's walls come from `F_GAME.BIN` (mabelguide-ps1, 2026-12-17). Lay a room's
   layout at its own rect (SotN's `LayerDef.rect`, which the game takes as the room's), for the
   line plan's walls and the picture alike: a review found the two reading one room differently.
 - **One picture for a layer many places show: give their layers one id.** A layer's picture is
@@ -317,15 +317,15 @@ Anything with a place to move through, a track or a board still gets one.
   shared id (layer ids need only be unique within a location), and have the asset that draws the
   shared floorplan write the picture too. A picture framed as a whole game's map must cut what
   reaches past that map (SotN's Outer Wall outside, the road up to the entrance), where a single
-  place's picture fails such a room (gameslate-ps1 SOTN-18, 2026-12-17).
+  place's picture fails such a room (mabelguide-ps1 SOTN-18, 2026-12-17).
 - **A floorplan path takes only M, L, H, V and Z.** Flatten curves (Béziers, splines) into
-  straight steps yourself, and draw a straight run as one step, not many (gameslate-xbox360
+  straight steps yourself, and draw a straight run as one step, not many (mabelguide-xbox360
   `2ea54c0`, 2026-12-22).
 - **A place with no position read picks its map by location id alone.** Two places that need
   different maps (an act by day and by night) need different location ids, or both show the
-  first one's map (gameslate-xbox360 0.2.17, `rooftop-run-night`, 2026-12-22). A place of many rooms opens at its
+  first one's map (mabelguide-xbox360 0.2.17, `rooftop-run-night`, 2026-12-22). A place of many rooms opens at its
   first one, wherever the player is: until there is a position, send no place, or the one just left (Chrono Trigger, 2026-12-30).
-- **The game's own character waypoints make good routes** (gameslate-perfectdark, 2026-12-23):
+- **The game's own character waypoints make good routes** (mabelguide-perfectdark, 2026-12-23):
   - make each an area with no outline, join ground only to waypoints that see each other, and put
     tiles in one area only if they see each other (the app draws a straight line inside an area);
   - give unreachable ground and every pin its own area, or the app routes to the floor above or
@@ -342,7 +342,7 @@ Anything with a place to move through, a track or a board still gets one.
 - **Test a walk graph by following it:** ask for the route again each metre, for every pin. Static
   checks missed every back-and-forth fault. Count the planner's search steps on the real levels:
   milliseconds depend on the laptop's load. A straight line between a link's ends is wrong on stairs.
-- **A stage's collision gives its real ground** (gameslate-xbox360, 2026-12-23). Count every shape kind over
+- **A stage's collision gives its real ground** (mabelguide-xbox360, 2026-12-23). Count every shape kind over
   every act before leaving one out, look for geometry held beside the main mesh, and make an unknown
   or empty shape an error. Work faces out from the points, not the stored planes (1 in 20 was wrong).
 - **Choose a drawing's cell size from the ground on the map:** one huge triangle off it coarsens
@@ -356,11 +356,11 @@ Anything with a place to move through, a track or a board still gets one.
 - **A pin's text must still be true once the thing is found** (Final Fantasy Tactics, 2026-12-24).
 - **A map file can hold several rooms, and a door can leave the map number as it was.** Follow the doors, and test the place list against every map they set or carry over: Legend of Mana drew 191 scenes with another room's plan, Silent Hill lost Harry in two buildings (2026-12-29).
 - **A door's name is checked by its way back:** build every map and list each named place with no door leading
-  back. That finds misfiled rooms, misread tables and scene jumps (gameslate-ps1 `doors.disc.test.ts`, 2026-12-29).
+  back. That finds misfiled rooms, misread tables and scene jumps (mabelguide-ps1 `doors.disc.test.ts`, 2026-12-29).
 - **A list of rooms left holds only rooms the player can enter.** Fill the open tiles from behind each
   shut way, and compare the map with a finished save: what is still grey or pinned there is a square
   nobody enters, or a rule of yours that is wrong. Check boss arenas and a second character's road
-  before leaving a room out (gameslate-ps1 SOTN-77, 2026-12-25).
+  before leaving a room out (mabelguide-ps1 SOTN-77, 2026-12-25).
 - **A whole-map layer's three traps** (2026-12-27): its id must be in `assets-manifest.json`'s `maps`, or only
   the outline is drawn; keep live actors off it with a room number no place has (a made-up height range too, for
   actors in no room, only beside a place's one floor, given no range itself: two ranges that don't meet make
@@ -424,20 +424,20 @@ Anything with a place to move through, a track or a board still gets one.
   unchanged by all of this.
 - **A place with no `opensPlace` or `standsFor` pin is marked for Next only if you say which pin it is.** A step names
   a place, and the app marks pins, so on a phone the player hunted through a dozen doors for "Cathedral". Give the step a `pinId` and the
-  world map's way in `goal: { locationId, pinId, always: true }` (`plugin/ways-in.ts` in gameslate-ps1). Leave
+  world map's way in `goal: { locationId, pinId, always: true }` (`plugin/ways-in.ts` in mabelguide-ps1). Leave
   out a place whose step starts somewhere else: a mark there sends the player the wrong way. A step naming
   two places is two steps (2026-12-29).
 - **Look at each kind of pin on the darkest room, at phone size.** Final Fantasy VII's treasure was dark blue
   on dark blue: every test passed and nobody could find a chest until each kind had a colour and a shape of its own (2026-12-29).
 - **Two worlds on one set of places: each step says which it means, and the disc proves it.** From that world's door,
   follow the rooms to the one whose script sets the count the step waits for (`chrono-cross/walkthrough.test.ts` in
-  gameslate-ps1); swap the worlds and the test must fail. A step that could be either marks none. A spot the story
+  mabelguide-ps1); swap the worlds and the test must fail. A step that could be either marks none. A spot the story
   renames has several names on the disc: take the one it opens with.
 - **Never show the game's own number for a room.** Call it what its script or doors say (a shop), a door
   to a nameless one "Doorway"; the floor buttons must differ, so count the rest from 1 within the place.
   A door's word is never the room's: a ship's bridge was titled "Way out", after the one door that is.
   Then look for pins on one spot: a door whose room the story picks is several doors in the script. Group by the
-  spot, not by spot and name, and list them over every room of the disc (`doors.disc.test.ts` in gameslate-ps1): a
+  spot, not by spot and name, and list them over every room of the disc (`doors.disc.test.ts` in mabelguide-ps1): a
   rule keyed by name too left 20 spots with two pins that disagreed (`XG-31`).
 - **A place's late half needs a condition of its own.** A pin held back by its `area` shows once the place's early half
   was visited: give it the `revealWhen` of the side quest that names it, from one constant (`XG-32`, 2026-12-29).

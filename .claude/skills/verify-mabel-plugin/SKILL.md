@@ -1,9 +1,9 @@
 ---
-name: verify-gameslate-plugin
-description: Verify a GameSlate plugin against the running game: load a known moment (an emulator save state), read what the plugin reports through a local GameSlate daemon, cross-check memory through the emulator, and screenshot both. Use before calling a build verified, after changing offsets, or when promoting a first-pass (unverified) pack.
+name: verify-mabel-plugin
+description: Verify a Mabel plugin against the running game: load a known moment (an emulator save state), read what the plugin reports through a local Mabel daemon, cross-check memory through the emulator, and screenshot both. Use before calling a build verified, after changing offsets, or when promoting a first-pass (unverified) pack.
 ---
 
-# Verifying a GameSlate plugin
+# Verifying a Mabel plugin
 
 Tests prove the decoder does what you think. Verifying proves what you think is true of the game.
 A plugin's build is **verified** when a known moment of the game reads correctly: the right
@@ -52,9 +52,9 @@ person.** Don't play a game by screenshot → input → screenshot. Instead:
    `shot <label>`), in the headless emulator profiles, never the player's; a PS3 save goes in with
    `gs-game save-import <folder>` (docs/emulator-driving.md (in the core repo), "Headless runs on
    the gaming PC"). Its screenshots land in a new
-   `~/.local/share/gameslate-dev/runs/headless/<stamp>-<app id>/`, which `recipe` prints first:
+   `~/.local/share/mabel-dev/runs/headless/<stamp>-<app id>/`, which `recipe` prints first:
    keep that line (`| grep -o "runs/headless/[^ ]*"`) rather than `tail` its output, or you go
-   looking in `~/.cache/gameslate-dev/runs/`, where `drive` runs go (2026-12-21). For a picture
+   looking in `~/.cache/mabel-dev/runs/`, where `drive` runs go (2026-12-21). For a picture
    that differs by character, one recipe per character (the select's Right pressed 1 to n times)
    gets every face in a few minutes each.
    A game's menu may remember the last slot picked, so a recipe moves from that slot, and the "loaded"
@@ -69,9 +69,9 @@ person.** Don't play a game by screenshot → input → screenshot. Instead:
    drop `PARAM.PFD`: RPCS3 keeps saves in plaintext and loads it. `save-import` refuses only
    while headless RPCS3 itself runs. The sticks are `Stick Up` … `Right Stick Right` in
    `gs-game press`. To snapshot memory beside the screen,
-   a probe started as the game's parent (gamescope → probe → `gameslate run` → rpcs3) may read it
+   a probe started as the game's parent (gamescope → probe → `mabel run` → rpcs3) may read it
    under `ptrace_scope=1`; keep its reads inside the guest's 4 GiB, past which lies RPCS3's own
-   memory (gameslate-ps3 `tools/ps3-headless/`). Start it with `gs-game headless <name> --under
+   memory (mabelguide-ps3 `tools/ps3-headless/`). Start it with `gs-game headless <name> --under
    <program> [args]`, never a start script of your own, whose game the check runner takes for the
    player's and pauses every check for. In its trace, record "the pointer is 0" and "the page isn't
    mapped" as different values. Have the run tool refuse a reused run name and wait for a dump to
@@ -91,12 +91,12 @@ person.** Don't play a game by screenshot → input → screenshot. Instead:
    are blind-safe: using the quick item (one press in play) moves a record's count, and the
    equipment screen's unequip empties a slot, so an inventory or a worn slot needs no pickup.
    GameCube lessons (The Wind Waker, 2026-12-14): a headless game reports to the daemon at
-   `GAMESLATE_SOCK` with the plugins in `GAMESLATE_PLUGINS_DIR`, so launch it (`gs-game headless`)
+   `MABEL_SOCK` with the plugins in `MABEL_PLUGINS_DIR`, so launch it (`gs-game headless`)
    with your scratch daemon's values; launched without them it reports to the PC's daemon, and
    yours logs only menus. To back a position read, put each screen's read position on the map
    the plugin built from the player's disc: the pin against the screen and the game's own
    mini-map, and each stick walk's direction against the heading read at its end
-   (gameslate-gamecube `verify/wind-waker-walk-*.steps`). Note the run, never the numbers.
+   (mabelguide-gamecube `verify/wind-waker-walk-*.steps`). Note the run, never the numbers.
    To walk a 3D game to a spot blind (Wind Waker's pot, 2026-12-15), steer with the camera: a
    held `Stick Up` runs the camera's way in a straight line, and `Right Stick Left 0.43s` at rest
    turns the camera (and so the next run) by about the same amount each replay (a few degrees apart
@@ -109,9 +109,9 @@ person.** Don't play a game by screenshot → input → screenshot. Instead:
    files, with the pot and the spawn from the room's actor list.
    To catch the memory behind a state change you can't time (a stage or place switching as a
    walk crosses a doorway), have the script that tails your scratch daemon's state log run
-   `gameslate drive ram <pid> <out>` the moment the read value first changes. The dump then holds the
+   `mabel drive ram <pid> <out>` the moment the read value first changes. The dump then holds the
    bytes the read came from, and the screenshot nearest it shows what the game showed
-   (gameslate-gamecube runs ww46 and ww47, 2026-12-15). Give the watcher the emulator's PID
+   (mabelguide-gamecube runs ww46 and ww47, 2026-12-15). Give the watcher the emulator's PID
    from the run, not a process name: ww45's dumps never happened because its watcher looked
    for the wrong name.
    A GameCube emulator's process is found with `pgrep -x "Video thread"` (the Dolphin core's
@@ -143,7 +143,7 @@ person.** Don't play a game by screenshot → input → screenshot. Instead:
    the other shows its stand empty: in Wind Waker's galleries the back rows crowd each other from
    the door, neighbouring stands of one parity can't be told apart, and visitors walk through
    the hall, so 73 of 134 passed from the door, and walking in and looking from the door with
-   sparse sets passed the other 61 (gameslate-gamecube#2). Check the state log read each edit's
+   sparse sets passed the other 61 (mabelguide-gamecube#2). Check the state log read each edit's
    pattern in every run before reading a frame.
    For the stands the door can't see, set sparse groups (no two neighbouring stands in one save: a
    back-row figure then shows above the empty stands before it) and walk in. A room with one spawn
@@ -165,7 +165,7 @@ person.** Don't play a game by screenshot → input → screenshot. Instead:
    `Stick Up` runs about 510 units a second (Wind Waker), so time the leg from the distance and
    end with a short sideways step across the spot; the state log's bit going 0 to 1 with the
    counter moving (rupees 820 to 840) is the change the game made (run take-1). Random battles ruin
-   a blind walk: pick a save with a chest beside its save point (gameslate-ps1, 2026-12-23). At sea, pick a
+   a blind walk: pick a save with a chest beside its save point (mabelguide-ps1, 2026-12-23). At sea, pick a
    sector with nothing that shoots: at Cyclops Reef by night Link was knocked out of the boat
    two seconds into the turn (run salvage-1), and the boat turns in place far faster than the
    tiller's numbers suggest (about 70 degrees a second at full stick).
@@ -207,7 +207,7 @@ person.** Don't play a game by screenshot → input → screenshot. Instead:
    rain, or a sea sector, loads creatures thousands of units off camera. Walk a RAM dump's actor
    list with the pack's own reader and list the process ids the pack's table doesn't name: an
    actor table built from the decomp's file headings missed the headingless townsfolk, so
-   Windfall read no characters until the dump showed them (gameslate-gamecube runs pins-2 to
+   Windfall read no characters until the dump showed them (mabelguide-gamecube runs pins-2 to
    pins-8).
    To confirm an address rather than only read it, **poke and watch** (the maintainer, 2026-12-08):
    `--poke <frame>:<u8|u16|u32|f32>@0x80xxxxxx=<value>[:hold]` or `--poke-file` on `drive tas` or
@@ -370,10 +370,10 @@ person.** Don't play a game by screenshot → input → screenshot. Instead:
    Smash's How to Play and two VS demos, DKR's six attract races and three BK demos all
    sampled this way on 2026-12-06. Never `pkill -f` a pattern your own ssh command line
    contains: bracket a letter (`"gs-sampl[e]"`).
-   A game the core's demo page runs in the browser (Freedoom, through gameslate-idtech1's wasm
+   A game the core's demo page runs in the browser (Freedoom, through mabelguide-idtech1's wasm
    reader) needs no PC for this: build the page with the last Pages run's `engine` and `plugin`
-   artifacts (`gh run download <run> -n engine`, then `GAMESLATE_ENGINE_DIR` and
-   `GAMESLATE_DEMO_PLUGIN_DIR` for `yarn build:demo`), serve `packages/web/dist-demo` and read
+   artifacts (`gh run download <run> -n engine`, then `MABEL_ENGINE_DIR` and
+   `MABEL_DEMO_PLUGIN_DIR` for `yarn build:demo`), serve `packages/web/dist-demo` and read
    the app in headless Chromium while the reels play. Read the panels, not the strip: Doom's
    strip says "Watching the game's demo" during a reel while the Inventory's "This level" cards
    still show the live counts. A check of what a reel does takes its baselines per run of a
@@ -385,19 +385,19 @@ person.** Don't play a game by screenshot → input → screenshot. Instead:
 
 Scripted routes from boot to a menu or a first race (`verify/*-retroarch.json`) are still fine:
 they are fixed inputs, not play. For an emulated console, the driving loop they use is
-proven, and GameSlate's `gameslate drive` does each step (`docs/emulator-driving.md` (in the core repo)):
+proven, and Mabel's `mabel drive` does each step (`docs/emulator-driving.md` (in the core repo)):
 
 ```sh
-gameslate drive press Return 120          # keys, with hold times
-gameslate drive peek <pid> 0x800dc50c:4   # guest values, read frozen
-gameslate drive frame <pid> screen.png    # the screen the game drew
+mabel drive press Return 120          # keys, with hold times
+mabel drive peek <pid> 0x800dc50c:4   # guest values, read frozen
+mabel drive frame <pid> screen.png    # the screen the game drew
 ```
 
 The steps:
 
 1. **Pause:** `SIGSTOP` the emulator process. `SIGCONT` resumes it. Memory stays readable while
    it's stopped.
-2. **Read the plugin:** a local GameSlate daemon with your build reports the state over its
+2. **Read the plugin:** a local Mabel daemon with your build reports the state over its
    WebSocket (step 4 below).
 3. **Read the screen from the game's own memory**, not the window: libultra's `__osViCurr`
    points at the video context, whose word at +4 is the framebuffer (RGBA5551, 320×240 for most
@@ -407,13 +407,13 @@ The steps:
 4. **Press buttons:** XTEST key events into the emulator's window (Gopher64 maps Start to Return,
    A to Left Shift, B to Left Ctrl, Z to `z`, the stick to the arrows). Those need the window to
    have the keyboard, which an unattended WSLg run never gets. **RetroArch needs no focus:** its
-   network RetroPad takes `pad:` keys (`gameslate drive press pad:START 120 pad:B 6000`). Start it
+   network RetroPad takes `pad:` keys (`mabel drive press pad:START 120 pad:B 6000`). Start it
    with an appended config holding `network_remote_enable = "true"`,
    `network_remote_enable_user_p1 = "true"` and `pause_nonactive = "false"`, and write the
    route's `press` steps as `pad:` keys. With mupen64plus-next, RetroPad **B is the N64's A**
    (confirms menus in Mario Kart 64 and F-Zero X, accelerates in F-Zero X) and RetroPad A is the
-   N64's B. gameslate-n64's `verify/mk64-gp-start-retroarch.json` (with
-   `verify/retroarch-pad.cfg`) is the worked example: it passed `gameslate-plugin verify` from
+   N64's B. mabelguide-n64's `verify/mk64-gp-start-retroarch.json` (with
+   `verify/retroarch-pad.cfg`) is the worked example: it passed `mabel-plugin verify` from
    boot to a Grand Prix race with nobody at the machine.
    The network RetroPad takes the **analog sticks** too: `pad:LSTICK:<x>,<y>` (and `RSTICK`,
    the C buttons under mupen64plus-next), each -1..1 with +x right and +y down, held for the
@@ -430,9 +430,9 @@ Script the route per game as inputs plus checks, such as "Start until game state
   (`.eep`/`.sra`) work across emulators. A save state is the last resort: tied to one emulator
   version, and it needs a person to make it. Keep saves and states out of the repo: they're game
   data.
-- **Replaying a TAS (N64, BizHawk `.bk2`)**: `gameslate drive tas <movie.bk2> <rom> <frame>,…
+- **Replaying a TAS (N64, BizHawk `.bk2`)**: `mabel drive tas <movie.bk2> <rom> <frame>,…
   --retroarch <AppImage> --core <…_libretro.so>` replays it in RetroArch, unattended, and
-  leaves a snapshot per frame in `~/.cache/gameslate/snapshots/` (state, EEPROM, `rdram.bin`,
+  leaves a snapshot per frame in `~/.cache/mabel/snapshots/` (state, EEPROM, `rdram.bin`,
   `screen.png`); later runs start from the nearest one. Diff `rdram.bin` before and after an
   event the screen shows (a fruit eaten, a hit) for candidate addresses, then confirm each in the
   decomp. Before trusting a frame, prove the replay is in sync: check moments the run must hit
@@ -492,13 +492,13 @@ Script the route per game as inputs plus checks, such as "Start until game state
   Darkness keeps the player status where Castlevania 64's decomp does, yet poison is 0x08 and
   vampirism 0x04, where Castlevania 64 has 0x10 and 0x08. Settle each bit on the HUD (poke and
   hold it in a TAS replay, `drive tas --poke-file`), and test the bits the HUD ignores too
-  (gameslate-n64, 2026-12-08).
+  (mabelguide-n64, 2026-12-08).
 - **A HUD clock's last digits may come from another field.** Wave Race 64's live HUD draws
   minutes, seconds and tenths from the rider's clock (`unk19C`, a tick behind) and the hundredths
   and thousandths from a tick counter (`unk16C`), so a running race always showed "…005"; only a
   finished time shows the clock's own thousandths. Find a timer by its step across snapshots
   (`drive find`; +2000 ms every 120 frames there), not by the digits on screen, then read the HUD's
-  format routine for which field feeds which digit (gameslate-n64, 2026-12-08).
+  format routine for which field feeds which digit (mabelguide-n64, 2026-12-08).
 - **Try RetroArch before calling a game's scenes unreadable.** Pokémon Stadium's battles, which
   BizHawk 2.9.1 froze at their first frame (5014S and the title demo), play through under `drive tas
   --retroarch` and `drive attract --retroarch` with mupen64plus-next. RetroArch's replay can leave
@@ -538,7 +538,7 @@ Script the route per game as inputs plus checks, such as "Start until game state
   it; set to 12, the screen still read "lv7", and the game's own debug table named it the
   Werehog's Strength (2026-12-20).
 - **No source names the chain to the player: find it back from the node, keep what survives
-  another session, then poke it.** Sonic Unleashed (gameslate-xbox360, 2026-12-20): four
+  another session, then poke it.** Sonic Unleashed (mabelguide-xbox360, 2026-12-20): four
   whole-memory dumps of a walk gave the moving float triples; the one that began at the stage's
   own start (its level file's spawn) and sat in the engine's transform node (rotation, position,
   then a matrix repeating the position) was the player. A reverse pointer search (the holders of
@@ -553,7 +553,7 @@ Script the route per game as inputs plus checks, such as "Start until game state
   near; another, that two short holds sent back to back (Left 0.5 s, Down 0.5 s, no wait) steer
   a diagonal before the snap. Three runs mapped it, and three countries were entered the same
   hour. Try the shoulder buttons too, and read each screenshot's offset to the target in pixels
-  to size the next hold (gameslate-xbox360 runs su7-globe*, 2026-12-21).
+  to size the next hold (mabelguide-xbox360 runs su7-globe*, 2026-12-21).
 - **A place can keep its own time.** The same globe's countries were day or night each (a badge
   beside the flag), so a run that expected day in one country met the night town; read the
   badge in the last run's shots, and turn that one country (Pass Time on its panel) before
@@ -564,14 +564,14 @@ Script the route per game as inputs plus checks, such as "Start until game state
   per stage the save has been to, in no fixed order), summed. Find a repeating record by a word
   every one holds at one offset (0xFFFFFFFF there), count each word's bits per save, compare
   with the screen on every save; a panel that counts per country ties the record ids to
-  countries (gameslate-xbox360, 2026-12-21).
+  countries (mabelguide-xbox360, 2026-12-21).
 - **No save has the moment before a change? Poke the stage, never the value under test.** None
   of five shared saves had a town open but unvisited; writing the town's visit flag to 0 and
   entering the town showed the game write it back, but a poke of the address under test is
   exploration only (`memory-offsets.md`, the last-resort poke rule), so the flag stayed
   untested in play. What counts: write the player's position onto a medal the save's record
   lacks (the stage, not the record), and the game's own pickup moved the HUD's count and the
-  record's bit within a second (gameslate-xbox360 runs su5-visit and su5-medal, 2026-12-21).
+  record's bit within a second (mabelguide-xbox360 runs su5-visit and su5-medal, 2026-12-21).
   Hold the written position about 4 s for the pickup to take (2026-12-23).
   Pick the save and the form by the records first: a town whose record is full in every save
   (every medal there collected) can't show a change, so check the bits before planning its run
@@ -628,7 +628,7 @@ map), because the game saves the last choices.
 ```json
 {
   "game": "mario-kart-64",
-  "gameslate": "/path/to/gameslate/dist/gameslate.mjs",
+  "mabel": "/path/to/mabelguide/dist/mabel.mjs",
   "emulator": { "command": ["/path/to/gopher64", "/path/to/Mario Kart 64 (U).z64"] },
   "steps": [
     { "waitFor": { "peek": "0x800dc50c:4", "equals": 4 }, "timeoutMs": 60000, "everyMs": 2000 },
@@ -693,10 +693,10 @@ map), because the game saves the last choices.
   addressing; the tool converts a guest address for you) and requires it to equal the plugin's
   counter. That second opinion catches a wrong offset that still looks plausible. Use it for at
   least one value per struct the plugin reads (save, live game state).
-- GameSlate reads memory only from games launched through it, so the emulator starts through
-  the launch wrapper of the spec's `gameslate` (`node <gameslate> run -- <emulator>`). A spec
-  without `gameslate` needs its own `"launchPrefix"`; an emulator started bare is never read
-  (the daemon shows "Launch <game> through GameSlate to read it").
+- Mabel reads memory only from games launched through it, so the emulator starts through
+  the launch wrapper of the spec's `mabel` (`node <mabel> run -- <emulator>`). A spec
+  without `mabel` needs its own `"launchPrefix"`; an emulator started bare is never read
+  (the daemon shows "Launch <game> through Mabel to read it").
 
 ## 4. Run it
 
@@ -707,20 +707,20 @@ app in front leaves X with no focused window, so click the emulator once when it
 anyone at the machine before a run, and to leave the keyboard alone until it ends.
 
 1. Build the plugin: `yarn run check`.
-2. Start a local GameSlate daemon with your build:
-   `GAMESLATE_PLUGINS_DIR=$PWD/dist node <gameslate>/dist/gameslate.mjs`. Each plugin in it must be
+2. Start a local Mabel daemon with your build:
+   `MABEL_PLUGINS_DIR=$PWD/dist node <mabel>/dist/mabel.mjs`. Each plugin in it must be
    a real folder: a symlinked one is skipped (2026-12-23).
-   Beside a daemon that's already running, give yours its own `GAMESLATE_PORT`, its own `HOME`
-   (it keeps its config and pins in `.config/gameslate/`), and a short `GAMESLATE_SOCK`: a UNIX
+   Beside a daemon that's already running, give yours its own `MABEL_PORT`, its own `HOME`
+   (it keeps its config and pins in `.config/mabel/`), and a short `MABEL_SOCK`: a UNIX
    socket path over 107 bytes fails with `EINVAL`, and a scratch folder's often is. Then set the
    spec's `"daemon": { "url": "ws://localhost:<port>/ws" }`; `verify` reads 4310 otherwise.
-3. `yarn dlx -p @gameslate/sdk gameslate-plugin verify verify/<moment>.json`
+3. `yarn dlx -p @mabelguide/sdk mabel-plugin verify verify/<moment>.json`
 
 It starts the emulator (`emulator.command`, with `${NAME}` taken from the environment, so specs
-hold no local paths), runs the `steps` through `gameslate drive`, waits `settleMs`, then reads the
+hold no local paths), runs the `steps` through `mabel drive`, waits `settleMs`, then reads the
 daemon's next state for the game. It compares that state with `expect` (and, with RetroArch, the
 emulator's own reads with `memory`), saves the frames the steps asked for, and screenshots the
-GameSlate page if Playwright is installed. Then it stops the emulator. It exits 0 only when
+Mabel page if Playwright is installed. Then it stops the emulator. It exits 0 only when
 everything matched. Run it twice: a route that passes once can depend on what the last run saved.
 
 ## 5. Look at the screenshots, and every tab
@@ -733,7 +733,7 @@ at every screenshot before claiming what a run showed (2026-12-23).
 A probe of your own on the app must answer the first-visit spoiler question (seed it as the core's
 `tools/demo-spoilers.mjs` does), or its taps land on the pop-up and the page looks stuck; take a
 screenshot before believing a "stuck" page. Save the script that takes a set of pictures, and the
-maps it draws, beside the pictures under `~/.local/share/gameslate-dev/`, with its command on its
+maps it draws, beside the pictures under `~/.local/share/mabel-dev/`, with its command on its
 first line: Doom's sat in one session's scratchpad, and finding it took longer than reusing it
 (2026-12-27). Look at a change to the Map on a second real game, on a phone: Doom's number squares
 looked right, and only Perfect Dark's phone picture showed a way out reading as a bare "5"
@@ -749,8 +749,8 @@ At the moment, `verify` also screenshots the web app's tabs when the spec has `u
 URL (`"ui": "http://localhost:4310/"` opens Map, Inventory, Missions and Ref in turn; `localhost`
 is the PC's own page, which needs no pairing) or `{ "url": …, "tabs": ["Inventory"] }`. Look at
 each: the counters, the item lit in a grid, the mission list, the map's arrow against the game's
-minimap. To see extracted maps, run the daemon with `GAMESLATE_LOCAL_ASSETS_DIR`; a registry entry
-not deployed yet comes with the plugin build (`GAMESLATE_PLUGINS_DIR` pointing at your `dist/`).
+minimap. To see extracted maps, run the daemon with `MABEL_LOCAL_ASSETS_DIR`; a registry entry
+not deployed yet comes with the plugin build (`MABEL_PLUGINS_DIR` pointing at your `dist/`).
 "Couldn't load this game's map data from the registry" means the plugin carries no
 `registry/games/<id>/manifest.json` for the game.
 
@@ -763,7 +763,7 @@ not deployed yet comes with the plugin build (`GAMESLATE_PLUGINS_DIR` pointing a
 4. Number at most 5 faults, worst first, a cropped picture each: only what stops a player or sends them
    wrong. Fix those and stop; no taste, no polish, no "could be misread".
    One app run per save: places seen in a late save were named in the early save's next picture, and the judge
-   ranked that as a fault (gameslate-ps1, 2026-12-29).
+   ranked that as a fault (mabelguide-ps1, 2026-12-29).
    A run on the gaming PC is one script that starts, looks and always stops the game: one left up held another
    agent's run for 16 minutes (2026-12-29).
 5. Have a fresh agent read the fixes: that day every such read found a real fault in one.

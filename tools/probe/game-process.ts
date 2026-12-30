@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { guard } from '@gameslate/sdk';
+import { guard } from '@mabelguide/sdk';
 import { readElf, type ElfLibrary } from './elf-symbols.js';
 import type { Memory } from './mono.js';
 

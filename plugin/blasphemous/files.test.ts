@@ -7,7 +7,7 @@ import {
     isValidAssetOutput,
     type AssetOutput,
     type InputFile,
-} from '@gameslate/sdk';
+} from '@mabelguide/sdk';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { componentsOf, UnityGame } from '../unity/game-files.js';
 import { need } from '../unity/need.js';

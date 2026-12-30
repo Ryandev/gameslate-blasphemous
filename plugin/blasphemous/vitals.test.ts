@@ -5,7 +5,7 @@ import {
     type MonoAnswer,
     readCounterView,
     type GameState,
-} from '@gameslate/sdk';
+} from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { MOST_UNFINISHED } from '../unity/steady.js';
 import { need } from '../unity/need.js';

@@ -1,4 +1,4 @@
-import type { UnityPlace } from '@gameslate/sdk';
+import type { UnityPlace } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { sightOf } from './sight.js';
 

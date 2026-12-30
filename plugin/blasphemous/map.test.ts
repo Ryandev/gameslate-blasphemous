@@ -1,4 +1,4 @@
-import { isPinFindable, isValidAssetOutput, LocationMetaSchema, type GameState } from '@gameslate/sdk';
+import { isPinFindable, isValidAssetOutput, LocationMetaSchema, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { UnityGame } from '../unity/game-files.js';
 import { GATES } from './gates.js';

@@ -4,7 +4,7 @@ import {
     isPinFindable,
     type GameState,
     type MapLandmark,
-} from '@gameslate/sdk';
+} from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { need } from '../unity/need.js';
 import { UnityGame } from '../unity/game-files.js';

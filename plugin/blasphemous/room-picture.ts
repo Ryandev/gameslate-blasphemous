@@ -2,7 +2,7 @@ import type { UnityGame } from '../unity/game-files.js';
 import { Canvas, copySmaller, reachOfSprite, type Reach, type Window } from '../unity/canvas.js';
 import { type Point, Scene, type SceneSprite, type SceneSurface } from '../unity/scene.js';
 import type { SheetPicture, Sprites } from '../unity/sprite.js';
-import { extent } from '@gameslate/sdk';
+import { extent } from '@mabelguide/sdk';
 import type { Rect } from './cell-map.js';
 import { readParallax, type Parallax } from './parallax.js';
 import { COVER_SCRIPTS } from './rooms.js';

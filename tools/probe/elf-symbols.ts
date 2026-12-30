@@ -1,4 +1,4 @@
-import { guard, guardNotNull } from '@gameslate/sdk';
+import { guard, guardNotNull } from '@mabelguide/sdk';
 
 /** A Linux library's exported functions: where each starts in the file and once loaded. */
 export interface ElfLibrary {

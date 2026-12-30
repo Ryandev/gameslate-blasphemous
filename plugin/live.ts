@@ -1,4 +1,4 @@
-import type { PluginModule } from '@gameslate/sdk/plugin';
+import type { PluginModule } from '@mabelguide/sdk/plugin';
 import { pack } from './blasphemous/pack.js';
 import { source } from './blasphemous/source.js';
 

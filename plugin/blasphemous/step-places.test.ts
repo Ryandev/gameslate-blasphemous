@@ -12,7 +12,7 @@ import {
     type GameState,
     type MapLandmark,
     type SpoilerView,
-} from '@gameslate/sdk';
+} from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import type { FakeThing } from '../unity/game.fixtures.js';
 import { UnityGame } from '../unity/game-files.js';

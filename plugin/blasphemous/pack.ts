@@ -1,4 +1,4 @@
-import { themeFromSeeds, type Catalogue, type GamePack, type PinCategory } from '@gameslate/sdk';
+import { themeFromSeeds, type Catalogue, type GamePack, type PinCategory } from '@mabelguide/sdk';
 import { REACHED_SET } from './areas.js';
 import { BOSS_MISSIONS, BOSS_SECTION } from './boss-missions.js';
 import { CHIPS } from './chips.js';

@@ -1,4 +1,4 @@
-import type { Catalogue } from '@gameslate/sdk';
+import type { Catalogue } from '@mabelguide/sdk';
 import { need } from '../unity/need.js';
 import { isReached } from './areas.js';
 import { arenaOf, BOSSES, foughtFlag, type Boss } from './bosses.js';

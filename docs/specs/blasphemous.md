@@ -1,6 +1,6 @@
 # Blasphemous
 
-Asked by the maintainer through the first Unity spike (2026-12-23, Ryandev/gameslate#297): the map
+Asked by the maintainer through the first Unity spike (2026-12-23, mabelguide/mabelguide#297): the map
 first, built from the player's own files, before anything is read from the running game.
 
 ## The map
@@ -44,13 +44,13 @@ atari game, flat,pixely, colour pallette of 2".
 
 ## While the game runs
 
-Read from the running game through the core's Mono reader (Ryandev/gameslate#297). Held by tests on a
+Read from the running game through the core's Mono reader (mabelguide/mabelguide#297). Held by tests on a
 made-up game, a run on the game's own Mono, and five minutes of the maintainer's play (2026-12-24),
 which showed the arrow, the explored cells and a Child of Moonlight; the rest of what is found is
 **unproved in play** (`docs/probe.md`).
 
-- **BLAS-09** The game running through GameSlate opens its map. While the game can't be read (it is
-  still starting, or its Mono is one GameSlate doesn't know) the app claims nothing about where the
+- **BLAS-09** The game running through Mabel opens its map. While the game can't be read (it is
+  still starting, or its Mono is one Mabel doesn't know) the app claims nothing about where the
   player is or what they have found.
 - **BLAS-60** Steam's Linux version and its Windows one, run through Proton on Linux, are both read, each known by its
   program and its own game code. Everything built from the player's files is the same for both (the maintainer, 2026-12-29).
@@ -218,7 +218,7 @@ live parts are, and seen in the same play, but for guilt.
 - **BLAS-53** Controls draws the pad with what each button does, an Xbox pad or a PlayStation one, whichever is picked:
   both have every button, at the same place.
 - **BLAS-54** Relics says what each relic does, one only once it is held. What opens the way says what each kind of
-  barrier needs, a relic by GameSlate's name for it once it is found and "?" before, and which are open to the player now.
+  barrier needs, a relic by Mabel's name for it once it is found and "?" before, and which are open to the player now.
 - **BLAS-35** Each part of the story and person opens by the save's own mark of having got there or met
   them, and not before (a boss: BLAS-57); no heading, count or text that is always there names one. An
   ending the save has no mark of is left for the player to reveal. In the main menu none is open.

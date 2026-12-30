@@ -1,4 +1,4 @@
-import { evaluate, type GameState, type MapLandmark } from '@gameslate/sdk';
+import { evaluate, type GameState, type MapLandmark } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { box, script } from '../unity/game.fixtures.js';
 import { UnityGame } from '../unity/game-files.js';

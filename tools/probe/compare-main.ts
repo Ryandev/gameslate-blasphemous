@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { guard } from '@gameslate/sdk';
+import { guard } from '@mabelguide/sdk';
 import { readCellMap } from '../../plugin/blasphemous/cell-map.js';
 import { UnityGame } from '../../plugin/unity/game-files.js';
 import { compareLog, readLog } from './compare.js';

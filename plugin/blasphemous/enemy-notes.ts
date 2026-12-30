@@ -1,4 +1,4 @@
-import { actorLabelToSlug, guard, type ActorNotesFile, type AssetOutput } from '@gameslate/sdk';
+import { actorLabelToSlug, guard, type ActorNotesFile, type AssetOutput } from '@mabelguide/sdk';
 import type { ByteReader } from '../unity/byte-reader.js';
 import { componentsOf, type FoundObject, type UnityGame } from '../unity/game-files.js';
 import { need } from '../unity/need.js';
@@ -109,6 +109,6 @@ export function buildEnemyNotes(game: UnityGame): AssetOutput {
     const zones = readEnemyZones(game);
     /* a spawn point read wrong looks like one that makes nothing: the list would say no region, as if it were so */
     const lost = ENEMIES.filter(({ id }) => !zones.has(id) && !NOWHERE_BY_ITSELF.has(id)).map(e => e.id);
-    guard(lost.length === 0, () => `no room makes ${lost.join(', ')}: the game's spawn points aren't as GameSlate reads them`);
+    guard(lost.length === 0, () => `no room makes ${lost.join(', ')}: the game's spawn points aren't as Mabel reads them`);
     return { kind: 'notes', id: ENEMY_NOTES, json: JSON.stringify(enemyNotes(zones)) };
 }

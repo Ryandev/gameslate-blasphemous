@@ -1,5 +1,5 @@
-import { CollectibleEntrySchema, isValidAssetOutput, type CollectibleEntry } from '@gameslate/sdk';
-import { applyMissionLabels } from '@gameslate/sdk';
+import { CollectibleEntrySchema, isValidAssetOutput, type CollectibleEntry } from '@mabelguide/sdk';
+import { applyMissionLabels } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { UnityGame } from '../unity/game-files.js';
