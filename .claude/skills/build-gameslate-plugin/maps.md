@@ -33,6 +33,16 @@ Anything with a place to move through, a track or a board still gets one.
   that fails it, so call it in the extractor's test). A build keeps every level and never drops
   one to shorten a name: shortening is the UI's job (the maintainer, 2026-12-12). A plugin that
   gives none keeps working: the UI strips a repeated place prefix from floor names as a fallback.
+- **Name a floor as the game's own map does, from its data.** Read which floor the game puts each
+  room on (the scene's map data, or the pause map's table) and hold the names to it with a gated
+  test. A floor of ours that covers several of the game's lists them ("B1/1F", "B1-2F"); where two of
+  ours share one, the lower says so ("1F lower"). Keep the split, and name by height only what the
+  game doesn't number. Then check every text that names a floor. Why: Zelda's floors were named from
+  a list by how many there were, so Woodfall Temple's 1F read "2F" and "B1/1F" though a criterion
+  said "as the game names them"; the maintainer saw it in play (2026-12-25).
+- **A place's floors share one `affine`,** so a stair stands at the same spot on both and one floor can be
+  laid over the next as the player changes floor (planned: Ryandev/gameslate#597). Only places that
+  aren't above each other (Zelda's grottos, one scene of separate caves) take one each.
 - **Hide what the player hasn't explored (sdk 0.7.0):** a floorplan layer's `cells` names the cell
   each path draws (one id a path), and the map layer's `exploredWhen` gives each cell id its
   explored condition, a bit of the game's own map memory where it keeps one (Symphony of the
@@ -55,10 +65,22 @@ Anything with a place to move through, a track or a board still gets one.
 - **A nav graph is one map floor's** (`{ kind: 'nav', id: <layerId>, graph }`, written as
   `navs/<layerId>.json`). Stairs or a door to another floor is a link with `toLayer: <layerId>`:
   `to` is then an area of that floor's graph and `dest` where the player arrives there (the top
-  or foot of the stairs; without it, the opening's middle). Give each way its link, one per
-  direction, with `requires` and `requiresLabel` on a locked one ("a small key"). The core joins a
-  place's floors through them and routes over none while `navGraphProblems(graphs)` lists a link
-  to an area or floor that isn't there, so test the extractor's graphs with it (sdk 0.4.9).
+  or foot of the stairs; without it, the opening's middle). The core joins a place's floors through
+  them and routes over none while `navGraphProblems(graphs)` lists a link to an area or floor that
+  isn't there, so test the extractor's graphs with it (sdk 0.4.9). `navReturnProblems(graphs, oneWay)`
+  lists a way to another floor whose floor has no link back, a `drop` excepted: assert it empty,
+  and name a door that really is one-way as `{ layer, link, why }` (MAP-367). It can't see a link you left out:
+  - link every door, stair, ladder, vine, lift and hole, one per direction where it can be crossed
+    both ways, with `requires` and `requiresLabel` for what opens or uncovers it ("a small key", a web
+    over a hole). A hole can be climbed where the collision marks a wall by it as a ladder or vine, a
+    lift can ride in it, and an exit can lead back into the same place;
+  - test it against the game's own list of doors, not your rules' output: each door between two floors
+    has a link each way or is on a list saying why not. List what the ways inside one floor wait for
+    too: a block over a hole there was missed by a test of ways between floors;
+  - before calling a floor solid, read its mesh's polygon flags, not only the actor's code: Zelda's
+    false floors have collision marked for actors to pass through, so they never needed the Lens.
+  Why: this bullet said "give each way its link", and both Zelda games still took every hole as a
+  drop with nothing over it, on a README's word that a climb "isn't in the scene data" (2026-12-25).
 - **Build the graph by the engine's movement rules, not the sectors at rest.** A guide that
   orders keys or says what an exit needs reads them off the graph, so a missed way reads as "no
   set of keys reaches it". Three the first Doom graph missed (gameslate-idtech1 0.10.5, DOOM-19):
@@ -86,9 +108,19 @@ Anything with a place to move through, a track or a board still gets one.
 
 ## Pitfalls seen in real plugins: Maps
 
-- **A collision triangle's winding tells a floor from a ceiling, with exceptions.** Strips
+- **"No way out" is checked in the actors' code** (`nextEntrance` and its like), not only in the exit
+  list: Great Bay Temple's turtle and Stone Tower's emblem are actors, and the README said there was
+  no exit. One test follows every tap from the first field and lists each place no tap reaches, with why.
+  Follow them at the default level too, on a device that has seen only the first place: a door to a place
+  not reached is a "?" that opens nothing. A town's shops say they are known from its streets, by `reachedWhen`
+  (Clock Town's all were "?" to the first player, 2026-12-28, though every link was in the maps).
+- **One id for several of the game's scenes is a wrong map** unless they are one place. A test lists every
+  shared id with its reason: four Kokiri houses all showed the same one (Zelda 0.8.43, 2026-12-27).
+
+- **A collision triangle's winding alone doesn't tell a floor from a ceiling.** Strips
   alternate, one can start reversed, and a material can be two-sided: check the floors against
-  where the items lie. Without it, indoor maps drew the roof (Sonic Adventure's Egg Carrier and
+  where the items lie and what the room draws there.
+  Without it, indoor maps drew the roof (Sonic Adventure's Egg Carrier and
   Casinopolis). A gap in a level's ground may be ground its objects add: find the call that adds
   to the collision world, then those kinds in the placement files. Take the addresses from the
   symbols of the build you read (gameslate-dreamcast 0.2.18, 2026-12-23).
@@ -291,7 +323,8 @@ Anything with a place to move through, a track or a board still gets one.
   `2ea54c0`, 2026-12-22).
 - **A place with no position read picks its map by location id alone.** Two places that need
   different maps (an act by day and by night) need different location ids, or both show the
-  first one's map (gameslate-xbox360 0.2.17, `rooftop-run-night`, 2026-12-22).
+  first one's map (gameslate-xbox360 0.2.17, `rooftop-run-night`, 2026-12-22). A place of many rooms opens at its
+  first one, wherever the player is: until there is a position, send no place, or the one just left (Chrono Trigger, 2026-12-30).
 - **The game's own character waypoints make good routes** (gameslate-perfectdark, 2026-12-23):
   - make each an area with no outline, join ground only to waypoints that see each other, and put
     tiles in one area only if they see each other (the app draws a straight line inside an area);
@@ -299,6 +332,9 @@ Anything with a place to move through, a track or a board still gets one.
     below;
   - check what height the game reports for the player (there, eye level);
   - check the drawn stretches with the core's own planner, not only that a route exists.
+- **A pin from one room's actor list goes on the floor that draws that room, never by height,** and
+  look at every new pin on the built map: a test that the pin exists passed while Ocarina's Hanging
+  Target stood over empty ground, a floor above its own (2026-12-25).
 - **List a pin only on the floor its ground is on,** not on every floor whose height range holds
   it. A routes test picks the floor the way the app does (the first floor listing the pin),
   through the core's own planner: Perfect Dark 0.5.9's test used its own floor pick and passed
@@ -318,8 +354,109 @@ Anything with a place to move through, a track or a board still gets one.
 - **Filler in a placement table makes false pins:** find how the game pads it (one entry four times
   over in Final Fantasy Tactics), and test that the extractor puts the pins on the maps it builds.
 - **A pin's text must still be true once the thing is found** (Final Fantasy Tactics, 2026-12-24).
-- **A map file can hold several rooms.** Take which one a scene is from the doors that lead to it:
-  Legend of Mana drew 191 scenes with another room's plan (2026-12-24).
+- **A map file can hold several rooms, and a door can leave the map number as it was.** Follow the doors, and test the place list against every map they set or carry over: Legend of Mana drew 191 scenes with another room's plan, Silent Hill lost Harry in two buildings (2026-12-29).
+- **A door's name is checked by its way back:** build every map and list each named place with no door leading
+  back. That finds misfiled rooms, misread tables and scene jumps (gameslate-ps1 `doors.disc.test.ts`, 2026-12-29).
 - **A list of rooms left holds only rooms the player can enter.** Fill the open tiles from behind each
-  shut way: three rooms of Symphony of the Night lie under a trap door that never opens (gameslate-ps1
-  SOTN-77, 2026-12-25).
+  shut way, and compare the map with a finished save: what is still grey or pinned there is a square
+  nobody enters, or a rule of yours that is wrong. Check boss arenas and a second character's road
+  before leaving a room out (gameslate-ps1 SOTN-77, 2026-12-25).
+- **A whole-map layer's three traps** (2026-12-27): its id must be in `assets-manifest.json`'s `maps`, or only
+  the outline is drawn; keep live actors off it with a room number no place has (a made-up height range too, for
+  actors in no room, only beside a place's one floor, given no range itself: two ranges that don't meet make
+  a stacked floor, opened at 6 times); and give each place `reachedWhen`, a region
+  named only by `placeNames` too (its `area` is what the name waits for), or a pin whose
+  label holds an unvisited place's name ("Snowhead Temple", "Snowhead") reads "?".
+- **A second floor switches on the core's height filter.** Check a one-floor place's actors before and after:
+  Death Mountain Trail lost all its enemies. Leave the height range out of a place's only own floor, and give
+  the whole map a `priority` after them all, or it opens when the room isn't read (2026-12-27).
+  Tap to it and back in the real app, in a place with one floor and in one with several.
+- **A game with a world map of its own: ask the save first** (both Zeldas, 2026-12-27):
+  - find what the pause menu reads before inferring places from chests or events, and what a warp, a randomizer,
+    a reset cycle and a new game do to it;
+  - a region is not a place: list the scenes behind each bit, and name a place only where nothing else sets it
+    (a shop in the woods marks Majora's "Deku Palace");
+  - look in the scene's own header for its area (Ocarina's command 0x19) before writing a table by hand, and
+    check the table against it over the player's files;
+  - name places with `placeNames`, the ones needed first at the top, not pins, which bunch into a count;
+  - take outlines and points from the game's code, never traced by hand, which is game geometry. Clouds overlap,
+    so test each place's point against the drawn ground.
+- **Run `yarn build:wasm` in a new worktree before the first test.** Commit finished work, then start the full map
+  builds early, in the background: the pictures wait on nothing else (2026-12-27).
+- **Pin a boss where the fight is,** not at the nearest save room, so "Show on map" and Next lead there.
+- **Give a boss's step his own room and his pin** (`locationId` the lair, `pinId` the boss), not the door to him: the Map marks the
+  door in the dungeon by itself (MAP-502) and him in the room. Mark the live one `boss` from the start wherever his pin already names
+  him there, so Next goes with him (MAP-575). At "Only what I've found" the door is marked only once the lair is reached (2026-12-28).
+- **A step names what its text ends at, never whoever stands in the next room.** Where that has no pin (a door, a switch, a
+  picture), make one with a `goal` to itself: it is drawn only while Next is that step. Find it in the game's files by the
+  rooms on its two sides or by the actor's kind, and keep it on the floor the player comes from. A test lists every step whose pin is
+  an enemy: ten of Ocarina's were ("Get up to 2F" said "Next: Blade Trap") and a gated test that would have said so wasn't run (2026-12-28).
+- **Sweep the steps, not one screen:** with each step as Next, list what is marked in its place, in every place that leads there and in
+  the place its own way out opens. 44 of both Zeldas' steps marked the way back (MAP-573, 2026-12-28).
+- **A step on a clock names its door.** An escape through several rooms needs the way on marked in each, and told from the way back: read both from the
+  game's entrance table and follow them through the player's own files in a test, first room to last. Where one map holds several legs of it,
+  show each leg's doors only on that leg, by the entrance the player last came in by (Ocarina's falling tower: seventeen doors read
+  "Exit to the next part", 2026-12-28).
+- **A room a step sends the player into must not ring its way back.** The step's place is the one outside, so its exit counts as the way there: give that
+  exit `area`, not `opensPlace`, and mark who the player came in for (Majora's Moon trials, 2026-12-28). Every map also needs a way out: list those with none and say why.
+- **Every step has a pin, or a written reason it can't,** held by a test for each game. Look for a pin already there before writing the
+  reason; somebody who moves by the day needs one a day (2026-12-28).
+- **A way out to wherever the player came from carries `backTo: 'came-from'`** (MAP-553, sdk 0.52), or a tap only opens its card. A test over
+  every built map holds that each exit worded so has it (2026-12-28).
+- **A door says the name of the map it opens.** Take its label from the maps' own list of names, never a second table: two drifted until "Haunted
+  House" opened "Ghost Hut". Use the name on the game's title card, and list each door that says otherwise with why (2026-12-28).
+- **A hub needs a pin for each way out,** on the level the player stands on there, and Next rings the one that
+  leads to its step's world (Demon's Souls, 2026-12-27).
+- **On a phone, a numbered callout goes beside a thin thing, not on it,** or it hides what it numbers
+  (Demon's Souls, 2026-12-27).
+- **A Whole map for a game of many places** (sdk 0.49.0, #794; set `minSdk` for it). A pin that
+  stands for a place carries `opensPlace: '<location id>'` (checked against the game's `locations`
+  when the manifest is read: a wrong id fails the build): its card has "Open map" if the plugin
+  has a map for that place, none while the level holds the pin back. Declare the world floor once
+  in the manifest's `sharedLayers` (with `places: [...]` to offer it in some places only; left out,
+  every place with a map) instead of copying it into each place, and give it its own `viewBox` when
+  it is not the shape of the places'. A floor built from the player's own files (its pins and
+  size read from them) is returned by asset code as `{ kind: 'sharedLayers', id, layers: [...] }`
+  (sdk 0.49.0, MAP-507): the same floors, written to the game's local `manifest.json` and merged over
+  the manifest's by id; each floor's `svg` is a floorplan another output builds (`maps/<id>.svg`). Next marks the pin that opens its step's place once that place
+  is reached or the level allows it. A pin may add `standsFor: ['<location id>', ...]` for places with no pin of their own (a dungeon
+  or house): Next or the player there marks this pin (one pin per place on a floor). Castlevania's per-place Whole map floor with `goal` pins is
+  unchanged by all of this.
+- **A place with no `opensPlace` or `standsFor` pin is marked for Next only if you say which pin it is.** A step names
+  a place, and the app marks pins, so on a phone the player hunted through a dozen doors for "Cathedral". Give the step a `pinId` and the
+  world map's way in `goal: { locationId, pinId, always: true }` (`plugin/ways-in.ts` in gameslate-ps1). Leave
+  out a place whose step starts somewhere else: a mark there sends the player the wrong way. A step naming
+  two places is two steps (2026-12-29).
+- **Look at each kind of pin on the darkest room, at phone size.** Final Fantasy VII's treasure was dark blue
+  on dark blue: every test passed and nobody could find a chest until each kind had a colour and a shape of its own (2026-12-29).
+- **Two worlds on one set of places: each step says which it means, and the disc proves it.** From that world's door,
+  follow the rooms to the one whose script sets the count the step waits for (`chrono-cross/walkthrough.test.ts` in
+  gameslate-ps1); swap the worlds and the test must fail. A step that could be either marks none. A spot the story
+  renames has several names on the disc: take the one it opens with.
+- **Never show the game's own number for a room.** Call it what its script or doors say (a shop), a door
+  to a nameless one "Doorway"; the floor buttons must differ, so count the rest from 1 within the place.
+  A door's word is never the room's: a ship's bridge was titled "Way out", after the one door that is.
+  Then look for pins on one spot: a door whose room the story picks is several doors in the script. Group by the
+  spot, not by spot and name, and list them over every room of the disc (`doors.disc.test.ts` in gameslate-ps1): a
+  rule keyed by name too left 20 spots with two pins that disagreed (`XG-31`).
+- **A place's late half needs a condition of its own.** A pin held back by its `area` shows once the place's early half
+  was visited: give it the `revealWhen` of the side quest that names it, from one constant (`XG-32`, 2026-12-29).
+- **A mark the game draws by subtracting its colour is drawn from the paper under it,** pixel by pixel: pasted flat, a
+  red pen mark comes out the wrong red and hides the print (Silent Hill, 2026-12-29).
+- **Number pins before leaving any out** (Legend of Mana, 2026-12-29): a player's own tick is kept by the pin's id, and
+  moves to another pin when the numbers shift.
+- **A flag has more than one writer.** Before a step reads one as "done", list every object on the disc that raises it and
+  every one that drops it: an early elevator ride cleared Metroid Prime's hint for the Varia Suit, and Next led past it into
+  the heat (2026-12-29).
+- **Check a route tip against the doors on the disc,** as well as two walkthroughs: a tip began in a room that doesn't lead there.
+- **Next's mark carries the place's name, as Missions says it, never the prize's:** "Go to the Burn Dome" beside "Next: Morph
+  Ball Bomb" is two places to a player, and tells what is there (Metroid Prime, 2026-12-29).
+- **Put a thing's pin on its room's floor, not on the raw spot** (Resident Evil 2, 2026-12-29): on a small map the spot to stand on is often on
+  the wall's line or on another thing's. Go by distance plus a price for each dot too near a wall; taking only well-clear dots
+  sent two pins from a narrow corridor to the far end of an L-shaped room. Hold it with a disc test over every pin, by story.
+- **A paper's or a key's number is named by the program's own list:** read it on the running game before writing "File" on the pins.
+- **A side (left, west) and a thing's name come from the game's own map and program, never from a guide.** Resident Evil 2's laboratory had its
+  passages the wrong way round for the Map, and Next said "Lab Card Key" for what the bag calls "Umbrella Key Card". Two disc tests hold it: each
+  side in the text against the map's own places, each label against the disc's list of names (2026-12-30).
+- **Look at the pins on the map's own colours.** The app's ring for things is blue, and so were the game's rooms: give each pin a `tint`, and a
+  category for each thing a player looks for by itself (herbs apart from bullets, with their own glyphs) (Resident Evil 2, 2026-12-29).

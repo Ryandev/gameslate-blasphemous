@@ -146,7 +146,9 @@ Read with `ref-manuals.md`, before you gate any part of a manual on the player's
     opening following the plot's sentences under synonyms twice; two short entries in a new
     order, the time-travel sentence dropped, passed on the third. Name no source in a tracked
     README, spec or comment: data-licensing.md puts them in the commit message only (gameslate-timesplitters2
-    `manual.test.ts`, MANUAL-02, MANUAL-05). `overlap --paraphrase` is only in a newer sdk's
+    `manual.test.ts`, MANUAL-02, MANUAL-05). Run `overlap … --order` too and read its whole list:
+    it shows passages that retell a source's points in the source's order under other words
+    (a list for you to judge, not a gate; it exits 0). `overlap --paraphrase` and `--order` are only in a newer sdk's
     `gameslate-plugin`: from a repo on an older one, run the core's
     `packages/sdk/bin/gameslate-plugin.mjs`. `yarn release-plugins` takes the lock's plugin id
     (`timesplitters-2`), not the repo's name, and reads it only after its wait for a quiet
@@ -430,3 +432,13 @@ Read with `ref-manuals.md`, before you gate any part of a manual on the player's
 - **Text for one version of the game takes `when`, not a gate** (`minSdk` 0.34.0): a Ref section, entry
   or item guide with a `when` is drawn only while it holds, at every spoiler setting ("Pistol" in Doom,
   "Handgun" in Freedoom). It says which game the text belongs to; `revealWhen` says how safe it is.
+- **Text used again on a new page is gated for that page.** The Wind Waker's Items page took the slots' own words,
+  and four of them named someone not yet met: `spoilerProblems` reads no item guide. Run the test that nothing
+  shown names anyone unmet over every text a page draws, at every save of the playthrough (2026-12-27).
+- **A chapter titled like a world, or two steps with one title, hide or give away a name.** The held-back title
+  blanks the place everywhere, and the step already reached names the later one. Give each its own words
+  (Demon's Souls, 2026-12-27).
+- **Chapters the player may take in any order each need a `revealWhen`:** steps before Next count as reached, so
+  playing the third opens the first two (2026-12-27).
+- **A key item's own words can name someone unmet.** An entry that names a gated thing needs that thing's
+  `revealWhen`, even where its `when` hides it today (2026-12-27).

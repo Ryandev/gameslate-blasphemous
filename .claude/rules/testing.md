@@ -15,7 +15,8 @@ Before writing code, decide how it will be tested. If a function is hard to test
 
 ## Where tests live
 
-- Co-located: `foo.ts` → `foo.test.ts`, `Widget.tsx` → `Widget.test.tsx`.
+- Co-located: `foo.ts` → `foo.test.ts`, `Widget.tsx` → `Widget.test.tsx`. Never both `x.test.ts` and
+  `x.test.tsx`: the pair fails lint.
 - Plugin repos too: a game's tests sit in `plugin/<game-id>/` beside its code, not in a `test/`
   folder. Why: until 2026-12-04 gameslate-n64 kept all 37 test files in `test/`, so a pack's
   folder didn't show what it tested. The bundle takes only what `live.ts` imports, so tests in
@@ -33,7 +34,8 @@ Before writing code, decide how it will be tested. If a function is hard to test
 - **Catalogues**: the pack contract test (schema-valid, every condition references known ids).
 - **Parsers** (WAD, BSP, O2R, registry formats): golden inputs → expected outputs.
 - **Bug fixes**: a regression test that fails without the fix. Prove it: break the code, watch the
-  test fail, restore it.
+  test fail, restore it. Put no `timeout` round a script that does this: killed midway, it leaves the
+  code broken (2026-12-27).
   Read the run's "Tests N failed" line before calling a proof done: in zsh an unquoted `$var`
   holding several paths stays one word, so `yarn vitest run $files` ran "No test files found" and
   looked like a pass (2026-12-08; the same split gave `check-and-commit` one bogus path). Pass
@@ -74,7 +76,8 @@ It also hands the check the paths it's committing (`GAMESLATE_COMMIT_PATHS`): a 
 gameslate-shipofharkinian's `187a239` carried a lint error the next check caught. Plugin repos
 pick this up from the template by hand, like the tool itself.
 It refuses to commit when the named files changed while the check ran: the core's hook doesn't
-check again, so on 2026-12-15 an edit made during a check went into `9165325` unchecked.
+check again, so on 2026-12-15 an edit made during a check went into `9165325` unchecked. To go on
+meanwhile, work on files it doesn't name, or commit from a second worktree.
 It refuses too when only HEAD moved (another agent committed during the check), and says so: the
 named files are as checked, but on the new HEAD they make a tree no check saw. Run it again. Why
 (2026-12-17): it used to blame "the named files" for that, which sent agents looking for edits.
@@ -134,8 +137,8 @@ Why: on 2026-12-16 `602cbf8` added `deploy/windows/README-tester.txt` (`tracked-
 `c6cbe34` added tests naming a home folder (`machine-paths`); both passed `check-and-commit` and
 failed on CI. New files rather than `GAMESLATE_COMMIT_PATHS` alone, so a plain `yarn check` sees
 them too (`spec-trace` already did). The cost: another agent's new file in a shared tree can fail
-your check; commit from a worktree then (`unattended-work.md`). `lint:caps` still lints only the
-tracked files and the commit's paths, as it says.
+your check; commit from a worktree then (`unattended-work.md`). `lint:caps` lints new files
+too.
 
 ## Time under load
 
@@ -154,8 +157,7 @@ assert on the wall clock, and a budget the test isn't about can't be tight.
 - **One pass doesn't prove an intermittent failure gone.** Make it happen first (slow the page, step
   the clock) and see the fix stop it; else keep the ticket open until several runs pass where it
   failed. Why: a demo check failed again twice after a fix that had passed (2026-12-24, core #373).
-- vitest's timeout (30 s in the core, `testTimeout` and `hookTimeout` in `vitest.config.ts`; 5 s in a plugin repo
-  that sets none; or what the test names) holds a synchronous test too: one that finishes late
+- vitest's timeout (30 s, `testTimeout` and `hookTimeout` in `vitest.config.ts`, or what the test names) holds a synchronous test too: one that finishes late
   fails. Why 30 s: on 2026-12-23 six ordinary tests that spawn a tool or walk the disk hit the
   5 s default in three loaded full checks, a different one or three each time, and stopped two
   deploys (#248); naming a timeout per test only moved the failure to the next one. A slow synchronous test (a sandbox filling its heap, a search over a whole

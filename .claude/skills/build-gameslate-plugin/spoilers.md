@@ -13,8 +13,14 @@ Read before you name anything the player may not have met: missions, checklist r
   by an unmet `availableWhen` is counted among the hidden. Check it in a test with
   `getMissionReach`: a fresh save reaches the first mission, a mid-game save the one the player is
   on, and a mission ahead is `'ahead'`, not `'unknown'`.
+- **`availableWhen` isn't a filter: its holding counts as reaching the mission.** One mission per
+  player character, each with its own `availableWhen`, named Castlevania's hidden bosses at once, with
+  every unit test green. After any change to missions, look at pictures of an early save (2026-12-25).
+  To leave a quest out of the page without saying it is reached (a randomizer setting that
+  removes it, a mode that hasn't it), give it a `when` instead: unmet leaves it out, and it is no sign of reach
+  (MISSIONS-41, #642). "Not Richter's game" as `availableWhen` named Death and Maria to Alucard at once (2026-12-30).
 - **Mark spoilers (sdk 0.6.0).** The player picks one spoiler level per game in the core
-  (design rule 11): "Only what I've found", "What's left, not what it is" (the default) or
+  (design rule 11): "Only what I've found", "Where to go next" (the default) or
   "Everything", and every page, the map and the chat draw by it. Found and reached things are
   always drawn. What the pack adds:
   - `revealWhen` on anything whose name alone gives the game away before the player meets it:
@@ -25,10 +31,20 @@ Read before you name anything the player may not have met: missions, checklist r
     A boss the game keeps no "met" flag for waits on its own clear flag, not on its country's or
     chapter's opening, which names it before the player meets it: the "?" and its Reveal serve
     the player stuck in the fight (gameslate-xbox360 SU-22, 2026-12-21).
+    A counter at 0 gives its name away too: Hollow Knight's first screen said "Essence 0", "Lifeblood 0"
+    and "Grubs freed 0" before the player had met any of them. Leave it out of the state until it applies,
+    and have a test list everything a new save shows, whole (2026-12-29).
+    Headings and place names do the same, and so does a state that looks like a later one: Majora's Mask showed the
+    Deku Mask from the curse on, and Castlevania's opening, played as Richter, opened the ending of his own game.
+    A side quest not met yet carries `when` as well as `availableWhen`, or its tab is offered with nothing in it
+    (MISSIONS-41).
   - A pin's `area` (the location id it is in or leads to): its label is held back until the
     player has been there. `contextRevealWhen` holds back what a chest holds apart from the pin.
     `storyLayer` on a pin, matched by a pin rule's `match.storyLayer` with `hiddenWhen` on the
     pack's live read of the layer, shows only the current layer's characters.
+  - **When a pack starts holding something back, the core demo's save must meet it,** or the core's
+    browser check finds nothing to look at. Say in the release which state the demo needs
+    (`tools/demo-session.mjs`, in the core).
   - **Always-shown text names places, not bosses or twists.** A chapter title, a step that
     isn't gated, a chip, a section note and a counter label are drawn at every level: "The
     temple in the volcano", never the boss inside it. A name that names a gated thing is held
@@ -116,3 +132,67 @@ Read before you name anything the player may not have met: missions, checklist r
   came in by another door had the area's quests held back. Test it on every shared save, and look for
   what the game keeps of every way in; places worked out from the disc follow `data-licensing.md`
   (gameslate-ps1, 2026-12-25).
+- **Gate a section's heading with the quests in it:** a quest held back by its title still showed
+  its name as the heading over an empty list (gameslate-shipofharkinian, 2026-12-26).
+- **Gate a grid's items, not the grid:** a layout with a `revealWhen` is drawn as a box with no heading. Give
+  the grid a heading that names no twist, and look at the picture before writing the test (2026-12-27).
+- **A chapter or step titled with a bare place name hides that place's exits** while it is held back:
+  "Dodongo's Cavern" became "Inside Dodongo's Cavern". Then build the registry again where the repo makes
+  it from the steps, or the map keeps the old names (gameslate-shipofharkinian, 2026-12-26).
+- **A gated title hides every text that contains it,** so never gate a bare word like "Woodfall" or
+  "Piece of Heart": name the quest instead ("Woodfall's fountain") (gameslate-shipofharkinian,
+  2026-12-26).
+- **A record can be set by the mode, not the player.** Boss Rush starts with every fight marked begun,
+  and a randomizer hands out a boss's remains, so both named bosses nobody had met. Test each reveal
+  on a file of every kind the game has, made by the decoder (2026-12-25).
+- **Test "Only what I've found" without the dungeon's map:** holding it counts every room as found, so
+  everything shows and the test proves nothing (gameslate-shipofharkinian, 2026-12-26).
+- **Next draws a step's picture at once.** A boss the step's title doesn't name gets a step of his own that
+  opens in his lair, under a new id: a Reveal pressed on the old step would show him early. Judge his
+  picture at the closed chapter's size, not the card's (2026-12-27).
+- **A step that's done only by arriving somewhere comes back:** read its words as somebody who has already
+  done it. "Turn the water the other way" undid the route the second time (Majora's Great Bay). Put the
+  condition first ("If the whirlpool still runs ..."), from which switches the game keeps.
+- **Tap "Show on map" at every step that keeps a name back.** It opens the pin's own place, whose map and
+  name can tell the scene. Give such a step its own `revealWhen` and a goal pin (MAP-421) on the last place the
+  player can see: it can mark any spot, so also the door out of the area they are in, without unmasking the
+  exit's own "?" (Castlevania's Gold Ring, 2026-12-27).
+- **A walkthrough step with no `revealWhen` is always named at the default level.** To keep one back until
+  it is Next or done, set its reveal to its own `done`: the app shows Next whatever the reveal says. Where
+  one flag opens many places at once (a second castle), test the default level with the flag just set and
+  list what it names (2026-12-26).
+- **A boss's page opens when his fight starts, not when he is beaten:** the player wants it during the fight.
+  When you change what opens a name, change every row that carries it (pin, card, quest, Ref), and test with the
+  names the map build gives, not a list typed in the test (Blasphemous, 2026-12-27).
+- **A key or item held is no proof its giver was met:** some can be had another way. Open a person's name on
+  the meeting's own record (Demon's Souls, 2026-12-27).
+- **An item with a quest's name needs the quest's own reveal,** or the core keeps the quest's title a "?" until
+  the item is held. Test with `unseenNames` and no area visited; a bottle's "Water" or "Fairy" hides common
+  words the same way (The Wind Waker, 2026-12-27).
+- **"Been there" names an enemy only if it was there for the player then.** Compare a place's lists by age or time
+  before a visit counts as a meeting: a child was told of Big Poes, and ten more kinds (2026-12-27).
+- **Text that is the same on every save says nothing relative to the player.** "Later places" is false for one
+  standing in one of them; "other places" is true (2026-12-27).
+- **A set an older launch wrapper doesn't send is "unknown", and the Map draws unknown ground as explored.**
+  Send a "was read" flag and hide the floor on it (`revealWhen`), or an update shows the whole world (2026-12-27).
+- **Ids reach the page.** Give cells and goal pins ids that name nothing, and that don't move when a step is put
+  before them (a short hash, not a position): a Reveal is kept by id, so a moved one uncovers another place.
+- **The app holds back an unvisited place by its whole name only.** "Shevat's Three Rocks" and the pin
+  "Taura's House" showed in the first hours, for the places are "Sky City Shevat" and "Taura's House &
+  Mahanon". A quest or Ref entry that shortens a place's name takes a `revealWhen`, and a pin an `area`. Test it
+  as Xenogears' XG-28 does: decode the first minutes and match what Ref and Side Quests draw against a list of
+  late names (gameslate-ps1, 2026-12-29).
+- **A quest told as two, left and done, gives both the same `revealWhen`,** or the done one's title names the other
+  before its time; and a section of quests all held back takes one too, or a new game shows a page of "?" (2026-12-29).
+- **A pin that names a thing not carried yet is a "?",** though Ref names the same thing: nineteen herbs and boxes of bullets on one floor of
+  Resident Evil 2. Give what spoils nothing a `revealWhen` that always holds, and its label to `spoilerProblems` as `allowedNames` (2026-12-29).
+- **`allowedNames` is only for what is never held back.** Resident Evil 2's held every weapon, so the spoiler test agreed with a Manual that named
+  the whole arsenal in the first minute. Open every Ref section at the first minute and read it as a newcomer; a list with the last weapon in it,
+  or shells for a gun not found yet, is the fault (2026-12-30).
+- **A pin that opens a place carries its name:** give a dungeon's door `revealWhen` he has been in, or a new game's map names them all.
+- **A group with nothing in it outside a dungeon needs a `revealWhen` that always holds** and a `when` on each slot: gated on
+  the dungeon, it leaves a "?" with a Reveal on the page all game.
+- **An unnamed mark still gives a place away:** a boss not met hides its mark as well as its name (`hiddenWhen` beside
+  `revealWhen`), or a diamond on the unseen part of a dungeon says which room is his (A Link to the Past, 2026-12-30).
+- **A place told of in a flashback isn't reached by it.** Final Fantasy VII's World Map named Nibelheim as the player left Midgar, for its
+  fields are "reached" from Kalm's story on. Hold each name on a world map against the step that first sends the player there (2026-12-30).

@@ -24,7 +24,8 @@ Read before you decide from a save bit, a spawn mark or a freed object that some
   mark, read every place the object's behaviour deactivates it; keep one table of the kinds that
   count, shared by the reader and the pins, and add what else must hold (`{ all: [taken,
   keyFlag] }`, from save flags that are absent before a file is chosen, never from an inventory
-  that reads empty there). Objects placed by level-script commands keep their mark too, in another list (SM64's
+  that reads empty there). A person's or boss's "dead" can mean only "gone" too: find what else sets it before
+  a row says so (Demon's Souls, 2026-12-27). Objects placed by level-script commands keep their mark too, in another list (SM64's
   `SpawnInfo.behaviorArg`): read every list the area spawns from (gameslate-n64, 2026-12-06).
 - **Follow an opened object's actions to their end before trusting its mark.** One behaviour can
   end two ways by its parameter: SM64's `!` box deletes itself once opened for coins, a shell or
@@ -255,3 +256,22 @@ Read before you decide from a save bit, a spawn mark or a freed object that some
 - **Two things can set one flag:** a bookcase in each of Symphony of the Night's castles sets the same
   one, so the second's pin was named before the player had been near it. Ask for its own square of the
   map too, and test every pin whose flag another shares (SOTN-57, 2026-12-24).
+- **Read each yes or no field in a brand-new save before it ticks anything:** one that is already set there
+  ticks a thing the player has never seen (Hollow Knight, 2026-12-29).
+- **Look for the game's own register before mapping flags by hand** (Twilight Princess, 2026-12-29). A fortune teller, a
+  map seller or a 100% screen needs one bit a thing: its 45 Pieces of Heart, thought to be kept only as a count,
+  have six bytes of their own. Where there is none, what stops a thing coming back is a bit too: a Poe's switch.
+- **Hold rows against a count the save keeps itself, over every save you have,** and look into each that differs.
+  Counting switches found one Poe that gives no soul, and two saves with a soul more than the Poes beaten.
+- **A stage's rooms walked in are saved bits:** they prove a story step that raises no flag. An item the game hands on
+  keeps its "got it" bit after the item is gone, so a step rests on the bit and Items on the slot.
+- **Item numbers over 0x7f may be another table's bits less 0x80,** and one stage file may be several holes, told
+  apart by layer: two chests at one spot there were two things.
+- **When a later item takes a new slot, read its "get" function for the slot it empties:** the Double Clawshots clear the
+  Clawshot's, so every row that needs one Clawshot went grey. The later one gives both ids (Twilight Princess, 2026-12-29).
+- **"Been in the room" is not "won the fight":** a step whose tip helps in the fight rests on what the win raises, or its
+  tip goes as the player walks in. The fighter's own code, and the door that opens after, name the switch (2026-12-29).
+- **A row's "only at night" is a mark on the disc's actor, not a guide's word:** hold every row to it in the disc test. One
+  of 56 Poes was wrong, and three a careful reader doubted were right (2026-12-29).
+- **A game may write a room's flags to the save only as he leaves it:** join the live room's own words to the save's, only while the
+  loaded room is the one he is in. Send "in no room" as a number no room has: a set left out makes a "not" unknown.

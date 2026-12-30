@@ -15,8 +15,10 @@ write to.
 
 1. **The master first.** Add to the git-ignored `private/<game>/master.md`: the part you were
    briefed on, as full prose, from the sources beside it in `private/<game>/sources/`. Read every
-   source that covers the part, then write from what they agree on, not from one source's
-   sentences: put the source away, then say it the way you'd tell a friend.
+   source that covers the part, note the facts they agree on, and put them away. Then write from
+   the game's own code where the repo has it, or from what the player sees and does on the way,
+   in the order that helps them. Last, set each passage beside its sources: the same facts in the
+   same order is a copy, though `overlap` finds nothing (five games, 2026-12-27).
 2. **Then the catalogue text**, cut from the master: a step's `title` and `text`, a Ref entry's
    `summary` and `notes`, a checklist entry's `name`. Follow the file's existing shape and
    helpers (`item(...)`, `chest(...)`) and its voice:
@@ -47,6 +49,13 @@ plugin repo:
 and reword every run it lists until it exits 0. Proper names that are only names ("the Lakeside
 Laboratory") may stay; reword the sentence around them. Never quote a source, and never copy a
 source file anywhere outside `private/`.
+
+Then run it again with `--order` and read its whole list: it shows passages that tell a source's
+points in the source's order under other words, which no run of six words finds. Read each beside
+the source passage it names; if it follows the same points in the same order, change the order or
+how the passage is built up, not only the words. A fight often has one natural order, so a listing
+is for you to judge, not a fault; it exits 0. A warning that a source has very few whole sentences
+means that source proves nothing (its columns are mixed).
 
 ## Facts
 

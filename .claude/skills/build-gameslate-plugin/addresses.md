@@ -15,6 +15,10 @@ Read for any game whose state is read from memory, before you look for or write 
   build id after a swap, so a reader for a later disc can't key on the build id alone. Pin the
   sha1 of the disc image's data track beside it (each `drive attract` run records it in
   `run.json`, `dataTrackSha1`): the EXE's CRC doesn't cover the rest of the disc.
+  **Compare that sha1 with the published dump's for the serial before the release** (the Redump list, as
+  libretro's database copies it), and write any difference in the README. The core refuses every other
+  image, so a pin made from an unusual copy turns ordinary players away: Final Fantasy VII went out with
+  two discs of three pinned so (2026-12-29, core #1059).
 
 An unknown build means refuse to attach, never "try the nearest offsets".
 
@@ -37,6 +41,11 @@ executable's file name or the ROM's title) and, since contract 5, its `kind`:
   them (don't paste `drive tas`'s `romSha1`: it is the file's own sha1, which differs for a
   `.v64` or `.n64` dump). The core hashes
   the image the emulator loaded and refuses a different one, with the reason shown to the player.
+  Two dumps of one disc can differ in bytes the game never reads: list each one **someone has
+  checked** (your README names where each sha1 came from, one line apiece) as `"sha1s": [...]`
+  (1 to 20, no repeats) in place of `sha1`, never both, with `minSdk` 0.54.0 or later: an older
+  core refuses the key and the plugin doesn't load. Any one of them is the image; a dump not listed
+  is refused as before. Adding a sha1 to an allowed build asks the player again (SETTINGS-830).
 
 Every game your live code reads must list its builds, and the code may match no build the list
 lacks: the core and `validate` refuse the plugin otherwise, at every contract version (no plugin
@@ -44,8 +53,8 @@ gets carte blanche access; the maintainer, 2026-12-13). Each build is a permissi
 memory of pd.pal.x86_64 (Perfect Dark, build 0925a5f6…)", "Read Ocarina of Time running in an
 emulator (THE LEGEND OF ZELDA, CZLE.2, sha1 1a2b3c4d…)"), keyed by id and name: adding a build or
 renaming one, pinning another image or changing a build's kind makes every player confirm the
-update (so moving to contract 5 asks once). A contract-4 plugin still loads, but its
-emulated games are read by their header only, with a warning on its card, until contract 6.
+update (so moving to contract 5 asks once). A contract-4 plugin is refused ("built for plugin
+contract 4, this core speaks 5"): its builds say no kind, so its permission key could be imitated.
 
 Read each name from the build itself, never from memory. An N64 ROM's name is its header's own
 title (bytes `0x20`-`0x33`, trimmed), which often differs from the box: `STARFOX64`,
