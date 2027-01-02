@@ -1,0 +1,329 @@
+{
+  "gameId": "blasphemous",
+  "title": "Blasphemous",
+  "builds": [
+    {
+      "id": "c25a070b81b5c2cfe297457cf768cd9f8ee1862e",
+      "label": "Steam, native Linux",
+      "verification": "unit_only"
+    },
+    {
+      "id": "8ef8e2a93af6344fabadd29405218f32",
+      "label": "Steam, Windows, through Proton on Linux",
+      "verification": "unit_only"
+    }
+  ],
+  "map": {
+    "status": "partial",
+    "assetSource": "local_files",
+    "geometry": "vector_surfaces",
+    "layers": "single",
+    "actors": {
+      "enemies": "dots",
+      "npcs": "dots",
+      "rivalsOrPlayers": "none"
+    }
+  },
+  "vitals": [
+    "health",
+    "fervour",
+    "flasks",
+    "tears",
+    "guilt"
+  ],
+  "icons": "rom",
+  "reference": [
+    "backstory",
+    "story_so_far",
+    "people",
+    "bosses",
+    "controls",
+    "how_to_play",
+    "relics_found",
+    "barriers",
+    "endings",
+    "enemies"
+  ],
+  "links": [],
+  "features": {
+    "map.follow": {
+      "state": "yes",
+      "seen": "The app’s own, the same in every game: this game has no test of it."
+    },
+    "map.notes": {
+      "state": "yes",
+      "seen": "The app’s own, the same in every game: this game has no test of it."
+    },
+    "map.render": {
+      "state": "yes",
+      "seen": "Counted in the built maps: the whole map and all 28 regions have the game’s own art."
+    },
+    "map.outline": {
+      "state": "yes",
+      "seen": "Counted in the built maps: the whole map and all 28 regions."
+    },
+    "map.hybrid": {
+      "state": "no",
+      "note": "The app offers the picture or the outline, not one over the other."
+    },
+    "map.tilt3d": {
+      "state": "na"
+    },
+    "map.rotate": {
+      "state": "partial",
+      "note": "Two fingers turn it. The rooms are drawn from the side, as the game draws them.",
+      "seen": "In the app, the Brotherhood of the Silent Sorrow, on a moment of a real game: the options have the switch for turning, and the rooms are seen from the side."
+    },
+    "map.heightShading": {
+      "state": "na"
+    },
+    "map.floors": {
+      "state": "na"
+    },
+    "map.floorNames": {
+      "state": "na"
+    },
+    "map.floorsBelow": {
+      "state": "na"
+    },
+    "map.wholeMap": {
+      "state": "yes",
+      "seen": "A test: “are the whole world first, then each zone under the game’s name for it”."
+    },
+    "map.everyArea": {
+      "state": "yes",
+      "seen": "A test on the game’s own files: “draw every room of the game’s map, each with something solid”."
+    },
+    "map.playerPosition": {
+      "state": "yes",
+      "seen": "A test: “stands where their room is drawn, squeezed as it is, on their region’s map”."
+    },
+    "map.playerHeading": {
+      "state": "yes",
+      "seen": "A test: “faces the way they face”."
+    },
+    "map.fogOfWar": {
+      "state": "yes",
+      "seen": "A test: “is what the map draws at the levels that hold back, cell by cell”."
+    },
+    "map.secretAreasHidden": {
+      "state": "yes",
+      "note": "A corner behind a wall you broke stays drawn as rock, and its thing is marked once found.",
+      "seen": "A test: “leads nobody into what its cover closes: that is hidden until found”."
+    },
+    "map.enemies": {
+      "state": "partial",
+      "note": "Built for all 51 kinds. In recorded play only the first boss has been seen yet, no ordinary enemy.",
+      "seen": "A test: “follows every enemy the game counts, and every boss it can name”."
+    },
+    "map.enemyPictures": {
+      "state": "yes",
+      "seen": "In the app, the Brotherhood of the Silent Sorrow, on a moment of a real game: a tap on an enemy’s mark shows its own picture. The built pictures have all 51 kinds."
+    },
+    "map.enemyHealthBars": {
+      "state": "yes",
+      "seen": "A test: “stand where they are on the map, face their way and have their health”."
+    },
+    "map.enemyTips": {
+      "state": "no",
+      "note": "The card says where a kind lives, not how to beat it."
+    },
+    "map.bosses": {
+      "state": "yes",
+      "note": "15 of the 16 fights the save records one by one. Isidora’s room is on no map.",
+      "seen": "A test on the game’s own files: “have each boss’s own fight in the room it is pinned in”."
+    },
+    "map.bossTips": {
+      "state": "no",
+      "note": "The boss’s page in Ref says how to win most of the fights. Its card on the Map doesn’t."
+    },
+    "map.people": {
+      "state": "yes",
+      "seen": "Counted in the built maps: 20 people, each where they stand, and named once you have met them."
+    },
+    "map.rivals": {
+      "state": "na"
+    },
+    "map.items": {
+      "state": "yes",
+      "seen": "A test on the game’s own files: “lose no item, bone or cherub: each is pinned, or named in the README as not shown”."
+    },
+    "map.exits": {
+      "state": "yes",
+      "seen": "Counted in the built maps: all 112 ways to another region say its name."
+    },
+    "map.stairLinks": {
+      "state": "na"
+    },
+    "map.pointsOfInterest": {
+      "state": "yes",
+      "seen": "Counted in the built maps: 34 Prie Dieus, 43 shrines and 68 gates and lifts."
+    },
+    "map.clearsFound": {
+      "state": "yes",
+      "seen": "A test: “ticks the pin of what was picked up, is held, or was freed, and no other”."
+    },
+    "map.nextMarked": {
+      "state": "yes",
+      "seen": "A test on the game’s own files: “have the place of every step of the walkthrough on its region’s map, once, and on the whole one”."
+    },
+    "map.routes": {
+      "state": "partial",
+      "note": "The app’s own straight line to the pin, not a way they can walk",
+      "seen": "In the app, the Brotherhood of the Silent Sorrow, on a moment of a real game: a mark tapped and Mark route pressed, and a straight line goes from the arrow to the mark, through the walls."
+    },
+    "items.carried": {
+      "state": "yes",
+      "seen": "A test: “is each item held, and no other”."
+    },
+    "items.equipment": {
+      "state": "no",
+      "note": "What you wear isn’t told from what you only carry."
+    },
+    "items.counts": {
+      "state": "yes",
+      "seen": "A test: “is counted by kind, out of all of them only where all can be held at once”."
+    },
+    "items.vitals": {
+      "state": "yes",
+      "seen": "A test: “draw health and fervour as bars, out of their own most”."
+    },
+    "items.level": {
+      "state": "na"
+    },
+    "items.gamePictures": {
+      "state": "yes",
+      "seen": "A test: “draw each item with its own picture”."
+    },
+    "items.details": {
+      "state": "no",
+      "note": "Ref says what each of the 7 relics does, once found. The other 199 things say nothing of it."
+    },
+    "items.whereToFind": {
+      "state": "partial",
+      "note": "121 of the 206 say their region. What people give or sell, and what bosses leave, doesn’t.",
+      "seen": "A test: “name an item, and say which region the map pins it in, the map’s regions first”."
+    },
+    "items.showOnMap": {
+      "state": "yes",
+      "note": "Not for what isn’t marked: what people give or sell, and what bosses leave.",
+      "seen": "In the app, the Brotherhood of the Silent Sorrow, on a moment of a real game: a tap on a relic in its list opened the Map at its place. So it is for the 121 things the Map marks."
+    },
+    "missions.main": {
+      "state": "partial",
+      "note": "The story’s chapters stand in for a list of missions: the walkthrough ticks them as you go.",
+      "seen": "A test: “leaves the Humiliations not done yet, whichever was done first”."
+    },
+    "missions.walkthrough": {
+      "state": "yes",
+      "note": "13 steps, from the first door to the end. They haven’t been played through yet.",
+      "seen": "A test: “has a done for every step”."
+    },
+    "missions.side": {
+      "state": "yes",
+      "note": "Eleven errands, the Children of Moonlight and the bones. Those of Tirso and Nacimiento aren’t listed.",
+      "seen": "A test: “has a course under test for each”."
+    },
+    "missions.optionalBosses": {
+      "state": "yes",
+      "note": "All seven, each named only once beaten.",
+      "seen": "A test: “lists the bosses of the main way apart from the others”."
+    },
+    "missions.requirements": {
+      "state": "partial",
+      "note": "What an errand or a fight needs is there, with no sign of whether you have it.",
+      "seen": "A test: “say of each boss off the main way what its fight needs, but of the one that needs nothing”."
+    },
+    "missions.collectibles": {
+      "state": "yes",
+      "seen": "A test: “give every checklist of the pack its rows”."
+    },
+    "missions.showOnMap": {
+      "state": "yes",
+      "seen": "A test: “point at places the Map has”."
+    },
+    "missions.timeline": {
+      "state": "no",
+      "note": "The boss rush keeps your best times and ranks, and Mabel doesn’t show them.",
+      "seen": "That the game keeps them is from the game’s wiki. Nobody has looked in the game itself yet."
+    },
+    "ref.controls": {
+      "state": "partial",
+      "note": "The eight to fight, move and talk. The map, the inventory, pause and letting go of a ledge are missing.",
+      "seen": "A test: “has every button on both pads, at the same place on each”."
+    },
+    "ref.controllerPicture": {
+      "state": "yes",
+      "seen": "Counted in the pack: all 16 rows are on a drawing of the pad, Xbox’s or PlayStation’s."
+    },
+    "ref.onScreen": {
+      "state": "no"
+    },
+    "ref.howToPlay": {
+      "state": "yes",
+      "seen": "Counted in the pack: seven pages beside the buttons, such as parrying, healing and guilt."
+    },
+    "ref.moves": {
+      "state": "no",
+      "note": "The sword’s moves and the 17 prayers aren’t told of."
+    },
+    "ref.moveButtons": {
+      "state": "no"
+    },
+    "ref.enemies": {
+      "state": "yes",
+      "seen": "A test on the game’s own files: “count the enemies Reference lists, by those names”."
+    },
+    "ref.enemyPictures": {
+      "state": "yes",
+      "seen": "A test on the game’s own files: “draw each enemy by its own sheet of sprites”."
+    },
+    "ref.enemyWeaknesses": {
+      "state": "partial",
+      "note": "13 of the 18 bosses. No ordinary enemy’s page says it.",
+      "seen": "A test: “has a page that says how to win it, but for the five sisters”."
+    },
+    "ref.enemyFilters": {
+      "state": "yes",
+      "seen": "A test: “say their regions, and are chosen by them”."
+    },
+    "ref.storySoFar": {
+      "state": "yes",
+      "seen": "A test: “open one by one, each by the save’s own mark, and never before it”."
+    },
+    "ref.backstory": {
+      "state": "yes",
+      "seen": "A test: “tells the backstory and how to play from the start”."
+    },
+    "ref.people": {
+      "state": "yes",
+      "seen": "Counted in the pack: 19 people, each with a picture from the game."
+    },
+    "ref.fillsInAsYouPlay": {
+      "state": "yes",
+      "seen": "A test: “open each person met, and nobody else but whom the same talk is with”."
+    },
+    "chat.knowsYourGame": {
+      "state": "yes",
+      "seen": "A test: “has the next step and the way to it, none of it dropped, after %i marks”."
+    },
+    "chat.suggestions": {
+      "state": "yes",
+      "seen": "Counted in the pack: five questions of this game’s own."
+    },
+    "chat.hints": {
+      "state": "no"
+    }
+  },
+  "pictures": [],
+  "notInGameReasons": {
+    "map.tilt3d": "The game is seen from the side, so there is nothing to tilt",
+    "map.heightShading": "The game is seen from the side, so height is up the map already",
+    "map.floors": "Each region is one drawing from top to bottom, with no floors",
+    "map.floorNames": "Regions have no floors to name",
+    "map.floorsBelow": "Regions have no floors to show",
+    "map.stairLinks": "Regions have no floors to change",
+    "map.rivals": "Nobody races or fights beside you",
+    "items.level": "The game has no levels to gain"
+  }
+}

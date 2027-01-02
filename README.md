@@ -33,7 +33,7 @@ date; `yarn mabel-plugin support plugin --built dist/blasphemous --write` rewrit
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Blasphemous](plugin/blasphemous/README.md) | `c25a070b…` (unit), `8ef8e2a9…` (unit) | 2D surfaces · single | pan/zoom, 2D rotate | player (heading+room), enemies (dots), NPCs (dots) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (partial)+game icons; missions (main+side+collectibles) | ref (10), chips |
+| [Blasphemous](plugin/blasphemous/README.md) | `c25a070b…` (unit), `8ef8e2a9…` (unit) | 2D surfaces · single | pan/zoom, 2D rotate | player (heading), enemies (dots), NPCs (dots) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+game icons; missions (main+side+collectibles) | ref (10), chips, wayfind UI |
 
 <!-- mabel:support-table:end -->
 

@@ -1,59 +1,18 @@
----
-gameId: blasphemous
-title: Blasphemous
-builds:
-  - id: 'c25a070b81b5c2cfe297457cf768cd9f8ee1862e'
-    label: Steam, native Linux
-    verification: unit_only
-  - id: '8ef8e2a93af6344fabadd29405218f32'
-    label: Steam, Windows, through Proton on Linux
-    verification: unit_only
-map:
-  status: partial
-  assetSource: local_files
-  geometry: vector_surfaces
-  layers: single
-  controls:
-    panZoom: true
-    rotate2d: true
-    tilt3d: false
-  player:
-    position: true
-    heading: true
-    roomOrFloor: true
-  actors:
-    enemies: dots
-    npcs: dots
-    rivalsOrPlayers: none
-  pins:
-    exits: true
-    collectiblesOrItems: true
-    objectives: true
-    pointsOfInterest: true
-    autoHideCollected: true
-    customNotes: true
-    wayfinding: true
-panels:
-  vitals: [health, fervour, flasks, tears, guilt]
-  inventory:
-    items: partial
-    equipment: false
-    counters: true
-    icons: rom
-  missions:
-    main: true
-    side: true
-    collectibles: true
-  reference: [backstory, story_so_far, people, bosses, controls, how_to_play, relics_found, barriers, endings, enemies]
-  timelines: false
-  ai:
-    stateFacts: true
-    chips: true
-    curatedHints: false
-    wayfindNudges: false
----
-
 # Blasphemous
+
+<!-- mabel:game-support:start -->
+
+| Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
+|---|---|---|---|---|---|---|---|
+| [Blasphemous](README.md) | `c25a070b…` (unit), `8ef8e2a9…` (unit) | 2D surfaces · single | pan/zoom, 2D rotate | player (heading), enemies (dots), NPCs (dots) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+game icons; missions (main+side+collectibles) | ref (10), chips, wayfind UI |
+
+**3.5 stars: 76%**
+
+Map 19 of 25, Items 5 of 8, Missions 5 of 8, Manual 9 of 14, Chat 2 of 3
+
+Not in this game: 3D tilt (The game is seen from the side, so there is nothing to tilt); Height shading (The game is seen from the side, so height is up the map already); Switch floors (Each region is one drawing from top to bottom, with no floors); Floor names as in the game (Regions have no floors to name); Other floors shown faintly (Regions have no floors to show); Rivals and other players (Nobody races or fights beside you); Tap a stair to change floor (Regions have no floors to change); Level and experience (The game has no levels to gain)
+
+<!-- mabel:game-support:end -->
 
 ## Start here
 
@@ -204,6 +163,21 @@ what I've found" hides them until they're marked done.
   with their pictures and the regions each waits in. Pick a region you have been to, to see those you know there. One is named once the save says you
   have killed one (**unproved in play**), or with spoilers set to show everything. The game shows no names for them: these
   are the words its own files use.
+
+## What is missing, most useful first
+
+What would help a player most, in that order. Nothing here is begun.
+
+1. **How to beat an enemy**, on its card and its page: all 51 kinds say where they live and none how to fight them. A boss’s card on the Map could say what the boss’s page says.
+2. **What each thing does**: the beads, the prayers, the sword’s hearts and the quest items. Only the 7 relics say it.
+3. **What you wear**, told from what you only carry.
+4. **The sword’s moves and the prayers**: what each does, and its buttons.
+5. **The way from one region to the next as a line**: the app draws a straight one.
+6. **Enemies seen in recorded play**: they are built and tested on a made-up game, and only the first boss has been watched on a real one.
+7. **Where to get what nobody left lying about**: what people give or sell, and what bosses leave.
+8. **Whether you have what an errand needs.**
+9. **The last buttons**: the map, the inventory, pause, and letting go of a ledge.
+10. **A picture of the game’s screen** with each part explained, hints in steps, the lines over the picture, and the boss rush’s best times.
 
 ## Limitations
 
